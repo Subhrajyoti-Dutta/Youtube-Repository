@@ -114,6 +114,16 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
   ~/Code/Youtube_Videos, venv .venv). Never render in the cloud (owner,
   2026-12-17). The owner does not want to run commands: Claude runs them.
 
+## Background music and pauses (owner, 2026-12-17)
+
+- Background music from the owner's five tracks (Chris Zabriskie,
+  "Cylinders": One, Two, Five, Nine, Three), in a randomized order. The intro
+  opens with the most curious-sounding track.
+- Music is turned down while the narrator speaks and rises to 125 % when the
+  narrator is silent for a noticeable moment. Details: `shared/style/AUDIO.md`.
+- The narrator sometimes pauses so viewers can absorb (like Grant Sanderson),
+  only where it really matters, not on a timer: about one per minute at most.
+
 ## Workflow (in this order)
 
 1. Research  2. Script  3. Storyboard  4. Narration  5. Alignment

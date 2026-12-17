@@ -36,9 +36,13 @@ def assemble_project(video: Video, quality: str, scenes: list[str] | None = None
     if scenes is None:
         subtitles.write(video, video.dir / "publish")  # .srt for YouTube
     out = out or qd / f"{video.slug}_body.mp4"
+    # Narration + ducked background music for exactly this stretch of the video.
+    from . import music
+    audio = qd / f"{out.stem}_mix.wav"
+    stats = music.mix(video, lo, hi, audio)
+    (qd / f"{out.stem}_audio.json").write_text(json.dumps(stats, indent=1))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
-                    "-i", str(lst), "-ss", f"{lo:.3f}", "-t", f"{hi - lo:.3f}",
-                    "-i", str(video.build / "audio" / "narration.wav"),
+                    "-i", str(lst), "-i", str(audio),
                     "-map", "0:v", "-map", "1:a", "-vf", subtitles.burn_filter(ass),
                     *_encode_args(quality), "-t", f"{hi - lo:.3f}", str(out)], check=True)
     return out

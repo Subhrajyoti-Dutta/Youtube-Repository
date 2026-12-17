@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 media/
 .pytest_cache/
+
+# Background music: kept on this laptop only (about 20 MB); see shared/music/SOURCES.md
+shared/music/*.ogg

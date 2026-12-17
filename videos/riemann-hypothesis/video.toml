@@ -4,6 +4,14 @@ outro = true          # append the shared outro (shared/outro)
 scene_lead = 0.4      # silence before the first sentence of each scene
 scene_tail = 0.8      # silence after the last sentence of each scene
 
+# Background music (shared/music, see shared/style/AUDIO.md). The intro track
+# opens the video; the others follow in an order shuffled by `seed`.
+# Change `intro` or `seed` to override.
+[music]
+tracks = ["cylinder_01.ogg", "cylinder_02.ogg", "cylinder_05.ogg", "cylinder_09.ogg", "cylinder_03.ogg"]
+intro = "cylinder_01.ogg"   # Cylinder One: brightest, plucky, opens quietly and builds
+seed = 7
+
 # Pronunciation fixes for this video: written word (lowercase) -> spoken form.
 [pronounce]
 
