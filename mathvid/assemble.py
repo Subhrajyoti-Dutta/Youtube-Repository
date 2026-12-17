@@ -16,16 +16,39 @@ def _encode_args(quality: str) -> list[str]:
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
 
 
-def assemble_project(video: Video, quality: str) -> Path:
+def assemble_project(video: Video, quality: str, scenes: list[str] | None = None,
+                     out: Path | None = None) -> Path:
+    """Join scenes with the narration and burn in the subtitles.
+
+    `scenes` (consecutive ids) builds a preview of part of the video.
+    """
+    from . import subtitles
     tl = json.loads((video.build / "timeline.json").read_text())
     qd = video.qdir(quality)
+    chosen = [s for s in tl["scenes"] if scenes is None or s["id"] in scenes]
+    if not chosen:
+        raise ValueError("no matching scenes")
+    lo = chosen[0]["start"]
+    hi = chosen[-1]["start"] + chosen[-1]["duration"]
     lst = qd / "concat.txt"
-    lst.write_text("".join(f"file 'scenes/{s['id']}.mp4'\n" for s in tl["scenes"]))
-    out = qd / f"{video.slug}_body.mp4"
+    lst.write_text("".join(f"file 'scenes/{s['id']}.mp4'\n" for s in chosen))
+    _, ass = subtitles.write(video, qd / "subtitles", window=(lo, hi) if scenes else None)
+    if scenes is None:
+        subtitles.write(video, video.dir / "publish")  # .srt for YouTube
+    out = out or qd / f"{video.slug}_body.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
-                    "-i", str(lst), "-i", str(video.build / "audio" / "narration.wav"),
-                    "-map", "0:v", "-map", "1:a", *_encode_args(quality),
-                    "-t", str(tl["total"]), str(out)], check=True)
+                    "-i", str(lst), "-ss", f"{lo:.3f}", "-t", f"{hi - lo:.3f}",
+                    "-i", str(video.build / "audio" / "narration.wav"),
+                    "-map", "0:v", "-map", "1:a", "-vf", subtitles.burn_filter(ass),
+                    *_encode_args(quality), "-t", f"{hi - lo:.3f}", str(out)], check=True)
+    return out
+
+
+def preview(path: str, scenes: list[str], quality: str = "draft") -> Path:
+    video = load(path)
+    out = video.qdir(quality) / f"preview_{scenes[0]}__{scenes[-1]}.mp4"
+    assemble_project(video, quality, scenes, out)
+    print(f"wrote {out}")
     return out
 
 

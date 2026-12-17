@@ -106,6 +106,13 @@ class SyncedScene(MovingCameraScene):
         if anims:
             self.play(*anims, **kw)
 
+    def mark_cues(self, names) -> None:
+        """Record cues that drive continuous motion (e.g. a path through knot
+        times) so QA checks them like cues started with `at`."""
+        for c in names:
+            self._log["cues"].append({"cue": c, "target": self.cue(c), "lead": 0.0,
+                                      "frame": round(self.cue(c) * self.fps), "animated": True})
+
     def remaining(self) -> float:
         """Seconds left before this scene's narration ends."""
         return max(0.0, (self.total_frames - self.frame_no) / self.fps)
@@ -132,6 +139,14 @@ class SyncedScene(MovingCameraScene):
 
         Starts at `cue` if given, otherwise now. Extra animations play along.
         """
+        if not theme.CAPTIONS:
+            # Captions are off (the narration is subtitled at assembly); the
+            # accompanying animations still play at their cue.
+            if cue:
+                self.at(cue, *extra, run_time=run_time)
+            elif extra:
+                self.play(*extra, run_time=run_time)
+            return
         from manim import DOWN, UP, FadeIn, FadeOut, Text
         new = Text(text, font_size=theme.CAPTION_SIZE, color=color or theme.TEXT)
         if new.width > 12.5:

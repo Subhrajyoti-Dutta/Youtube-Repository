@@ -9,7 +9,22 @@ fonts or stroke widths in a scene; use the theme.
   idea. The same mathematical object keeps the same color for the whole video
   (for example: primes are always `PRIME`, zeros are always `ZERO`).
 - Calm, deliberate motion. Animations ease in and out; nothing flashes.
-- Text on screen is short. The narration carries the words.
+- Text on screen is short. The narration carries the words; subtitles show
+  them (burned in at assembly, small, bottom center).
+
+## Layout
+
+- Frame zones (Manim units): headline slot centered at `theme.TITLE_Y`;
+  main content centered around `theme.MAIN_Y`; subtitle band below
+  `theme.SAFE_BOTTOM`, kept empty.
+- Every composition is centered on the vertical axis, or a symmetric
+  two-column layout at `x = +-theme.COLUMN_X` (or a wider pair, set per scene).
+- Stacks use `arrange(DOWN)` and are then centered as a group; never place
+  items at hand-picked coordinates one by one.
+- Readouts and counters go in the headline slot, centered.
+- Labels sit next to what they name. Insets sit in empty space and never
+  cover data.
+- One font (`theme.FONT`) for all text; formulas use LaTeX, which matches it.
 
 ## Continuity
 

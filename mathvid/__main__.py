@@ -5,6 +5,7 @@
   render    render all scenes in parallel (--quality draft|final, -j N)
   qa        automated QA on rendered scenes
   assemble  join scenes + narration (+ shared outro) into one CFR video
+  preview   like assemble, for the scenes given with --scenes only (no outro)
   publish   description with chapter timestamps and sources
   all       narrate, render, qa, assemble
 """
@@ -35,7 +36,7 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="mathvid", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["verify", "narrate", "render", "qa",
-                                       "assemble", "publish", "all"])
+                                       "assemble", "preview", "publish", "all"])
     p.add_argument("video")
     p.add_argument("--quality", default="draft", choices=["draft", "final"])
     p.add_argument("-j", "--jobs", type=int)
@@ -53,6 +54,8 @@ def main() -> None:
         ok = render.main(a.video, a.quality, a.jobs, a.scenes)
     if a.command in ("qa", "all") and ok:
         ok = qa.main(a.video, a.quality)
+    if a.command == "preview":
+        assemble.preview(a.video, a.scenes, a.quality)
     if a.command in ("assemble", "all") and ok:
         assemble.main(a.video, a.quality)
     if a.command == "publish":

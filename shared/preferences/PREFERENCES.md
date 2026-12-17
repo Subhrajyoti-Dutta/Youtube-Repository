@@ -57,8 +57,11 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 - Something meaningful must be moving or changing on screen almost all the
   time. No stagnant stretches where only a number line sits there. QA flags
   any stretch over 2.5 s with no visible change (`mathvid qa`).
-- Use more on-screen text: short captions that name what is happening
-  (a few words, never paragraphs).
+- On-screen text: real subtitles of the narration (the spoken words, not
+  paraphrased captions), small, one line, in the channel font, burned in at
+  assembly (`mathvid/subtitles.py`; an .srt is written for YouTube too).
+  Paraphrased caption lines are off (`theme.CAPTIONS = False`). Short labels
+  and one headline at a time are still welcome where they name something.
 - Build-ups must be real animations: things grow, rise, morph and travel.
   Example of what was not good enough: the staircase appearing via a moving
   marker. A step should visibly rise out of its prime.
@@ -115,6 +118,23 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 
 - Get the owner's sign-off on the script and on the storyboard before moving
   on. Approving infrastructure is not approving content.
+
+## Layout and typography (owner feedback, 2026-12-17)
+
+- One font everywhere: Latin Modern Roman, the LaTeX formula font the owner
+  liked ("6 = 2 x 3"). Shipped in `shared/fonts/`, set in `theme.FONT`.
+- Structured, not scattered: every composition is centered, or a deliberate
+  symmetric two-column layout. One headline slot at the top center
+  (`theme.TITLE_Y`). Counters and readouts live in that slot too, never in a
+  random corner. Nothing in the subtitle band.
+- Labels attach to the thing they name (a curve's name next to the curve).
+- Nothing overlaps anything else, ever (insets go into empty space).
+- Numbers that count up stay centered while they change.
+- Motion is smooth and continuous: a walker never stops and starts at each
+  number; a zoom does not stop halfway and restart.
+- Before sending any output: review sampled frames at full size, check
+  alignment, centering, overlaps and consistency, look for anything that can
+  be improved, improve it, and only then reply.
 
 ## Working with the owner
 

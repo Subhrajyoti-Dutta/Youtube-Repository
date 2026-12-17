@@ -44,6 +44,20 @@ def stage(x_max=X_MAX):
     return ax
 
 
+@anchor
+def number_line():
+    """The intro's number line: stage() axes moved so the line sits at the
+    vertical center of the frame (the staircase later slides it down)."""
+    ax = stage()
+    ax.shift(UP * (theme.MAIN_Y - ax.c2p(0, 0)[1]))
+    return ax
+
+
+def headline(text, color=None, size=40):
+    """The one headline slot: centered at the top of the frame."""
+    return Text(text, font_size=size, color=color or theme.TEXT).move_to(UP * theme.TITLE_Y)
+
+
 def prime_dot(ax, p, r=0.075):
     return Dot(ax.c2p(p, 0), radius=r, color=theme.PRIME)
 
@@ -61,8 +75,8 @@ def prime_label(ax, p):
 def count_readout(n=0):
     lab = Text("primes so far:", font_size=26, color=theme.MUTED)
     num = Integer(n, font_size=40, color=theme.PRIME)
-    g = VGroup(lab, num).arrange(LEFT * -1, buff=0.2)
-    g.to_corner(UP + LEFT, buff=0.6)
+    g = VGroup(lab, num).arrange(RIGHT, buff=0.2)
+    g.move_to(UP * theme.TITLE_Y)
     return g
 
 
@@ -182,7 +196,8 @@ def dim_veil(opacity=0.8):
     return FullScreenRectangle(fill_color=theme.BACKGROUND, fill_opacity=opacity, stroke_width=0)
 
 
-def morph_window(scene, a, b, run_time, current=None, rate_func=smooth, log_zoom=True, **kw):
+def morph_window(scene, a, b, run_time, current=None, rate_func=smooth, log_zoom=True,
+                 hi_tracker=None, **kw):
     """Continuous zoom/pan between windows (lo, hi), redrawing each frame.
 
     `current` (the view on screen now) is removed first so no geometry is ever
@@ -212,12 +227,16 @@ def morph_window(scene, a, b, run_time, current=None, rate_func=smooth, log_zoom
         else:
             lo = a[0] + (b[0] - a[0]) * s
         lo = max(0.0, lo)
+        if hi_tracker is not None:
+            hi_tracker.set_value(lo + w)
         return window_view(lo, lo + w, **kw)
 
     v = always_redraw(view)
     scene.add(v)
     scene.play(t.animate(rate_func=linear).set_value(1), run_time=run_time)
     v.clear_updaters()
+    if hi_tracker is not None:
+        hi_tracker.set_value(b[1])
     scene.remove(v)
     final = window_view(*b, **kw)
     scene.add(final)

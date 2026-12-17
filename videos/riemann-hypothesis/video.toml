@@ -19,11 +19,6 @@ to = "intro_stakes"
 anchors = ["prime_line"]
 
 [[boundaries]]
-from = "intro_stakes"
-to = "intro_promise"
-anchors = ["prime_line_dim"]
-
-[[boundaries]]
 from = "intro_promise"
 to = "ch1_staircase"
 anchors = ["count_start"]

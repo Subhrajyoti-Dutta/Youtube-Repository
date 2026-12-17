@@ -66,3 +66,16 @@ short review file containing only the repaired spots. See
   change on decoded frames, never on the code alone.
 - Also: QA's stillness check missed nothing but flagged slow fades as still;
   it now also compares each frame with the one a quarter second earlier.
+
+## Scattered layout and mixed fonts (2026-12-17)
+
+- What happened: the second preview put things wherever there was space (a
+  year top-left, a stamp far right, a counter in a corner), mixed the system
+  sans/serif with the LaTeX font, used paraphrased captions instead of
+  subtitles, stopped the walker at each number, and zoomed out in two jerky
+  steps. The owner called it disorganized.
+- Root cause: no layout system, and the self-check looked for bugs, not for
+  presentation quality.
+- Rules: the layout grid in VISUAL_STYLE.md; one font; subtitles from the
+  narration; continuous motion paths (`monotone_path`, `knot_rate`); and a
+  full-size frame review for alignment and polish before every reply.
