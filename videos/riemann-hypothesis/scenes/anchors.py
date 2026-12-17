@@ -1,0 +1,153 @@
+"""Deterministic compositions shared across scene boundaries (see storyboard).
+
+Every factory returns fresh objects built only from constants and data files,
+so both sides of a boundary rebuild exactly the same picture.
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+from manim import (DOWN, LEFT, UP, Axes, Dot, Integer, MathTex, Text, VGroup,
+                   VMobject)
+
+from mathvid import theme
+from mathvid.anchors import anchor
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+
+
+def data(name):
+    return json.loads((DATA / f"{name}.json").read_text())
+
+
+_P = data("primes")
+PRIMES = _P["primes_to_1000"]
+PRIMES_10K = _P["primes_to_10000"]
+GRIDS = [(10 ** 5, _P["pi_grid_100000"]), (10 ** 6, _P["pi_grid_1000000"]),
+         (10 ** 8, _P["pi_grid_100000000"])]
+
+# --- Chapter 0-1 stage: one coordinate system for the number line and staircase
+X_MAX = 40
+
+
+@anchor
+def stage(x_max=X_MAX):
+    """Axes whose x-axis is the number line (y-axis hidden until needed).
+
+    Identical to the axes of window_view(0, x_max), so chapter 1 can hand
+    over to the zooming window without any visible change.
+    """
+    ax = window_view(0, x_max)[0]
+    ax.y_axis.set_stroke(opacity=0)
+    return ax
+
+
+def prime_dot(ax, p, r=0.075):
+    return Dot(ax.c2p(p, 0), radius=r, color=theme.PRIME)
+
+
+@anchor
+def prime_dots(ax, x_max=X_MAX):
+    return VGroup(*[prime_dot(ax, p) for p in PRIMES if p <= x_max])
+
+
+def prime_label(ax, p):
+    return Integer(p, font_size=30, color=theme.PRIME).next_to(ax.c2p(p, 0), UP, buff=0.18)
+
+
+@anchor
+def count_readout(n=0):
+    lab = Text("primes so far:", font_size=26, color=theme.MUTED)
+    num = Integer(n, font_size=40, color=theme.PRIME)
+    g = VGroup(lab, num).arrange(LEFT * -1, buff=0.2)
+    g.to_corner(UP + LEFT, buff=0.6)
+    return g
+
+
+def staircase_points(ax, x_hi, x_lo=0.0):
+    """Polyline of pi(x) from x_lo to x_hi in axes coordinates.
+
+    Exact steps up to 10,000; beyond that, pi(x) sampled on a fine grid
+    (at those scales a step is far thinner than a pixel).
+    """
+    if x_hi <= 10_000:
+        import bisect
+        c = bisect.bisect_right(PRIMES_10K, x_lo)
+        pts = [ax.c2p(x_lo, c)]
+        for p in PRIMES_10K[c:]:
+            if p > x_hi:
+                break
+            pts.append(ax.c2p(p, c))
+            c += 1
+            pts.append(ax.c2p(p, c))
+        pts.append(ax.c2p(x_hi, c))
+        return pts
+    top, g = next((t, g) for t, g in GRIDS if x_hi <= t)
+    xs, ps = np.array(g["x"]), np.array(g["pi"])
+    keep = (xs >= x_lo) & (xs <= x_hi)
+    return [ax.c2p(x, y) for x, y in zip(xs[keep], ps[keep])]
+
+
+@anchor
+def staircase(ax, x_hi=X_MAX):
+    m = VMobject(color=theme.PRIME, stroke_width=theme.STROKE)
+    m.set_points_as_corners(staircase_points(ax, x_hi))
+    return m
+
+
+# --- A movable window onto the staircase (zoom by redrawing, never by
+#     scaling the camera: strokes stay crisp and nothing is duplicated).
+def nice_step(span, max_ticks=6):
+    k = 10 ** int(np.floor(np.log10(max(span, 1e-9))) - 1)
+    while True:
+        for m in (1, 2, 5):
+            if span / (m * k) <= max_ticks:
+                return int(max(1, m * k))
+        k *= 10
+
+
+def pi_of(x):
+    import bisect
+    if x <= 10_000:
+        return bisect.bisect_right(PRIMES_10K, x)
+    top, g = next((t, g) for t, g in GRIDS if x <= t)
+    return int(np.interp(x, g["x"], g["pi"]))
+
+
+def short_num(v):
+    if v >= 1_000_000 and v % 1_000_000 == 0:
+        return f"{v // 1_000_000} million"
+    return f"{v:,}"
+
+
+@anchor
+def window_view(lo, hi, show_dots=None, y_pad=1.0):
+    """Axes over [lo, hi] with the staircase and (when close up) prime dots."""
+    span = hi - lo
+    y0 = max(0, pi_of(lo) - y_pad)
+    y1 = pi_of(hi) + y_pad + span * 0.0
+    y1 = max(y1, y0 + 2)
+    ax = Axes(x_range=[lo, hi, nice_step(span)], y_range=[y0, y1, nice_step(y1 - y0)],
+              x_length=11.6, y_length=4.6, tips=False,
+              axis_config={"color": theme.MUTED, "stroke_width": theme.THIN_STROKE,
+                           "tick_size": 0.06})
+    ax.move_to([0, -0.2, 0])
+    step = nice_step(span)
+    first = int(np.ceil(lo / step) * step)
+    ticks = [v for v in range(first, int(hi + 1e-6) + 1, step) if v > lo + 1e-6]
+    ax.x_axis.add_labels({v: Text(short_num(v), font_size=20, color=theme.MUTED) for v in ticks})
+    stair = VMobject(color=theme.PRIME, stroke_width=theme.STROKE)
+    stair.set_points_as_corners(staircase_points(ax, hi, lo))
+    g = VGroup(ax, stair)
+    if show_dots if show_dots is not None else span <= 60:
+        g.add(VGroup(*[Dot(ax.c2p(p, y0), radius=0.075, color=theme.PRIME)
+                       for p in PRIMES_10K if lo < p <= hi]))
+    g.window_flag = True
+    return g
+
+
+def dim_veil(opacity=0.8):
+    """Dim everything behind new content without touching the objects
+    themselves (changing their opacity would also change fills)."""
+    from manim import FullScreenRectangle
+    return FullScreenRectangle(fill_color=theme.BACKGROUND, fill_opacity=opacity, stroke_width=0)

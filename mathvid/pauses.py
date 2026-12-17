@@ -37,7 +37,7 @@ from .script import Token, normalize
 
 # (min, max, repair target) in seconds, by punctuation class after the word.
 RULES = {
-    "": (0.0, 0.15, 0.04),
+    "": (0.0, 0.20, 0.07),
     ",": (0.10, 0.50, 0.22),
     ";": (0.15, 0.60, 0.30),
     ".": (0.20, 0.80, 0.40),  # only inside a sentence, e.g. "Dr." or "e.g."
@@ -137,7 +137,20 @@ def detect(x: np.ndarray, tokens: list[Token], times) -> list[Gap]:
 
 
 def _shift(times, at: float, delta: float):
-    return [(s + delta if s >= at else s, e + delta if e >= at else e) for s, e in times]
+    """Move word times after an edit at `at` by `delta` seconds.
+
+    A word whose reported span straddles the edit point (engine end times are
+    sometimes a little late) is clipped to end at the edit point.
+    """
+    out = []
+    for s, e in times:
+        if s >= at:
+            out.append((s + delta, e + delta))
+        elif e >= at:
+            out.append((s, max(s, at + min(delta, 0.0))))
+        else:
+            out.append((s, e))
+    return out
 
 
 def repair(x: np.ndarray, times, gaps: list[Gap]):
@@ -173,6 +186,13 @@ def repair(x: np.ndarray, times, gaps: list[Gap]):
                 left[-n:] *= np.linspace(1, 0, n, dtype=np.float32)
                 right[:n] *= np.linspace(0, 1, n, dtype=np.float32)
             x = np.concatenate([left, audio.silence(add), right])
-            times = _shift(times, (k + 1) * fh, add)
+            at = (k + 1) * fh
+            times = _shift(times, at, add)
+            # The quiet point may lie inside the engine's span for the next
+            # word (stop consonants start with silence): the pause belongs
+            # between the two words, so the next word starts after it.
+            ns, ne = times[g.index + 1]
+            if ns < at + add:
+                times[g.index + 1] = (at + add, max(ne, at + add))
             g.action = "inserted"
     return x, times, gaps

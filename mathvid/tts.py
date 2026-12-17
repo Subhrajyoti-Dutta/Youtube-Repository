@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,8 +40,9 @@ def _key(text: str, voice: str, rate: str, pitch: str) -> str:
 
 async def _synth(text: str, voice: str, rate: str, pitch: str, mp3: Path) -> list[dict]:
     import edge_tts
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
     comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch,
-                                boundary="WordBoundary")
+                                boundary="WordBoundary", proxy=proxy)
     words, chunks = [], []
     async for ch in comm.stream():
         if ch["type"] == "audio":

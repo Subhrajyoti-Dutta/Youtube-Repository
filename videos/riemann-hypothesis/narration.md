@@ -8,41 +8,41 @@ proved", "checked by computer", "a cartoon".
 
 # chapter: The question worth a million dollars
 ## scene: intro_primes
-Here are the prime numbers. Two, three, five, seven, eleven, thirteen. Numbers that can't be split into smaller whole numbers multiplied together. Every other whole number is built out of them, the way molecules are built out of atoms.
+Here are the prime numbers. [[two]]Two, [[three]]three, [[five]]five, [[seven]]seven, [[eleven]]eleven, [[thirteen]]thirteen. Numbers that can't be split into smaller whole numbers multiplied together. Every other whole number is built out of them, the way [[molecules]]molecules are built out of atoms.
 
-They look simple. And yet, if I ask you a very innocent question, where is the next one, nobody on Earth can give you a neat rule. They seem to pop up wherever they like.
+They look simple. And yet, if I ask you a very innocent question, [[next]]where is the next one, nobody on Earth can give you a neat rule. They seem to pop up wherever they like.
 
 ## scene: intro_stakes
-In 1859, a German mathematician named Bernhard Riemann wrote an eight page paper about counting primes. Buried in the middle of it was a single sentence. He said a certain statement was "very likely" true, and that he had set it aside after a few quick attempts to prove it.
+In [[year]]1859, a German mathematician named Bernhard Riemann wrote an eight page paper about counting primes. Buried in the middle of it was [[sentence]]a single sentence. He said a certain statement was "very likely" true, and that he had set it aside after a few quick attempts to prove it.
 
-More than a hundred and sixty years later, nobody has proved it. It is called the Riemann hypothesis. There is a one million dollar prize for solving it, and many mathematicians consider it the most important open problem in all of mathematics.
+More than a hundred and sixty years later, nobody has proved it. It is called the Riemann hypothesis. There is a [[prize]]one million dollar prize for solving it, and many mathematicians [[important]]consider it the most important open problem in all of mathematics.
 
 ## scene: intro_promise
-Here is what I find wonderful about it. Underneath all the scary vocabulary, the Riemann hypothesis is a statement about how evenly the primes are spread out. It says that the primes, as wild as they look, are hiding a kind of music. And by the end of this video, you will be able to see that music, and understand exactly what the hypothesis claims, without needing anything beyond school math.
+Here is what I find wonderful about it. Underneath all the scary vocabulary, the Riemann hypothesis is a statement about how evenly the primes are spread out. It says that the primes, as wild as they look, are hiding a kind of [[music]]music. And by the end of this video, you will be able to see that music, and understand exactly what the hypothesis claims, without needing anything beyond school math.
 
-Let's start the way mathematicians always start. By counting.
+Let's start the way mathematicians always start. By [[counting]]counting.
 
 # chapter: Counting primes
 ## scene: ch1_staircase
-Let's walk along the number line and keep a running count of how many primes we have passed. At one, we've seen none. At two, our count steps up to one. At three, two. Four is not prime, so the count stays flat. Five, three primes. Seven, four.
+Let's walk along the number line and keep a running count of how many primes we have passed. At [[one]]one, we've seen none. At [[two]]two, our count steps up to one. At [[three]]three, two. [[four]]Four is not prime, so the count stays flat. [[five]]Five, three primes. [[seven]]Seven, four.
 
-If we draw this count as we walk, we get a staircase. Every prime is a step up. Mathematicians call this staircase pi of x, the number of primes up to x. Don't worry about the name. Just picture the staircase.
+If we draw this count as we walk, we get a [[staircase]]staircase. Every prime is a step up. Mathematicians call this staircase [[pi]]pi of x, the number of primes up to x. Don't worry about the name. Just [[picture]]picture the staircase.
 
 ## scene: ch1_irregular
-Up close, the staircase is a mess. Sometimes two steps come right after each other, like eleven and thirteen. Sometimes there is a long flat stretch with no primes at all. Between eight hundred and eighty seven and nine hundred and seven, there are nineteen numbers in a row with no prime.
+Up close, the staircase is a mess. Sometimes two steps come right after each other, like [[eleven]]eleven and thirteen. Sometimes there is a long flat stretch with no primes at all. [[gap]]Between eight hundred and eighty seven and nine hundred and seven, there are nineteen numbers in a row with no prime.
 
-Before we go on, here's a question for you. If you walk further and further out, do you think the primes keep coming forever? Or do they eventually run out?
+Before we go on, here's a question for you. If you walk further and further out, do you think the primes [[forever]]keep coming forever? Or do they eventually run out?
 
 ## scene: ch1_infinite
-They never run out. This one is a theorem, proved more than two thousand years ago, and the idea fits in one breath. Take any list of primes, multiply them all together, and add one. That new number leaves a remainder of one when you divide it by any prime on your list, so its prime building blocks must be primes that were missing from the list. No list can ever be complete.
+They never run out. This one is a [[theorem]]theorem, proved more than two thousand years ago, and the idea fits in one breath. Take any [[list]]list of primes, [[multiply]]multiply them all together, and [[add]]add one. That new number leaves a [[remainder]]remainder of one when you divide it by any prime on your list, so its prime building blocks must be primes that were [[missing]]missing from the list. No list can ever be complete.
 
 ## scene: ch1_zoom_out
-So the staircase climbs forever. Now let's zoom out. Up to one hundred, there are twenty five primes. Up to a thousand, one hundred and sixty eight. Up to a million, seventy eight thousand, four hundred and ninety eight.
+So the staircase climbs forever. Now let's zoom out. Up to [[hundred]]one hundred, there are twenty five primes. Up to a [[thousand]]thousand, one hundred and sixty eight. Up to a [[million]]million, seventy eight thousand, four hundred and ninety eight.
 
-And as we zoom out, something surprising happens. The messy staircase starts to look smooth. Like a coastline seen from an airplane, the jagged details blur into a gentle curve. It keeps rising, but it bends a little, rising a bit more slowly as we go.
+And as we zoom out, something surprising happens. The messy staircase starts to [[smooth]]look smooth. Like a coastline seen from an airplane, the jagged details blur into a gentle curve. It keeps rising, but it [[bends]]bends a little, rising a bit more slowly as we go.
 
 ## scene: ch1_question
-So now we have two questions. What is that smooth curve? And how far does the real staircase stray from it? The first question was answered more than a century ago. The second question is the Riemann hypothesis.
+So now we have two questions. What is that [[curve]]smooth curve? And how far does the real staircase [[stray]]stray from it? The first question was answered more than a century ago. The second question is [[rh]]the Riemann hypothesis.
 
 # chapter: Gauss's guess
 ## scene: ch2_gauss

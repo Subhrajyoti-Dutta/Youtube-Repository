@@ -17,7 +17,7 @@ from PIL import Image
 from .anchors import compare
 from .project import QUALITY, Video, load
 
-BOUNDARY_TOL = 6.0  # mean absolute pixel difference (0-255) allowed at a cut
+BOUNDARY_TOL = 1.5  # mean absolute pixel difference (0-255) allowed at a cut
 SAMPLES = 12
 
 
@@ -78,7 +78,10 @@ def main(path: str, quality: str = "draft") -> bool:
         p = _probe(f)
         n = int(p["nb_read_frames"])
         counts[s["id"]] = n
-        cfr = p["r_frame_rate"] == p["avg_frame_rate"] == f"{fps}/1"
+        num, den = map(int, p["avg_frame_rate"].split("/"))
+        # Constant frame rate: nominal rate exact, average within rounding of
+        # the container's timestamps (the assembled file is re-timed to CFR).
+        cfr = p["r_frame_rate"] == f"{fps}/1" and abs(num / den - fps) < 0.01
         ok = n == exp and cfr
         fails += not ok
         rep.append(f"| {s['id']} | {exp} | {n} | {'yes' if cfr else 'NO'} | {'ok' if ok else 'FAIL'} |")

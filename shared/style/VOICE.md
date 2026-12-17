@@ -18,7 +18,7 @@
 
 | After...            | Expected pause | Target when repairing |
 |---------------------|----------------|-----------------------|
-| no punctuation      | up to 0.15 s   | 0.04 s                |
+| no punctuation      | up to 0.20 s   | 0.07 s                |
 | comma               | 0.10 to 0.50 s | 0.22 s                |
 | ; : or dash         | 0.15 to 0.60 s | 0.30 s                |
 | sentence end        | set by the pipeline: 0.45 s |              |

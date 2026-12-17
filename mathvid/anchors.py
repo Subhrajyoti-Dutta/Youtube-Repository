@@ -15,7 +15,6 @@ two recordings. Factories must not depend on randomness or global state.
 """
 from __future__ import annotations
 
-import hashlib
 from typing import Callable
 
 import numpy as np
@@ -33,7 +32,8 @@ def snapshot(mob) -> dict:
     fam = mob.family_members_with_points()
     pts = [m.points for m in fam if len(m.points)]
     allp = np.concatenate(pts) if pts else np.zeros((0, 3))
-    h = hashlib.sha1(np.round(allp, 3).tobytes()).hexdigest()[:12]
+    idx = np.linspace(0, len(allp) - 1, min(64, len(allp))).astype(int) if len(allp) else []
+    sample = np.round(allp[idx], 4).tolist() if len(allp) else []
     return {
         "type": type(mob).__name__,
         "n_parts": len(fam),
@@ -43,14 +43,15 @@ def snapshot(mob) -> dict:
         "colors": sorted({m.get_color().to_hex() for m in fam}),
         "fill_opacity": round(float(max((m.get_fill_opacity() for m in fam), default=0)), 3),
         "stroke_width": round(float(max((m.get_stroke_width() for m in fam), default=0)), 3),
-        "points_hash": h,
+        "n_points": int(len(allp)),
+        "points_sample": sample,
     }
 
 
 def compare(a: dict, b: dict, tol: float = 1e-3) -> list[str]:
     """Differences between two snapshots (empty list = match)."""
     out = []
-    for k in ("type", "n_parts", "colors", "points_hash"):
+    for k in ("type", "n_parts", "colors", "n_points"):
         if a.get(k) != b.get(k):
             out.append(f"{k}: {a.get(k)} != {b.get(k)}")
     for k in ("width", "height", "fill_opacity", "stroke_width"):
@@ -58,4 +59,7 @@ def compare(a: dict, b: dict, tol: float = 1e-3) -> list[str]:
             out.append(f"{k}: {a[k]} != {b[k]}")
     if max(abs(x - y) for x, y in zip(a["center"], b["center"])) > tol:
         out.append(f"center: {a['center']} != {b['center']}")
+    pa, pb = np.array(a.get("points_sample", [])), np.array(b.get("points_sample", []))
+    if pa.shape == pb.shape and pa.size and np.abs(pa - pb).max() > tol:
+        out.append(f"geometry differs by up to {np.abs(pa - pb).max():.4f}")
     return out

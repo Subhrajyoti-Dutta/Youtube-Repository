@@ -106,6 +106,7 @@ def parse(md: str, sentence_pause: float = 0.45, paragraph_pause: float = 0.8
         paragraphs.clear()
 
     buf: list[str] = []
+    md = re.sub(r"<!--.*?-->", "", md, flags=re.S)  # comments are never spoken
     for line in md.splitlines():
         s = line.strip()
         m = re.match(r"^##\s*scene:\s*([A-Za-z_]\w*)\s*$", s)

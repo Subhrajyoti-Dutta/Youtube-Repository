@@ -12,3 +12,38 @@ scene_tail = 0.8      # silence after the last sentence of each scene
 # from = "intro"
 # to = "ch1_primes"
 # anchors = ["prime_row"]
+
+[[boundaries]]
+from = "intro_primes"
+to = "intro_stakes"
+anchors = ["prime_line"]
+
+[[boundaries]]
+from = "intro_stakes"
+to = "intro_promise"
+anchors = ["prime_line_dim"]
+
+[[boundaries]]
+from = "intro_promise"
+to = "ch1_staircase"
+anchors = ["count_start"]
+
+[[boundaries]]
+from = "ch1_staircase"
+to = "ch1_irregular"
+anchors = ["stair40_view"]
+
+[[boundaries]]
+from = "ch1_irregular"
+to = "ch1_infinite"
+anchors = ["stair1000", "question_card"]
+
+[[boundaries]]
+from = "ch1_infinite"
+to = "ch1_zoom_out"
+anchors = ["stair1000"]
+
+[[boundaries]]
+from = "ch1_zoom_out"
+to = "ch1_question"
+anchors = ["stair_million"]

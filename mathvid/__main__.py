@@ -40,13 +40,15 @@ def main() -> None:
     p.add_argument("--quality", default="draft", choices=["draft", "final"])
     p.add_argument("-j", "--jobs", type=int)
     p.add_argument("--scenes", nargs="*")
+    p.add_argument("--placeholder", action="store_true",
+                   help="narrate with placeholder tones (to animate before real TTS)")
     a = p.parse_args()
     from . import assemble, narrate, publish, qa, render
     ok = True
     if a.command == "verify":
         ok = verify(a.video)
     if a.command in ("narrate", "all"):
-        narrate.main(a.video)
+        narrate.main(a.video, a.placeholder)
     if a.command in ("render", "all"):
         ok = render.main(a.video, a.quality, a.jobs, a.scenes)
     if a.command in ("qa", "all") and ok:

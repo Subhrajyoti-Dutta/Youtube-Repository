@@ -106,6 +106,17 @@ class SyncedScene(MovingCameraScene):
         if anims:
             self.play(*anims, **kw)
 
+    def remaining(self) -> float:
+        """Seconds left before this scene's narration ends."""
+        return max(0.0, (self.total_frames - self.frame_no) / self.fps)
+
+    def hold(self, seconds: float, reserve: float = 0.0) -> None:
+        """Wait up to `seconds`, but leave `reserve` seconds before the end."""
+        if self.total_frames:
+            seconds = min(seconds, self.remaining() - reserve)
+        if seconds > 0:
+            self.wait(seconds)
+
     def finish(self) -> None:
         """Hold the last frame until the narration for this scene ends."""
         if self.total_frames and self.frame_no > self.total_frames:

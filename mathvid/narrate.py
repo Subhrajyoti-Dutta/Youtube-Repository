@@ -87,10 +87,19 @@ def _grid(t: float) -> float:
 
 
 def build(video: Video, synth: Callable[[str], tts.Clip] | None = None) -> dict:
+    prefetch = synth is None
     if synth is None:
         cache = video.build / "tts_cache"
         synth = lambda text: tts.synthesize(text, cache, video.voice, video.rate)
     scenes = parse((video.dir / "narration.md").read_text())
+    if prefetch:
+        # Fetch every sentence in parallel first (network-bound); the build
+        # below then reads them from the cache.
+        from concurrent.futures import ThreadPoolExecutor
+        texts = [" ".join(_spoken(t, video.pronounce) for t in s.tokens)
+                 for sc in scenes for s in sc.sentences]
+        with ThreadPoolExecutor(8) as ex:
+            list(ex.map(synth, texts))
     master: list[np.ndarray] = []
     t = 0.0
     timeline = {"frame_grid": FRAME_GRID, "scenes": []}
@@ -162,8 +171,13 @@ def _write_report(out: Path, report, x: np.ndarray) -> None:
                     np.concatenate(clips) if clips else audio.silence(0.1))
 
 
-def main(path: str) -> None:
+def main(path: str, placeholder: bool = False) -> None:
     v = load(path)
-    tl = build(v)
+    if placeholder:
+        from . import placeholder_tts
+        tl = build(v, synth=placeholder_tts.synth)
+        print("PLACEHOLDER narration (tones): for animating only, not for release")
+    else:
+        tl = build(v)
     print(f"{len(tl['scenes'])} scenes, {tl['total']:.1f} s of narration. "
           f"See {v.build / 'audio' / 'pause_report.md'}")

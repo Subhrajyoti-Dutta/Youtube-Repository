@@ -48,4 +48,10 @@ if __name__ == "__main__":
     # Density: fraction of primes in windows of 1000 near 10^k vs 1/ln(x)
     out["density"] = [{"x": 10 ** k, "fraction": float(s[10 ** k - 1000: 10 ** k].mean()),
                        "one_over_lnx": 1 / math.log(10 ** k)} for k in range(3, 9)]
+    out["primes_to_10000"] = primes[primes <= 10000].tolist()
+    # pi(x) sampled on linear grids, for drawing the staircase when zoomed out
+    for top in (10 ** 5, 10 ** 6, 10 ** 8):
+        xs = np.linspace(0, top, 2001).astype(int)
+        out[f"pi_grid_{top}"] = {"x": xs.tolist(), "pi": cum[xs].astype(int).tolist(),
+                                 "li": [li(max(int(x), 2)) for x in xs]}
     save("primes", out)
