@@ -46,31 +46,31 @@ So now we have [[two]]two questions. What is that [[curve]]smooth curve? And how
 
 # chapter: Gauss's guess
 ## scene: ch2_gauss
-Around the year 1792, a teenager named [[gauss]]Carl Friedrich Gauss was doing something that sounds incredibly boring. He was counting primes, in [[blocks]]blocks of a thousand numbers at a time, by hand, from tables. He [[pattern]]noticed a pattern.
+Around the year 1792, a teenager named [[gauss]]Carl Friedrich Gauss was doing something that sounds [[boring]]incredibly boring. He was [[counting]]counting primes, in [[blocks]]blocks of a thousand numbers at a time, by hand, from tables. He [[pattern]]noticed a pattern.
 
 ## scene: ch2_thinning
 Near one thousand, about one in [[seven]]seven numbers is prime. Near a million, about one in [[fourteen]]fourteen. Near a billion, about one in [[twentyone]]twenty one.
 
-Look at those numbers. Seven, fourteen, twenty one. Every time we multiply our position by a thousand, [[add]]we add seven. Before I tell you what that means, can you guess what the gap will be near a [[trillion]]trillion? [[pause 1.5]]
+[[look]]Look at those numbers. [[s7]]Seven, [[s14]]fourteen, [[s21]]twenty one. Every time we [[multiply]]multiply our position by a thousand, [[add]]we add seven. Before I tell you what that means, [[guess]]can you guess what the gap will be near a [[trillion]]trillion? [[pause 1.5]]
 
 ## scene: ch2_digits
-It's about one in [[twentyeight]]twenty eight. The primes are thinning out, but in a very gentle and orderly way. Every time a number gets [[digits]]three digits longer, primes become a fixed amount rarer. The chance that a number is prime depends on how many digits it has.
+It's about one in [[twentyeight]]twenty eight. The primes are thinning out, but in a very [[gentle]]gentle and [[orderly]]orderly way. Every time a number gets [[digits]]three digits longer, primes become a [[rarer]]fixed amount rarer. The chance that a number is prime [[depends]]depends on how many digits it has.
 
-There is a function that does exactly this kind of thing: [[logarithm]]the logarithm. Roughly, it measures how many digits a number has. Gauss guessed that near a number x, the chance of landing on a prime is about [[formula]]one over the logarithm of x.
+[[function]]There is a function that does exactly this kind of thing: [[logarithm]]the logarithm. Roughly, it [[measures]]measures how many digits a number has. [[guessed]]Gauss guessed that near a number x, [[chance]]the chance of landing on a prime is about [[formula]]one over the logarithm of x.
 
 ## scene: ch2_density
-Let's check his guess. Here is the [[actual]]actual fraction of primes near each of these numbers, measured by computer. And here is [[gausscurve]]Gauss's one over logarithm. They [[match]]match remarkably well.
+Let's check his guess. Here is the [[actual]]actual fraction of primes [[near]]near each of these numbers, [[computer]]measured by computer. And here is [[gausscurve]]Gauss's one over logarithm. They [[match]]match remarkably well.
 
 ## scene: ch2_area
-Now, if you know the chance of a prime at every point, you can estimate how many primes there are up to x. You [[addup]]add up all those little chances as you walk along. Picture the [[area]]area under this thinning curve. That area is [[estimate]]Gauss's estimate for the staircase. It has a name, [[name]]the logarithmic integral, but you can just think of it as Gauss's curve.
+Now, if you know the chance of a prime at [[point]]every point, you can estimate [[howmany]]how many primes there are up to x. You [[addup]]add up all those little chances as you walk along. Picture the [[area]]area under this thinning curve. That area is [[estimate]]Gauss's estimate for the staircase. It has a name, [[name]]the logarithmic integral, but you can just think of it as [[gcurve]]Gauss's curve.
 
 ## scene: ch2_compare
-Let's put Gauss's curve next to [[together]]the real staircase. Up to a [[million]]million, the staircase counts seventy eight thousand, four hundred and ninety eight primes. Gauss's curve [[predicts]]predicts about seventy eight thousand, six hundred and twenty eight. It's [[off]]off by about one hundred and thirty, out of nearly eighty thousand. [[pause 1.0]] Up to a [[hundredmillion]]hundred million, it's off by about seven hundred and fifty, out of almost six million.
+Let's put Gauss's curve next to [[together]]the real staircase. Up to a [[million]]million, the staircase counts [[count1]]seventy eight thousand, four hundred and ninety eight primes. Gauss's curve [[predicts]]predicts about [[count2]]seventy eight thousand, six hundred and twenty eight. It's [[off]]off by about one hundred and thirty, [[outof]]out of nearly eighty thousand. [[pause 1.0]] Up to a [[hundredmillion]]hundred million, it's off by about seven hundred and fifty, [[outof2]]out of almost six million.
 
 ## scene: ch2_pnt
-For a hundred years, this was only an [[observation]]observation. Then, in [[year]]1896, two mathematicians, Jacques Hadamard and Charles de la Vallée Poussin, independently proved that Gauss was right. As you go further out, the [[percent]]percentage error of Gauss's curve shrinks towards zero. This is a [[theorem]]theorem now, called the prime number theorem. [[pause 1.0]]
+For a hundred years, this was only an [[observation]]observation. Then, in [[year]]1896, two mathematicians, [[hadamard]]Jacques Hadamard and [[poussin]]Charles de la Vallée Poussin, [[proved]]independently proved that Gauss was right. As you go [[further]]further out, the [[percent]]percentage error of Gauss's curve shrinks towards zero. This is a [[theorem]]theorem now, called the prime number theorem. [[pause 1.0]]
 
-And here is a twist we'll come back to. Both proofs relied on [[riemann]]the ideas from Riemann's paper.
+And here is a [[twist]]twist we'll come back to. [[both]]Both proofs relied on [[riemann]]the ideas from Riemann's paper.
 
 # chapter: How wrong is the guess?
 ## scene: ch3_error
