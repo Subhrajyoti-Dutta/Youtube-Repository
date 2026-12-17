@@ -1,0 +1,9 @@
+title = "Pipeline demo"
+outro = false
+scene_lead = 0.3
+scene_tail = 0.5
+
+[[boundaries]]
+from = "first"
+to = "second"
+anchors = ["prime_row"]

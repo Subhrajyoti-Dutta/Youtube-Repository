@@ -1,0 +1,57 @@
+"""Load a video project (`videos/<slug>/video.toml`) and quality presets."""
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SHARED = REPO / "shared"
+
+# Scene durations are padded to multiples of 1/30 s so scene boundaries fall on
+# exact frames at both 30 fps (draft) and 60 fps (final).
+FRAME_GRID = 30
+
+QUALITY = {
+    "draft": {"width": 854, "height": 480, "fps": 30},
+    "final": {"width": 3840, "height": 2160, "fps": 60},
+}
+
+
+@dataclass
+class Video:
+    dir: Path
+    slug: str
+    title: str
+    voice: str
+    rate: str
+    pronounce: dict[str, str] = field(default_factory=dict)
+    scene_lead: float = 0.4
+    scene_tail: float = 0.8
+    boundaries: list[dict] = field(default_factory=list)
+    outro: bool = True
+
+    @property
+    def build(self) -> Path:
+        return self.dir / "build"
+
+    def qdir(self, quality: str) -> Path:
+        return self.build / quality
+
+
+def load(path: str | Path) -> Video:
+    d = Path(path).resolve()
+    cfg = tomllib.loads((d / "video.toml").read_text())
+    voice = tomllib.loads((SHARED / "style" / "voice.toml").read_text())
+    return Video(
+        dir=d,
+        slug=d.name,
+        title=cfg.get("title", d.name),
+        voice=cfg.get("voice", voice["voice"]),
+        rate=cfg.get("rate", voice["rate"]),
+        pronounce={**voice.get("pronounce", {}), **cfg.get("pronounce", {})},
+        scene_lead=cfg.get("scene_lead", 0.4),
+        scene_tail=cfg.get("scene_tail", 0.8),
+        boundaries=cfg.get("boundaries", []),
+        outro=cfg.get("outro", True),
+    )

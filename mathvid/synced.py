@@ -1,0 +1,134 @@
+"""SyncedScene: a Manim scene that runs on the narration's clock.
+
+* Time is counted in whole frames, so no drift accumulates.
+* `self.at("three", FadeIn(three))` starts the animation exactly when the
+  narrator starts the word after the `[[three]]` cue.
+* The scene always lasts exactly as long as its narration (padded at the end).
+* Every cue, motion window and anchor state is logged for QA.
+
+Render settings come from environment variables set by `mathvid render`:
+MATHVID_TIMELINE, MATHVID_LOG_DIR, MATHVID_FPS.
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+from manim import MovingCameraScene, Wait
+from manim.animation.animation import prepare_animation
+
+from . import theme
+from .anchors import snapshot
+
+
+class SyncError(RuntimeError):
+    pass
+
+
+class SyncedScene(MovingCameraScene):
+    scene_id: str = ""        # id in narration.md; defaults to the class name
+    cue_lead: float = 0.0     # start animations this many seconds before a cue
+
+    # --- setup ---------------------------------------------------------------
+    def setup(self):
+        super().setup()
+        theme.apply()
+        self.camera.background_color = theme.BACKGROUND
+        sid = self.scene_id or type(self).__name__
+        self.fps = int(os.environ.get("MATHVID_FPS", "30"))
+        tl_path = os.environ.get("MATHVID_TIMELINE")
+        self._log_dir = Path(os.environ.get("MATHVID_LOG_DIR", "."))
+        if tl_path:
+            tl = json.loads(Path(tl_path).read_text())
+            entry = next((s for s in tl["scenes"] if s["id"] == sid), None)
+            if entry is None:
+                raise SyncError(f"scene {sid!r} not in timeline")
+        else:  # stand-alone preview without narration
+            entry = {"id": sid, "duration": 0.0, "cues": {}, "start": 0.0}
+        self.timeline = entry
+        self.total_frames = round(entry["duration"] * self.fps)
+        self.frame_no = 0
+        self._log = {"scene": sid, "fps": self.fps, "cues": [], "motion": [],
+                     "anchors": {}, "camera": {}}
+
+    # --- clock ---------------------------------------------------------------
+    @property
+    def now(self) -> float:
+        return self.frame_no / self.fps
+
+    def cue(self, name: str) -> float:
+        try:
+            return self.timeline["cues"][name]
+        except KeyError:
+            raise SyncError(f"no cue [[{name}]] in scene {self.timeline['id']}")
+
+    def _frames(self, seconds: float) -> int:
+        return max(1, round(seconds * self.fps))
+
+    def play(self, *anims, run_time: float | None = None, **kw):
+        anims = [prepare_animation(a) for a in anims]
+        rt = run_time if run_time is not None else max(a.get_run_time() for a in anims)
+        n = self._frames(rt)
+        # manim renders frames at k/fps for k*dt < run_time: n - 0.5 gives n.
+        super().play(*anims, run_time=(n - 0.5) / self.fps, **kw)
+        self.frame_no += n
+
+    def wait(self, duration: float = 1.0, stop_condition=None, frozen_frame=None):
+        n = round(duration * self.fps)
+        if n <= 0:
+            return
+        if frozen_frame is None:
+            frozen = not (self.always_update_mobjects or self.updaters or any(
+                m.has_time_based_updater() for m in self.get_mobject_family_members()))
+        else:
+            frozen = frozen_frame
+        # Frozen path writes int(duration * fps) frames; animated path ceil(...).
+        rt = (n + 0.5) / self.fps if frozen else (n - 0.5) / self.fps
+        super().play(Wait(run_time=rt, frozen_frame=frozen))
+        self.frame_no += n
+
+    def wait_until(self, t: float) -> None:
+        target = round(t * self.fps)
+        if target < self.frame_no:
+            raise SyncError(f"{self.timeline['id']}: asked to wait until {t:.3f}s "
+                            f"but the scene is already at {self.now:.3f}s; shorten "
+                            f"earlier animations")
+        self.wait((target - self.frame_no) / self.fps)
+
+    def at(self, cue: str, *anims, lead: float | None = None, **kw) -> None:
+        """Start `anims` exactly at the narrated cue (minus an optional lead)."""
+        t = self.cue(cue) - (self.cue_lead if lead is None else lead)
+        self.wait_until(max(0.0, t))
+        self._log["cues"].append({"cue": cue, "target": self.cue(cue),
+                                  "lead": self.cue(cue) - t, "frame": self.frame_no,
+                                  "animated": bool(anims)})
+        if anims:
+            self.play(*anims, **kw)
+
+    def finish(self) -> None:
+        """Hold the last frame until the narration for this scene ends."""
+        if self.total_frames and self.frame_no > self.total_frames:
+            raise SyncError(f"{self.timeline['id']} runs {self.frame_no - self.total_frames}"
+                            f" frames longer than its narration")
+        if self.total_frames:
+            self.wait((self.total_frames - self.frame_no) / self.fps)
+
+    # --- QA hooks --------------------------------------------------------------
+    def motion_window(self, name: str, start: float, end: float) -> None:
+        """Register a transition for QA review (times in scene seconds)."""
+        self._log["motion"].append({"name": name, "start": start, "end": end})
+
+    def record_anchor(self, name: str, mobject, side: str) -> None:
+        """Record the actual state of an anchor at a boundary ('start'/'end')."""
+        self._log["anchors"].setdefault(side, {})[name] = snapshot(mobject)
+        f = self.camera.frame
+        self._log["camera"][side] = {"center": [round(v, 4) for v in f.get_center()],
+                                     "width": round(f.width, 4)}
+
+    def tear_down(self):
+        super().tear_down()
+        self._log["frames"] = self.frame_no
+        self._log_dir.mkdir(parents=True, exist_ok=True)
+        (self._log_dir / f"{self._log['scene']}.json").write_text(
+            json.dumps(self._log, indent=1))

@@ -1,0 +1,7 @@
+# Channel voice. Keep in sync with VOICE.md. Videos may override only with the
+# owner's agreement.
+voice = "en-US-AndrewMultilingualNeural"
+rate = "-4%"
+
+# Pronunciation fixes shared by every video: written word -> what TTS gets.
+[pronounce]

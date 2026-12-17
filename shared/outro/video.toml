@@ -1,0 +1,5 @@
+# The shared outro: rendered once per quality and appended to every video.
+title = "Outro"
+outro = false
+scene_lead = 0.3
+scene_tail = 1.5
