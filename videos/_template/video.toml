@@ -4,6 +4,12 @@ outro = true          # append the shared outro (shared/outro)
 scene_lead = 0.4      # silence before the first sentence of each scene
 scene_tail = 0.8      # silence after the last sentence of each scene
 
+# A "Chapter N" title card before every chapter after the intro
+# (shared/style/VISUAL_STYLE.md, "Chapter title cards").
+[titles]
+enabled = true
+seconds = 3.5
+
 # Pronunciation fixes for this video: written word (lowercase) -> spoken form.
 [pronounce]
 

@@ -163,6 +163,7 @@ def main(path: str, quality: str = "draft") -> bool:
     rep += ["", "## Scene boundaries", "", "| From | To | Mean diff | Anchors | |",
             "|---|---|---|---|---|"]
     declared = {(b["from"], b["to"]): b.get("anchors", []) for b in video.boundaries}
+    prev_of = {b["id"]: a["id"] for a, b in zip(tl["scenes"], tl["scenes"][1:])}
     for a, b in zip(tl["scenes"], tl["scenes"][1:]):
         ia, ib = a["id"], b["id"]
         if ia not in counts or ib not in counts:
@@ -175,7 +176,16 @@ def main(path: str, quality: str = "draft") -> bool:
         _sheet([last, first, vis], cols=3).save(out / "boundaries" / f"{ia}__{ib}.png")
         notes = []
         la, lb = logs[ia], logs[ib]
-        for name in declared.get((ia, ib), []):
+        # A title card sits between two scenes that share anchors: the card
+        # shows the one's last frame and the other's first, and the anchors
+        # are compared across it (checked at the card's far side).
+        pair = (ia, ib)
+        if "title" in b:
+            pair = None
+        elif "title" in a and prev_of.get(ia):
+            pair = (prev_of[ia], ib)
+            la = logs.get(prev_of[ia])
+        for name in (declared.get(pair, []) if pair else []):
             sa = la and la["anchors"].get("end", {}).get(name)
             sb = lb and lb["anchors"].get("start", {}).get(name)
             if not (sa and sb):

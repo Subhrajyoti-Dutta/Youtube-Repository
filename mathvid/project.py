@@ -37,6 +37,8 @@ class Video:
     outro: bool = True
     final: str = "2160p60"
     preview_folder: str = ""
+    title_cards: bool = True       # a "Chapter N" card before every chapter (owner, 2026-12-17)
+    title_seconds: float = 3.5
 
     def q(self, quality: str) -> dict:
         """Render settings for 'draft' or 'final' (final size from video.toml)."""
@@ -70,4 +72,6 @@ def load(path: str | Path) -> Video:
         outro=cfg.get("outro", True),
         final=cfg.get("render", {}).get("final", "2160p60"),
         preview_folder=cfg.get("render", {}).get("preview_folder", f"{d.name} previews"),
+        title_cards=cfg.get("titles", {}).get("enabled", True),
+        title_seconds=cfg.get("titles", {}).get("seconds", 3.5),
     )

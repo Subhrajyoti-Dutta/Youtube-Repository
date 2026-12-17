@@ -13,3 +13,8 @@ finds them there by name and stops with a clear message if one is missing.
   on 2026-12-17.
 - `Charles-Jean de La Vallée Poussin.png`: portrait of Charles-Jean de La
   Vallée Poussin, supplied by the owner on 2026-12-17.
+
+Pending: Leonhard Euler.png (portrait of Leonhard Euler, to be supplied by
+the owner). Until it is in `Potraits/`, his name card is shown without a
+picture (scenes/anchors.py, `euler_card`); once it is there, move this line
+into the list above with the file name in backticks.

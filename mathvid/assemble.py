@@ -63,13 +63,11 @@ def preview_dir(video: Video) -> Path:
 
 def chapters(video: Video) -> list[tuple[str, list[str]]]:
     """(title, scene ids) for every `# chapter:` in narration.md, in order.
-    Chapter 0 is the intro."""
-    out: list[tuple[str, list[str]]] = []
-    for line in (video.dir / "narration.md").read_text().splitlines():
-        if line.startswith("# chapter:"):
-            out.append((line.split(":", 1)[1].strip(), []))
-        elif line.startswith("## scene:") and out:
-            out[-1][1].append(line.split(":", 1)[1].strip())
+    Chapter 0 is the intro. A chapter's title card is its first scene."""
+    from .script import chapter_list, title_id
+    out = []
+    for n, name, ids in chapter_list((video.dir / "narration.md").read_text()):
+        out.append((name, ([title_id(n)] if video.title_cards and n >= 1 and ids else []) + ids))
     return out
 
 

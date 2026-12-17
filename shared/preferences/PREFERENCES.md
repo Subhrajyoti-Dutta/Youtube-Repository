@@ -193,6 +193,14 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
   alignment, centering, overlaps and consistency, look for anything that can
   be improved, improve it, and only then reply.
 
+## Chapter title cards (2026-12-17)
+
+- Every chapter after the cold open starts with a short title card:
+  "Chapter N" small, a thin gold rule that draws out, the chapter name large.
+  No narration and no subtitles over it; it is the chapter's musical breath.
+- Built once for every video (`mathvid/chapter_title.py`); spec in
+  `shared/style/VISUAL_STYLE.md`. Turn off per video with `[titles] enabled = false`.
+
 ## Working with the owner
 
 - Keep token use reasonable: no needless re-reads, no huge outputs.

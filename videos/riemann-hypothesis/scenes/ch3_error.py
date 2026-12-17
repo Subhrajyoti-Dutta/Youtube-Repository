@@ -15,7 +15,7 @@ from manim import (DOWN, LEFT, RIGHT, UP, UR, Axes, Circle, ChangeDecimalToValue
                    RoundedRectangle, SurroundingRectangle, Text, Triangle, ValueTracker, VGroup,
                    VMobject, always_redraw, linear, smooth, there_and_back)
 
-from anchors import PRIMES, data, dim_veil, headline, li_values, nice_step, short_num, window_view
+from anchors import PRIMES, data, dim_veil, euler_card, headline, li_values, nice_step, short_num, window_view
 from mathvid import theme
 from mathvid.components import add_ticks, round_values
 from mathvid.synced import SyncedScene
@@ -99,12 +99,27 @@ def error_titled():
 
 
 def corner_plot():
-    """The error, small, top-right: kept in view while the coins are explained."""
-    ev = error_view(labels=False)
-    ev.scale_to_fit_width(2.7).move_to(CORNER)
-    box = SurroundingRectangle(ev, buff=0.1, color=theme.MUTED, stroke_width=1.5)
-    cap = Text("the error", font_size=18, color=theme.HIGHLIGHT).next_to(box, UP, buff=0.08)
-    return VGroup(ev, box, cap)
+    """The error, small, top-right: kept in view while the coins are explained.
+
+    At this size the 50,000-point trace became a solid orange smear, so the
+    inset draws the error averaged over 160 stretches with a thin line: the
+    downward drift and the big swings stay readable. Same colours as the big
+    plot (zero line blue = Gauss's curve, error orange), on a quiet card."""
+    ax = labelled_axes(X_HI, -B_ERR, B_ERR, labels=False)
+    ax.set_stroke(opacity=0.5)
+    zero = Line(ax.c2p(0, 0), ax.c2p(X_HI, 0), color=theme.CURVE, stroke_width=theme.STROKE)
+    bins = np.array_split(np.arange(len(XS)), 160)
+    tr = VMobject(color=theme.HIGHLIGHT, stroke_width=theme.STROKE)
+    tr.set_points_as_corners([ax.c2p(0, 0)] + [ax.c2p(XS[i].mean(), ERR[i].mean()) for i in bins])
+    ev = VGroup(ax, zero, tr)
+    ev.scale_to_fit_width(2.5).move_to(CORNER + DOWN * 0.08)
+    zero.set_stroke(width=2)
+    tr.set_stroke(width=2.2)
+    card = RoundedRectangle(corner_radius=0.1, width=2.85, height=ev.height + 0.55,
+                            stroke_color=theme.MUTED, stroke_width=1.2, fill_opacity=0).move_to(ev).shift(UP * 0.12)
+    cap = Text("the error", font_size=18, color=theme.HIGHLIGHT)
+    cap.move_to(card.get_top() + DOWN * 0.2).align_to(card.get_left() + RIGHT * 0.15, LEFT)
+    return VGroup(ev, card, cap)
 
 
 def band(ax):
@@ -156,6 +171,32 @@ def cloud_axis(W):
     labs = VGroup(*[Text(num_label(v), font_size=theme.AXIS_LABEL_SIZE, color=theme.MUTED)
                     .move_to([x(v), CLOUD_Y - 0.3, 0]) for v in vals])
     return VGroup(line, ticks, labs)
+
+
+CLOUD_W = {100: 32.0, 10_000: 320.0, 1_000_000: 3200.0}   # half-width of the line per stage
+
+
+def cloud_positions(a, b, k, u):
+    """Walker positions (in steps) and the line's half-width W at one moment.
+
+    a == b: settled on stage a. Stage 100 is the live walk (k flips done, 0..100);
+    the later stages show where the same 120 walkers are after a flips.
+    a != b: moving from stage a to b, u from 0 to 1. Positions are blended in
+    screen units, so every dot stays on the line while it rescales.
+    (Bug fixed 2026-12-17: once settled after a jump, the 100-flip positions
+    were drawn on the wider line, so the cloud looked 10x too narrow.)"""
+    paths = np.array(COINS["cloud_paths"], float)
+    at = {int(n): np.array(v, float) for n, v in COINS["cloud_at"].items()}
+    if a == b:
+        W = CLOUD_W[a]
+        if a != 100:
+            return at[a], W
+        i = int(np.floor(k))
+        j = min(i + 1, 100)
+        return paths[:, i] * (1 - (k - i)) + paths[:, j] * (k - i), W
+    W = float(np.exp(np.log(CLOUD_W[a]) * (1 - u) + np.log(CLOUD_W[b]) * u))
+    frac = at[a] / CLOUD_W[a] * (1 - u) + at[b] / CLOUD_W[b] * u
+    return frac * W, W
 
 
 def cloud_dots(pos, W):
@@ -394,31 +435,18 @@ class Ch3Coins(SyncedScene):
         self.play(hop(-1), run_time=0.3)
 
         # "After a hundred flips, where do you expect to be?": 120 walkers at once.
-        paths = np.array(COINS["cloud_paths"], float)
-        at = {int(k): np.array(v, float) for k, v in COINS["cloud_at"].items()}
-        W = {100: 32.0, 10_000: 320.0, 1_000_000: 3200.0}
         k = ValueTracker(0.0)
         u = ValueTracker(0.0)
         stage = {"a": 100, "b": 100}
 
-        def positions():
-            if stage["a"] == stage["b"]:
-                kk = k.get_value()
-                i = int(np.floor(kk))
-                j = min(i + 1, 100)
-                return paths[:, i] * (1 - (kk - i)) + paths[:, j] * (kk - i)
-            # blend in screen units, then convert back, so every dot stays on the line
-            t = u.get_value()
-            frac = at[stage["a"]] / W[stage["a"]] * (1 - t) + at[stage["b"]] / W[stage["b"]] * t
-            return frac * width()
+        def snapshot():
+            return cloud_positions(stage["a"], stage["b"], k.get_value(), u.get_value())
 
-        def width():
-            if stage["a"] == stage["b"]:
-                return W[stage["a"]]
-            t = u.get_value()
-            return float(np.exp(np.log(W[stage["a"]]) * (1 - t) + np.log(W[stage["b"]]) * t))
+        def draw():
+            pos, W = snapshot()
+            return VGroup(cloud_axis(W), cloud_dots(pos, W))
 
-        cloud = always_redraw(lambda: VGroup(cloud_axis(width()), cloud_dots(positions(), width())))
+        cloud = always_redraw(draw)
         count = VGroup(Text("flips:", font_size=30, color=theme.MUTED),
                        Integer(0, font_size=40, color=COIN_COLOR, group_with_commas=True))
         count.arrange(RIGHT, buff=0.2).move_to([-1.2, theme.TITLE_Y, 0])
@@ -431,27 +459,31 @@ class Ch3Coins(SyncedScene):
                   rate_func=linear), run_time=3.4)
         self.motion_window("walk_100", t0, self.now)
         # "Typically, you'll end up around ten steps from where you started."
-        m1 = spread_mark(W[100], 10, "about 10 steps")
+        m1 = spread_mark(CLOUD_W[100], 10, "about 10 steps")
         self.at("ten", FadeIn(m1), run_time=0.6)
         self.play(Indicate(m1[2], color=theme.CRITICAL_LINE, scale_factor=1.08), run_time=1.0)
 
-        def jump(a, b, mark_old, text, cue):
-            self.at(cue, FadeOut(mark_old), run_time=0.4)
-            stage["a"], stage["b"] = a, b
+        def jump(b, mark_old, text, cue, cue_mark):
+            """The count rolls to b while "After b flips" is said, and the
+            spread mark appears exactly on "around ... steps"."""
+            stage["b"] = b
             u.set_value(0.0)
-            t = self.now
-            self.play(u.animate(rate_func=smooth).set_value(1.0), ChangeDecimalToValue(num, b),
-                      run_time=2.2)
+            roll = min(1.5, self.cue(cue_mark) - self.cue(cue) - 0.1)
+            t = self.cue(cue)
+            self.at(cue, FadeOut(mark_old, rate_func=lambda x: smooth(min(1.0, 4 * x))),
+                    u.animate(rate_func=smooth).set_value(1.0), ChangeDecimalToValue(num, b),
+                    run_time=roll)
             self.motion_window(f"walk_{b}", t, self.now)
             stage["a"] = b
-            mk = spread_mark(W[b], int(round(np.sqrt(b))), text)
-            self.play(FadeIn(mk), run_time=0.6)
+            mk = spread_mark(CLOUD_W[b], int(round(np.sqrt(b))), text)
+            self.at(cue_mark, FadeIn(mk), run_time=0.5)
+            self.play(Indicate(mk[2], color=theme.CRITICAL_LINE, scale_factor=1.08), run_time=0.8)
             return mk
 
         # "After ten thousand flips, around a hundred steps away."
-        m2 = jump(100, 10_000, m1, "about 100 steps", "tenthousand")
+        m2 = jump(10_000, m1, "about 100 steps", "tenthousand", "hundredsteps")
         # "After a million flips, around a thousand."
-        m3 = jump(10_000, 1_000_000, m2, "about 1,000 steps", "million")
+        m3 = jump(1_000_000, m2, "about 1,000 steps", "million", "thousandsteps")
         cloud.clear_updaters()
         num.clear_updaters()
 
@@ -729,13 +761,12 @@ class Ch3Check(SyncedScene):
         self.play(Indicate(zeta, color=theme.CRITICAL_LINE, scale_factor=1.1),
                   run_time=max(0.3, min(1.4, self.cue("euler") - self.now - 0.3)))
         # "... a much older idea, from the mathematician Leonhard Euler."
-        card = VGroup(Text("Leonhard Euler", font_size=48, color=theme.TEXT),
-                      Text("1707 – 1783, Switzerland", font_size=24, color=theme.MUTED)
-                      ).arrange(DOWN, buff=0.3).move_to(UP * theme.MAIN_Y)
+        # His name card (with the owner's portrait once it is in the work
+        # folder) stays up: the chapter 4 title card fades in from it.
+        card = euler_card(height=2.3).move_to(UP * (theme.MAIN_Y + 0.1))
+        name = card[-1][0] if len(card) > 1 else card[0][0]
         self.at("euler", FadeOut(VGroup(zeta, zcap), shift=UP * 0.3), FadeIn(card, shift=UP * 0.3),
                 run_time=1.0)
-        # The breath before chapter 4: the name glows, then everything clears.
-        self.play(Indicate(card[0], color=theme.PRIME, scale_factor=1.06), run_time=1.6)
-        self.play(card.animate(rate_func=there_and_back).scale(1.04), run_time=0.8)
-        self.play(FadeOut(VGroup(card, eb)), FadeOut(veil), run_time=max(0.3, self.remaining()))
+        self.play(Indicate(name, color=theme.PRIME, scale_factor=1.06),
+                  run_time=max(0.3, self.remaining()))
         self.finish()

@@ -73,6 +73,18 @@ def gauss_card(**kw):
     return portrait_card("Carl Friedrich Gauss.png", "Carl Friedrich Gauss", "1777 \u2013 1855", **kw)
 
 
+def euler_card(**kw):
+    """Leonhard Euler's name card. Uses the owner's portrait when it is in the
+    work folder; until then the same card without the picture."""
+    try:
+        return portrait_card("Leonhard Euler.png", "Leonhard Euler", "1707 \u2013 1783", **kw)
+    except FileNotFoundError:
+        from manim import Group
+        return Group(VGroup(Text("Leonhard Euler", font_size=kw.get("name_size", 48), color=theme.TEXT),
+                            Text("1707 \u2013 1783", font_size=kw.get("date_size", 24),
+                                 color=theme.MUTED)).arrange(DOWN, buff=0.15))
+
+
 def headline(text, color=None, size=40):
     """The one headline slot: centered at the top of the frame."""
     return Text(text, font_size=size, color=color or theme.TEXT).move_to(UP * theme.TITLE_Y)

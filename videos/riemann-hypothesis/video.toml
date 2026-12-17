@@ -13,6 +13,11 @@ tracks = ["cylinder_01.ogg", "cylinder_02.ogg", "cylinder_05.ogg", "cylinder_09.
 intro = "cylinder_01.ogg"   # Cylinder One: brightest, plucky, opens quietly and builds
 seed = 7
 
+# "Chapter N" title cards (shared/style/VISUAL_STYLE.md).
+[titles]
+enabled = true
+seconds = 3.5
+
 # Pronunciation fixes for this video: written word (lowercase) -> spoken form.
 [pronounce]
 
@@ -111,6 +116,31 @@ anchors = ["error_band"]
 from = "ch3_meaning"
 to = "ch3_check"
 anchors = ["error_band"]
+
+[[boundaries]]
+from = "ch4_sums"
+to = "ch4_squares"
+anchors = ["harmonic_end"]
+
+[[boundaries]]
+from = "ch4_squares"
+to = "ch4_dial"
+anchors = ["squares_end"]
+
+[[boundaries]]
+from = "ch4_dial"
+to = "ch4_product"
+anchors = ["dial_at_2"]
+
+[[boundaries]]
+from = "ch4_product"
+to = "ch4_why"
+anchors = ["product_end"]
+
+[[boundaries]]
+from = "ch4_why"
+to = "ch4_bridge"
+anchors = ["why_end"]
 
 # Render settings (mathvid/project.py). final: "2160p60" | "1440p60" | "1080p60".
 [render]

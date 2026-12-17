@@ -20,3 +20,5 @@ Append only.
 | 2026-12-17 | X ticks don't match the numbers. Review your own output like your job depends on it: not only fix, also improve. | Ticks drawn from the same list as the numbers (components.py + test); review checklist in QA.md, one improvement per scene. |
 | 2026-12-17 | Previews mixed in one folder: one folder per chapter (chapter 0, 1, ...), each starting at v1. | `mathvid chapters`; ~/Videos/Riemann previews/chapter N/vK.mp4; old files moved to "old (before folders)". |
 | 2026-12-17 | 8 parallel renders (16 cores), faster rendering, zero compression and maximum quality; drafts stay 480p30. | 8 jobs, longest first, incremental renders; lossless scene files; one encode: CRF 16 draft, CRF 12 final 4K60. |
+| 2026-12-17 | Coin cloud spread wrong at 10,000 and 1,000,000 flips; screen behind the narration; "the error" inset messy. | Root cause fixed + test of the drawn spread; cues on the first word; inset redrawn thin and averaged. |
+| 2026-12-17 | A heading scene before every chapter: "Chapter 3: [name]". | Shared title card for all videos (mathvid/chapter_title.py), silent, a music breath, seamless in and out. |

@@ -35,7 +35,7 @@ class SyncedScene(MovingCameraScene):
         super().setup()
         theme.apply()
         self.camera.background_color = theme.BACKGROUND
-        sid = self.scene_id or type(self).__name__
+        sid = self.scene_id or os.environ.get("MATHVID_SCENE") or type(self).__name__
         self.fps = int(os.environ.get("MATHVID_FPS", "30"))
         tl_path = os.environ.get("MATHVID_TIMELINE")
         self._log_dir = Path(os.environ.get("MATHVID_LOG_DIR", "."))

@@ -84,7 +84,7 @@ To get a feeling for what "small" should mean here, let me show you something th
 ## scene: ch3_coins
 [[flip]]Flip a coin. Heads, [[right]]take a step to the right. Tails, [[left]]a step to the left. After [[hundred]]a hundred flips, where do you expect to be? [[pause 1.0]]
 
-Typically, you'll end up [[ten]]around ten steps from where you started. After [[tenthousand]]ten thousand flips, around a hundred steps away. After [[million]]a million flips, around a thousand.
+Typically, you'll end up [[ten]]around ten steps from where you started. [[tenthousand]]After ten thousand flips, [[hundredsteps]]around a hundred steps away. [[million]]After a million flips, [[thousandsteps]]around a thousand.
 
 Do you see [[pattern]]the pattern? The typical distance is [[sqrt]]the square root of the number of flips. Pure randomness, with no hidden bias, [[drifts]]drifts away from the middle like a square root. [[faster]]Not faster.
 
@@ -99,30 +99,30 @@ Let's [[test]]test it. Here's [[theerror]]the error, and here is [[boundary]]the
 
 # chapter: Euler's bridge
 ## scene: ch4_sums
-Let's add up some fractions. One, plus a half, plus a third, plus a quarter, and so on forever. Does this sum settle down to some number, or does it grow forever?
+Let's add up some fractions. [[one]]One, plus [[half]]a half, plus [[third]]a third, plus [[quarter]]a quarter, and so on [[forever]]forever. Does this sum [[settle]]settle down to some number, or does it [[grow]]grow forever?
 
-It grows forever. It grows very slowly, but it never stops. That fact was known in the Middle Ages.
+It [[grows]]grows forever. It grows [[slowly]]very slowly, but it [[never]]never stops. That fact was known in the [[middle]]Middle Ages.
 
 ## scene: ch4_squares
-Now let's square every denominator. One, plus one quarter, plus one ninth, plus one sixteenth. This time, the sum does settle down. It creeps towards about one point six four five.
+Now let's [[square]]square every denominator. [[one]]One, plus [[quarter]]one quarter, plus [[ninth]]one ninth, plus [[sixteenth]]one sixteenth. This time, the sum [[settles]]does settle down. It [[creeps]]creeps towards about [[value]]one point six four five.
 
-For years, nobody could tell what that number was. Then, in 1734, Euler found it. It's pi squared, divided by six. Yes, the same pi as in circles, appearing in a sum that has no circles in it at all. That's a theorem, and it made Euler famous.
+For years, [[nobody]]nobody could tell what that number was. Then, in [[year]]1734, Euler found it. It's [[pi]]pi squared, divided by six. Yes, the [[circles]]same pi as in circles, appearing in a sum that has [[nocircles]]no circles in it at all. That's a [[theorem]]theorem, and it made Euler [[famous]]famous.
 
 ## scene: ch4_dial
-Here's an idea. Let's turn the power into a dial, and call it s. When s is two, we square the denominators. When s is three, we cube them. When s is one, we're back to the sum that grows forever. For every setting of the dial above one, the sum settles down to some number. This machine, which takes a setting s and gives back the sum, is the zeta function.
+Here's an idea. Let's turn the power into a [[dial]]dial, and call it [[s]]s. When s is [[two]]two, we square the denominators. When s is [[three]]three, we cube them. When s is [[one]]one, we're back to the sum that grows forever. For every setting of the dial [[above]]above one, the sum settles down to some number. This machine, which takes a setting s and [[gives]]gives back the sum, is [[zeta]]the zeta function.
 
 ## scene: ch4_product
-Now comes the magic. Euler discovered that the zeta function has a second, completely different description, one that only uses primes.
+Now comes the [[magic]]magic. Euler discovered that the zeta function has a [[second]]second, completely different description, one that [[primes]]only uses primes.
 
-Take the first prime, two, and build this little fraction from it. Do the same with three, and with five, and with seven, and multiply all those fractions together. Watch the product. It climbs, and climbs, towards the very same number, pi squared over six.
+Take the first prime, [[two]]two, and build this little fraction from it. Do the same with [[three]]three, and with [[five]]five, and with [[seven]]seven, and [[multiply]]multiply all those fractions together. [[watch]]Watch the product. It [[climbs]]climbs, and climbs, towards the [[same]]very same number, pi squared over six.
 
 ## scene: ch4_why
-Why on earth would that happen? Here's the idea. Each of these prime fractions secretly contains a whole sum of its own. When you multiply them all out, every combination of primes appears exactly once, and every whole number is exactly one such combination. That's just the fact that every number is built out of primes in exactly one way. So the sum over all numbers, and the product over all primes, are the same thing.
+[[why]]Why on earth would that happen? Here's the idea. Each of these prime fractions [[secretly]]secretly contains a whole sum of its own. When you [[multiply]]multiply them all out, every [[combination]]combination of primes appears exactly once, and every whole number is [[exactly]]exactly one such combination. That's just the fact that every number is [[built]]built out of primes in exactly one way. So the [[sum]]sum over all numbers, and the [[product]]product over all primes, are [[same]]the same thing.
 
 ## scene: ch4_bridge
-This is the bridge. On one side, all the whole numbers, which are perfectly regular and easy to understand. On the other side, the primes, which are wild. The zeta function stands in the middle, with one foot on each side. If we understand the zeta function well enough, we learn about the primes.
+This is [[bridge]]the bridge. On one side, [[whole]]all the whole numbers, which are perfectly [[regular]]regular and easy to understand. On the other side, [[primes]]the primes, which are [[wild]]wild. The zeta function stands [[middle]]in the middle, with one foot on each side. If we [[understand]]understand the zeta function well enough, we [[learn]]learn about the primes.
 
-Euler only ever turned the dial to ordinary numbers on a line. Riemann's big idea was to let the dial go somewhere new. [[pause 3.5]]
+Euler only ever turned the dial to [[line]]ordinary numbers on a line. Riemann's big idea was to let the dial go [[new]]somewhere new. [[pause 3.5]]
 
 # chapter: Riemann's map
 ## scene: ch5_plane

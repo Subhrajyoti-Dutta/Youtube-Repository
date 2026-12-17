@@ -91,3 +91,20 @@ short review file containing only the repaired spots. See
   tested in `tests/test_axes.py`); the review checklist in
   `shared/style/QA.md`; review like the job depends on it, and improve, not
   only fix.
+
+## The coin cloud showed the wrong spread (2026-12-17)
+
+What happened: at "10,000 flips" and "1,000,000 flips" the green dots sat in
+a band far narrower than the dashed "about 100 / 1,000 steps" marks. Once a
+stage had settled, the scene drew the walkers' 100-flip positions on the
+wider line. The subtitles also ran ahead: "After a million flips" was heard
+while the screen still said 10,000. My review looked at the layout of those
+frames, not at whether the picture said what the narration said.
+
+Rules:
+- For every frame with a number or a claim, check the picture against the
+  narration and the maths ("do 2/3 of the dots sit inside the marks?").
+- Data-driven pictures get an automated check of what is actually drawn,
+  converted back to data units (tests/test_coins.py does this for the cloud).
+- A visual change lands at the start of the sentence that announces it; put
+  the cue on the first word, not on a word in the middle.

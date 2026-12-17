@@ -104,7 +104,27 @@ def build(video: Video, synth: Callable[[str], tts.Clip] | None = None) -> dict:
     t = 0.0
     timeline = {"frame_grid": FRAME_GRID, "scenes": []}
     report = []
-    for sc in scenes:
+    # Title cards: a silent "Chapter N" card before every chapter after the
+    # intro (mathvid/chapter_title.py). The card is the chapter's musical breath.
+    from .script import chapter_list, title_id
+    cards = {}
+    if video.title_cards:
+        for n, name, ids in chapter_list((video.dir / "narration.md").read_text()):
+            if n >= 1 and ids:
+                cards[ids[0]] = (n, name)
+    for idx, sc in enumerate(scenes):
+        if sc.id in cards:
+            n, name = cards[sc.id]
+            dur = _grid(video.title_seconds)
+            master.append(audio.silence(dur)[: int(round(dur * audio.SR))])
+            timeline["scenes"].append({"id": title_id(n), "start": t,
+                                       "grid_frames": round(dur * FRAME_GRID), "duration": dur,
+                                       "cues": {}, "words": [],
+                                       "title": {"number": n, "name": name}})
+            t += dur
+        # A chapter-end breath right before a title card would make two
+        # silences back to back: the card is the breath, so it is dropped.
+        before_card = idx + 1 < len(scenes) and scenes[idx + 1].id in cards
         start = t
         parts = [audio.silence(video.scene_lead)]
         cur = video.scene_lead
@@ -123,7 +143,7 @@ def build(video: Video, synth: Callable[[str], tts.Clip] | None = None) -> dict:
             cur += len(r.x) / audio.SR
             last = si == len(sc.sentences) - 1
             p = video.scene_tail if last else sent.pause_after
-            if last and sent.explicit:
+            if last and sent.explicit and not before_card:
                 # A [[pause N]] at the end of a scene (a musical breath) is kept.
                 p = max(p, sent.pause_after)
             parts.append(audio.silence(p))
