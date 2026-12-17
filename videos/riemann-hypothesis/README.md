@@ -9,8 +9,8 @@ Before working on this video, read the shared preferences:
 | Step | Where | Status |
 |---|---|---|
 | 1. Research | `research/notes.md`, `research/claims.md`, `math/` | done (checks pass) |
-| 2. Script | `narration.md` | draft 1, awaiting owner sign-off |
-| 3. Storyboard | `storyboard.md` | |
+| 2. Script | `narration.md` | draft 1 merged |
+| 3. Storyboard | `storyboard.md` | draft 1, awaiting owner sign-off |
 | 4. Narration | `python -m mathvid narrate .` | |
 | 5. Alignment | `build/timeline.json` | |
 | 6. Animation | `scenes/*.py` | |
