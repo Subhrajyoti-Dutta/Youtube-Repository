@@ -89,6 +89,12 @@ def _fingerprint(video: Video, quality: str, scenes: list[str]) -> str:
     return h.hexdigest()
 
 
+def _same_file(a: Path, b: Path) -> bool:
+    import hashlib
+    h = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()  # noqa: E731
+    return a.stat().st_size == b.stat().st_size and h(a) == h(b)
+
+
 def chapter_previews(path: str, only: list[int] | None = None, quality: str = "draft") -> list[Path]:
     """One preview per chapter, copied to ~/Videos/<folder>/chapter N/vK.mp4.
 
@@ -118,6 +124,13 @@ def chapter_previews(path: str, only: list[int] | None = None, quality: str = "d
             continue
         out = video.qdir(quality) / f"chapter_{n}.mp4"
         assemble_project(video, quality, scenes, out)
+        if prev.exists() and _same_file(out, prev):
+            # Inputs were re-rendered but the result is byte for byte the same:
+            # no new version for the owner to look at.
+            rec[str(n)] = {**last, "fingerprint": fp}
+            rec_path.write_text(json.dumps(rec, indent=1))
+            print(f"chapter {n}: unchanged, still {prev.as_uri()}")
+            continue
         d.mkdir(parents=True, exist_ok=True)
         nums = [int(p.stem[1:]) for p in d.glob("v*.mp4") if p.stem[1:].isdigit()]
         k = max(nums, default=0) + 1

@@ -9,7 +9,7 @@ and the Riemann-hypothesis boundary sqrt(x) log x / 8 pi, Schoenfeld 1976)
 and data/coins.json (seeded coin-flip walks, math/05_coins.py).
 """
 import numpy as np
-from manim import (DOWN, LEFT, RIGHT, UP, UR, Axes, Circle, ChangeDecimalToValue, Create,
+from manim import (DOWN, DR, LEFT, RIGHT, UL, UP, UR, Axes, Circle, ChangeDecimalToValue, Create,
                    DashedVMobject, Dot, DoubleArrow, FadeIn, FadeOut, GrowFromCenter, Indicate,
                    Integer, LaggedStart, Line, MathTex, MoveAlongPath, MoveToTarget, Polygon, ReplacementTransform,
                    RoundedRectangle, SurroundingRectangle, Text, Triangle, ValueTracker, VGroup,
@@ -267,7 +267,18 @@ class Ch3Error(SyncedScene):
         self.play(Create(ring), run_time=0.7)
         self.play(Indicate(ring, color=theme.HIGHLIGHT, scale_factor=1.25), run_time=0.9)
         # "Let's take the real staircase"
-        self.at("take", FadeOut(ring), Indicate(st, color=theme.TEXT, scale_factor=1.0), run_time=1.2)
+        # The two lines overlap at this scale: name them where they end, and
+        # bring the staircase to the front as it is mentioned.
+        i7 = np.searchsorted(XS, 7.0e7)
+        t_st = Text("staircase", font_size=24, color=theme.PRIME)
+        t_st.move_to(ax.c2p(7.0e7, PI[i7]) + np.array([-0.75, 0.45, 0]))
+        t_cv = Text("Gauss's curve, right underneath", font_size=24, color=theme.CURVE)
+        t_cv.move_to(ax.c2p(7.0e7, PI[i7]) + np.array([1.35, -0.5, 0]))
+        self.bring_to_front(st)
+        # The curve steps back so the staircase (on top of it) shows its colour.
+        self.at("take", FadeOut(ring), FadeIn(t_st, shift=DOWN * 0.1), cv.animate.set_stroke(opacity=0.35),
+                Indicate(st, color=theme.PRIME, scale_factor=1.0), run_time=0.8)
+        self.play(FadeIn(t_cv, shift=UP * 0.1), run_time=0.5)
         # "subtract Gauss's curve": the curve flattens onto the axis and carries
         # the staircase down with it (same x values, height = difference).
         lab = error_head()
@@ -282,12 +293,13 @@ class Ch3Error(SyncedScene):
         def curve():
             m = VMobject(color=theme.CURVE, stroke_width=theme.STROKE)
             m.set_points_smoothly([ax.c2p(x, y) for x, y in zip(lx, (1 - s.get_value()) * ly)])
-            return m
+            # Stays dimmed (as at "take") and comes back as it flattens.
+            return m.set_stroke(opacity=0.35 + 0.65 * s.get_value())
 
         rs, rc = always_redraw(stair), always_redraw(curve)
         self.remove(st, cv)
-        self.add(rs, rc)
-        self.at("subtract", *swap(q, lab), run_time=0.6)
+        self.add(rc, rs)
+        self.at("subtract", *swap(q, lab), FadeOut(t_st), FadeOut(t_cv), run_time=0.6)
         t0 = self.now
         self.play(s.animate(rate_func=smooth).set_value(1.0), run_time=2.2)
         rs.clear_updaters()
@@ -382,13 +394,17 @@ class Ch3Wiggles(SyncedScene):
             arrows.add(VGroup(a, t))
         for a in arrows:
             self.play(GrowFromCenter(a[0]), FadeIn(a[1]), run_time=0.7)
-        self.play(Indicate(mark, color=theme.HIGHLIGHT, scale_factor=1.3), run_time=1.2)
+        # Say what the numbers count: primes the guess is off by.
+        what = Text("primes the guess is off by, so far", font_size=22, color=theme.MUTED)
+        what.move_to(ax.c2p(3.0e7, -830))
+        self.play(FadeIn(what, shift=UP * 0.1), Indicate(mark, color=theme.HIGHLIGHT, scale_factor=1.3),
+                  run_time=1.2)
         self.play(Indicate(arrows, color=theme.HIGHLIGHT, scale_factor=1.0), run_time=1.2)
         self.play(Indicate(mark, color=theme.HIGHLIGHT, scale_factor=1.3), run_time=1.2)
         # "... something that has nothing to do with primes": the plot moves to
         # the corner, still in view.
         corner = corner_plot()
-        self.at("nothing", FadeOut(VGroup(q, tag, env, arrows, mark)), run_time=0.4)
+        self.at("nothing", FadeOut(VGroup(q, tag, env, arrows, mark, what)), run_time=0.4)
         self.play(ReplacementTransform(ev, corner[0]), run_time=1.0)
         self.play(FadeIn(corner[1:]), run_time=max(0.3, self.remaining()))
         self.record_anchor("error_corner", corner_plot(), "end")
@@ -547,7 +563,9 @@ class Ch3Sqrt(SyncedScene):
         self.play(Indicate(ev[2], color=theme.TEXT, scale_factor=1.0), run_time=1.0)
         # "The Riemann hypothesis, the statement worth a million dollars"
         h1 = headline("the Riemann hypothesis says:", color=theme.CRITICAL_LINE, size=36)
-        self.at("worth", FadeIn(h1, shift=DOWN * 0.1), run_time=0.6)
+        prize = Text("$1,000,000", font_size=28, color=theme.PRIME)
+        prize.next_to(h1, RIGHT, buff=0.4)
+        self.at("worth", FadeIn(h1, shift=DOWN * 0.1), FadeIn(prize, scale=0.8), run_time=0.6)
         bead = Dot(ev[2].get_start(), radius=0.08, color=theme.TEXT)
         self.play(FadeIn(bead, scale=0.5), run_time=0.3)
         self.play(MoveAlongPath(bead, ev[2].copy()), rate_func=linear,
@@ -565,7 +583,7 @@ class Ch3Sqrt(SyncedScene):
         self.remove(ev)
         self.add(fr)
         t0 = self.cue("grows")
-        self.at("grows", *swap(h1, h2), z.animate(rate_func=smooth).set_value(1.0),
+        self.at("grows", *swap(VGroup(h1, prize), h2), z.animate(rate_func=smooth).set_value(1.0),
                 run_time=1.4)
         fr.clear_updaters()
         self.remove(fr)
