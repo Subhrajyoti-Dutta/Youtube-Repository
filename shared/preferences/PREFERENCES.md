@@ -134,6 +134,13 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
   stop with a clear message naming any missing file and where to put it.
 - When a portrait or image would help, ask the owner for it.
 
+## Saving work to GitHub (owner, 2026-12-17)
+
+- Commit and push to the work branch `claude/project-thread-tloyn0` after
+  every version or preview sent to the owner (code and text only; media
+  stays untracked, see "Media files"). Never force-push; never push to main
+  without asking.
+
 ## Workflow (in this order)
 
 1. Research  2. Script  3. Storyboard  4. Narration  5. Alignment
