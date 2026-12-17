@@ -19,6 +19,36 @@ from .project import QUALITY, Video, load
 
 BOUNDARY_TOL = 1.5  # mean absolute pixel difference (0-255) allowed at a cut
 SAMPLES = 12
+STILL_LIMIT = 2.5   # seconds without any visible change before QA complains
+
+
+def still_stretches(f: Path, fps: int, limit: float = STILL_LIMIT) -> list[tuple[float, float]]:
+    """Stretches longer than `limit` seconds in which no frame visibly changes.
+
+    Decodes the whole scene at 160x90 greyscale; a frame counts as changed if
+    a few pixels moved by more than a small threshold.
+    """
+    w, h = 160, 90
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-vf", f"scale={w}:{h}",
+                          "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                         capture_output=True, check=True).stdout
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(np.int16)
+    if len(fr) < 2:
+        return []
+    changed = (np.abs(np.diff(fr, axis=0)) > 6).sum(axis=(1, 2)) >= 3
+    # Slow fades change only a little per frame: also compare with the frame
+    # a quarter second earlier, so gradual motion counts as motion.
+    lag = max(1, fps // 4)
+    if len(fr) > lag:
+        slow = (np.abs(fr[lag:] - fr[:-lag]) > 6).sum(axis=(1, 2)) >= 3
+        changed[lag - 1:] |= slow
+    out, run_start = [], 0
+    for i, c in enumerate(list(changed) + [True]):
+        if c:
+            if (i - run_start) / fps > limit:
+                out.append((run_start / fps, i / fps))
+            run_start = i + 1
+    return out
 
 
 def _probe(f: Path) -> dict:
@@ -85,6 +115,20 @@ def main(path: str, quality: str = "draft") -> bool:
         ok = n == exp and cfr
         fails += not ok
         rep.append(f"| {s['id']} | {exp} | {n} | {'yes' if cfr else 'NO'} | {'ok' if ok else 'FAIL'} |")
+
+    # 1b. Motion density: no long stretches where nothing moves.
+    rep += ["", "## Still stretches (nothing moves for more than "
+            f"{STILL_LIMIT:g} s)", ""]
+    n_still = 0
+    for s in tl["scenes"]:
+        if s["id"] not in counts or logs.get(s["id"]) is None:
+            continue  # placeholders are not checked
+        for a, b in still_stretches(qd / "scenes" / f"{s['id']}.mp4", fps):
+            n_still += 1
+            rep.append(f"- FAIL {s['id']}: {a:.1f}s to {b:.1f}s ({b - a:.1f} s still)")
+    fails += n_still
+    if not n_still:
+        rep.append("- none")
 
     # 2. Sync: every cue used, each within one frame of its word.
     rep += ["", "## Sync", ""]

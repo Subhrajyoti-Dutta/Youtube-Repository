@@ -17,7 +17,11 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 ## Length and format
 
 - About 30 minutes is the ceiling for now (new channel). Much longer asks too
-  much of viewers.
+  much of viewers. For the Riemann video the owner chose ~28 minutes over a
+  tighter ~21 (2026-12-17): fill the time with prediction moments, gentle
+  on-ramps and short asides, not with harder material.
+- Planning length: the channel voice speaks about 165 words per minute
+  including the pipeline's pauses, so ~28 minutes is about 4,400 words.
 - Standalone videos only. No "Part 1 / Part 2", no interconnected series.
   Callbacks to earlier videos ("we saw this in the video on ...") are fine.
 - Structure:
@@ -47,6 +51,24 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 - Reveal relationships through continuous transformations first, then name
   them, then (only if needed) give notation and precise conditions.
 - Concrete numbers before general statements.
+
+## Animation density and on-screen text (owner feedback, 2026-12-17)
+
+- Something meaningful must be moving or changing on screen almost all the
+  time. No stagnant stretches where only a number line sits there. QA flags
+  any stretch over 2.5 s with no visible change (`mathvid qa`).
+- Use more on-screen text: short captions that name what is happening
+  (a few words, never paragraphs).
+- Build-ups must be real animations: things grow, rise, morph and travel.
+  Example of what was not good enough: the staircase appearing via a moving
+  marker. A step should visibly rise out of its prime.
+- Axis numbers must be small and unobtrusive (see `theme.AXIS_LABEL_SIZE`);
+  label only a few ticks.
+- When a person is mentioned, show their name on screen (and a portrait if
+  one is available and public domain).
+- Images: whenever a real image (portrait, photo, manuscript page) would be
+  better than a drawn stand-in, ask the owner. They will supply it. Store it in
+  `videos/<slug>/assets/` and note its source.
 
 ## Mathematical honesty
 

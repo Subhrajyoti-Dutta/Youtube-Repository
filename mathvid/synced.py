@@ -125,6 +125,35 @@ class SyncedScene(MovingCameraScene):
         if self.total_frames:
             self.wait((self.total_frames - self.frame_no) / self.fps)
 
+    # --- captions ----------------------------------------------------------------
+    def caption(self, text: str, cue: str | None = None, *extra, run_time: float = 0.5,
+                color=None) -> None:
+        """Show a short caption at the bottom; the previous one retires first.
+
+        Starts at `cue` if given, otherwise now. Extra animations play along.
+        """
+        from manim import DOWN, UP, FadeIn, FadeOut, Text
+        new = Text(text, font_size=theme.CAPTION_SIZE, color=color or theme.TEXT)
+        if new.width > 12.5:
+            new.scale_to_fit_width(12.5)
+        new.to_edge(DOWN, buff=0.35)
+        anims = [FadeIn(new, shift=UP * 0.1)]
+        old = getattr(self, "_caption", None)
+        if old is not None:
+            anims.insert(0, FadeOut(old, shift=DOWN * 0.1))
+        if cue:
+            self.at(cue, *anims, *extra, run_time=run_time)
+        else:
+            self.play(*anims, *extra, run_time=run_time)
+        self._caption = new
+
+    def clear_caption(self, run_time: float = 0.4) -> None:
+        from manim import FadeOut
+        old = getattr(self, "_caption", None)
+        if old is not None:
+            self.play(FadeOut(old), run_time=run_time)
+            self._caption = None
+
     # --- QA hooks --------------------------------------------------------------
     def motion_window(self, name: str, start: float, end: float) -> None:
         """Register a transition for QA review (times in scene seconds)."""

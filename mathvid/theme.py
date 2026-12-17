@@ -23,6 +23,8 @@ FONT = "CMU Serif"   # falls back to the system serif if missing
 TEXT_SIZE = 40
 TITLE_SIZE = 64
 LABEL_SIZE = 30
+AXIS_LABEL_SIZE = 16   # tick numbers: small and unobtrusive
+CAPTION_SIZE = 28      # short on-screen captions
 
 # --- Strokes and motion ------------------------------------------------------
 STROKE = 4.0

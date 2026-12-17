@@ -7,8 +7,9 @@ import json
 from pathlib import Path
 
 import numpy as np
-from manim import (DOWN, LEFT, UP, Axes, Dot, Integer, MathTex, Text, VGroup,
-                   VMobject)
+from manim import (DOWN, LEFT, RIGHT, UP, Axes, Dot, Integer, MathTex, Rectangle,
+                   RoundedRectangle, Text, ValueTracker, VGroup, VMobject, always_redraw,
+                   linear, smooth)
 
 from mathvid import theme
 from mathvid.anchors import anchor
@@ -39,6 +40,7 @@ def stage(x_max=X_MAX):
     """
     ax = window_view(0, x_max)[0]
     ax.y_axis.set_stroke(opacity=0)
+    ax.y_axis.labels.set_opacity(0)
     return ax
 
 
@@ -121,7 +123,7 @@ def short_num(v):
 
 
 @anchor
-def window_view(lo, hi, show_dots=None, y_pad=1.0):
+def window_view(lo, hi, show_dots=None, y_pad=1.0, stair=True, li=False):
     """Axes over [lo, hi] with the staircase and (when close up) prime dots."""
     span = hi - lo
     y0 = max(0, pi_of(lo) - y_pad)
@@ -135,15 +137,41 @@ def window_view(lo, hi, show_dots=None, y_pad=1.0):
     step = nice_step(span)
     first = int(np.ceil(lo / step) * step)
     ticks = [v for v in range(first, int(hi + 1e-6) + 1, step) if v > lo + 1e-6]
-    ax.x_axis.add_labels({v: Text(short_num(v), font_size=20, color=theme.MUTED) for v in ticks})
-    stair = VMobject(color=theme.PRIME, stroke_width=theme.STROKE)
-    stair.set_points_as_corners(staircase_points(ax, hi, lo))
-    g = VGroup(ax, stair)
+    ystep = nice_step(y1 - y0, max_ticks=4)
+    yfirst = int(np.ceil(y0 / ystep) * ystep)
+    ax.y_axis.add_labels({v: Text(short_num(v), font_size=theme.AXIS_LABEL_SIZE, color=theme.MUTED)
+                          for v in range(yfirst, int(y1) + 1, ystep) if v > y0 + 1e-6})
+    ax.x_axis.add_labels({v: Text(short_num(v), font_size=theme.AXIS_LABEL_SIZE, color=theme.MUTED)
+                         for v in ticks})
+    st = VMobject(color=theme.PRIME, stroke_width=theme.STROKE)
+    if stair:
+        st.set_points_as_corners(staircase_points(ax, hi, lo))
+    g = VGroup(ax, st)
     if show_dots if show_dots is not None else span <= 60:
         g.add(VGroup(*[Dot(ax.c2p(p, y0), radius=0.075, color=theme.PRIME)
                        for p in PRIMES_10K if lo < p <= hi]))
+    if li:
+        g.add(li_curve(ax, lo, hi))
     g.window_flag = True
     return g
+
+
+def li_values(lo, hi, n=400):
+    """Gauss's curve li(x) sampled on [max(lo,2), hi] (from data/primes.json)."""
+    import mpmath as mp
+    if hi > 10_000:
+        top, g = next((t, g) for t, g in GRIDS if hi <= t)
+        xs = np.linspace(max(lo, 2), hi, n)
+        return xs, np.interp(xs, g["x"], g["li"])
+    xs = np.linspace(max(lo, 2), hi, n)
+    return xs, np.array([float(mp.li(x)) for x in xs])
+
+
+def li_curve(ax, lo, hi):
+    xs, ys = li_values(lo, hi)
+    c = VMobject(color=theme.CURVE, stroke_width=theme.STROKE)
+    c.set_points_smoothly([ax.c2p(x, y) for x, y in zip(xs, ys)])
+    return c
 
 
 def dim_veil(opacity=0.8):
@@ -151,3 +179,62 @@ def dim_veil(opacity=0.8):
     themselves (changing their opacity would also change fills)."""
     from manim import FullScreenRectangle
     return FullScreenRectangle(fill_color=theme.BACKGROUND, fill_opacity=opacity, stroke_width=0)
+
+
+def morph_window(scene, a, b, run_time, current=None, rate_func=smooth, log_zoom=True, **kw):
+    """Continuous zoom/pan between windows (lo, hi), redrawing each frame.
+
+    `current` (the view on screen now) is removed first so no geometry is ever
+    duplicated during the zoom.
+    """
+    fam = set(current.get_family()) if current is not None else set()
+    stale = [m for m in scene.mobjects
+             if getattr(m, "window_flag", False) or any(x in fam for x in m.get_family())]
+    scene.remove(*stale)
+    t = ValueTracker(0.0)
+
+    def view():
+        s = rate_func(t.get_value())
+        if log_zoom:
+            w = np.exp(np.log(a[1] - a[0]) * (1 - s) + np.log(b[1] - b[0]) * s)
+        else:
+            w = (a[1] - a[0]) * (1 - s) + (b[1] - b[0]) * s
+        wa, wb = a[1] - a[0], b[1] - b[0]
+        if s <= 0:
+            return window_view(*a, **kw)
+        if s >= 1:
+            return window_view(*b, **kw)
+        if abs(wb - wa) > 1e-9:
+            # The left edge moves in proportion to the change of width, so a
+            # zoom anchored at 0 stays anchored at 0 (no sideways drift).
+            lo = a[0] + (b[0] - a[0]) * (w - wa) / (wb - wa)
+        else:
+            lo = a[0] + (b[0] - a[0]) * s
+        lo = max(0.0, lo)
+        return window_view(lo, lo + w, **kw)
+
+    v = always_redraw(view)
+    scene.add(v)
+    scene.play(t.animate(rate_func=linear).set_value(1), run_time=run_time)
+    v.clear_updaters()
+    scene.remove(v)
+    final = window_view(*b, **kw)
+    scene.add(final)
+    return final
+
+
+@anchor
+def paper_icon():
+    """Riemann's 1859 paper, small, top-left (intro_stakes, ch2_pnt, ch7)."""
+    pages = VGroup(*[RoundedRectangle(corner_radius=0.05, width=1.1, height=1.45,
+                                      stroke_color=theme.MUTED, stroke_width=1.5,
+                                      fill_color="#1A2030", fill_opacity=1)
+                     for _ in range(8)])
+    for i, pg in enumerate(pages):
+        pg.shift(RIGHT * 0.06 * i + DOWN * 0.05 * i)
+    pages.move_to(UP * 0.4)
+    lines = VGroup(*[Rectangle(width=0.8, height=0.025, stroke_width=0, fill_color=theme.MUTED,
+                               fill_opacity=0.6).move_to(pages[-1].get_top() + DOWN * (0.25 + 0.12 * k))
+                     for k in range(9)])
+    glow = lines[5].copy().set_fill(theme.HIGHLIGHT, opacity=1)
+    return VGroup(VGroup(pages, lines), glow)

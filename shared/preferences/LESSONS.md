@@ -3,6 +3,16 @@
 Things that went wrong before, why, and the rule that prevents a repeat.
 Newest first. Never delete an entry; mark it "superseded" if it stops applying.
 
+## 2026-12-17: First animation preview was too static
+
+**What happened.** The intro and chapter 1 preview had long stretches where
+little moved, the staircase build-up looked weak, and axis numbers were too
+big. Automated QA passed because it only checked sync and continuity.
+
+**Rules.** QA now also measures motion: any stretch longer than 2.5 s with no
+visible change fails. Before sending a preview, look at frames sampled every
+few seconds across the whole thing, not only at transitions.
+
 ## 2026-12-17: The previous attempt (made with ChatGPT) was too mathematical
 
 **What happened.** The video output looked good, but the content became too

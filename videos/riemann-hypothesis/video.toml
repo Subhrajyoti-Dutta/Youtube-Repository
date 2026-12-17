@@ -47,3 +47,33 @@ anchors = ["stair1000"]
 from = "ch1_zoom_out"
 to = "ch1_question"
 anchors = ["stair_million"]
+
+[[boundaries]]
+from = "ch1_question"
+to = "ch2_gauss"
+anchors = ["stair_million"]
+
+[[boundaries]]
+from = "ch2_thinning"
+to = "ch2_digits"
+anchors = ["thinning"]
+
+[[boundaries]]
+from = "ch2_digits"
+to = "ch2_density"
+anchors = ["density_formula"]
+
+[[boundaries]]
+from = "ch2_density"
+to = "ch2_area"
+anchors = ["density_curve"]
+
+[[boundaries]]
+from = "ch2_area"
+to = "ch2_compare"
+anchors = ["li_view"]
+
+[[boundaries]]
+from = "ch2_compare"
+to = "ch2_pnt"
+anchors = ["both_1e8"]
