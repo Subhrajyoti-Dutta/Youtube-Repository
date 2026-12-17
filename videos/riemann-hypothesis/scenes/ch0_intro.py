@@ -220,6 +220,10 @@ class IntroStakes(SyncedScene):
         stamp = Text("STILL UNPROVED", font_size=40, color=theme.ZERO, weight="BOLD")
         stamp.rotate(0.06).next_to(yr, DOWN, buff=0.45)
         self.at("unproved", FadeIn(stamp, scale=1.5), run_time=0.4)
+        # The breath after "nobody has proved it": the stamp pulses twice, slowly.
+        for _ in range(2):
+            self.play(Indicate(stamp, color=theme.HIGHLIGHT, scale_factor=1.08),
+                      run_time=min(1.6, max(0.3, (self.cue("rh") - self.now - 0.2) / 2)))
 
         # The final stack, all centered: year, title, stamp, prize.
         rh = Text("The Riemann Hypothesis", font_size=52, color=theme.TEXT)
@@ -306,6 +310,9 @@ class IntroPromise(SyncedScene):
                               lag_ratio=0.3), run_time=2.4)
         counter = count_readout(0)
         self.at("counting", FadeIn(counter, shift=DOWN * 0.15), run_time=0.6)
+        # The breath before chapter 1: the primes on the line twinkle left to right.
+        self.play(LaggedStart(*[Indicate(d, color=theme.PRIME, scale_factor=1.5) for d in line[1]],
+                              lag_ratio=0.25), run_time=max(0.3, self.remaining() - 0.6))
         self.hold(10)
         self.record_anchor("count_start", VGroup(line, counter), "end")
         self.finish()

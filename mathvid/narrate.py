@@ -123,6 +123,9 @@ def build(video: Video, synth: Callable[[str], tts.Clip] | None = None) -> dict:
             cur += len(r.x) / audio.SR
             last = si == len(sc.sentences) - 1
             p = video.scene_tail if last else sent.pause_after
+            if last and sent.explicit:
+                # A [[pause N]] at the end of a scene (a musical breath) is kept.
+                p = max(p, sent.pause_after)
             parts.append(audio.silence(p))
             cur += p
         dur = _grid(cur)

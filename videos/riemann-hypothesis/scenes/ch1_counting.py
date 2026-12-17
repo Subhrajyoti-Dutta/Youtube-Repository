@@ -409,6 +409,10 @@ class Ch1Question(SyncedScene):
         rh = VGroup(rh, rh_lead)
         self.at("second", Indicate(arrow, color=theme.HIGHLIGHT), run_time=0.6)
         self.at("rh", Write(rh), run_time=0.8)
+        # The breath before chapter 2: the curve, then the gap, glow in turn.
+        self.play(Indicate(dashed, color=theme.CURVE, scale_factor=1.0), run_time=1.6)
+        self.play(Indicate(arrow, color=theme.HIGHLIGHT), Indicate(rh[0], color=theme.HIGHLIGHT,
+                                                                   scale_factor=1.05), run_time=1.4)
         self.hold(10, reserve=0.6)
         self.play(FadeOut(VGroup(qs, tick, pnt, rh, arrow, dashed)), run_time=0.6)
         self.record_anchor("stair_million", v, "end")

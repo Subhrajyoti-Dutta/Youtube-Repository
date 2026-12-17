@@ -15,12 +15,12 @@ They [[simple]]look simple. And yet, if I ask you a very [[innocent]]innocent qu
 ## scene: intro_stakes
 In [[year]]1859, a German mathematician named [[riemann]]Bernhard Riemann wrote an [[paper]]eight page paper about counting primes. Buried in the middle of it was [[sentence]]a single sentence. He said a certain statement was [[likely]]"very likely" true, and that he had [[aside]]set it aside after a few quick attempts to prove it.
 
-[[later]]More than a hundred and sixty years later, [[unproved]]nobody has proved it. [[pause 1.0]] It is called [[rh]]the Riemann hypothesis. There is a [[prize]]one million dollar prize for solving it, and many mathematicians consider it [[important]]the most important open problem in all of mathematics.
+[[later]]More than a hundred and sixty years later, [[unproved]]nobody has proved it. [[pause 3.0]] It is called [[rh]]the Riemann hypothesis. There is a [[prize]]one million dollar prize for solving it, and many mathematicians consider it [[important]]the most important open problem in all of mathematics.
 
 ## scene: intro_promise
 Here is what I find [[wonderful]]wonderful about it. Underneath all the [[scary]]scary vocabulary, the Riemann hypothesis is a statement about [[evenly]]how evenly the primes are spread out. It says that the primes, [[wild]]as wild as they look, are hiding a kind of [[music]]music. And by the end of this video, you will be able to [[see]]see that music, and [[understand]]understand exactly what the hypothesis claims, without needing anything beyond [[school]]school math.
 
-Let's [[start]]start the way mathematicians always start. By [[counting]]counting.
+Let's [[start]]start the way mathematicians always start. By [[counting]]counting. [[pause 3.5]]
 
 # chapter: Counting primes
 ## scene: ch1_staircase
@@ -42,7 +42,7 @@ So the staircase [[climbs]]climbs forever. Now let's [[zoom]]zoom out. Up to [[h
 And as we zoom out, [[surprising]]something surprising happens. The messy staircase starts to [[smooth]]look smooth. Like a [[coastline]]coastline seen from an airplane, the jagged details [[blur]]blur into a gentle curve. It [[rising]]keeps rising, but it [[bends]]bends a little, rising a bit [[slowly]]more slowly as we go.
 
 ## scene: ch1_question
-So now we have [[two]]two questions. What is that [[curve]]smooth curve? And how far does the real staircase [[stray]]stray from it? The [[first]]first question was answered more than a century ago. The [[second]]second question is [[rh]]the Riemann hypothesis.
+So now we have [[two]]two questions. What is that [[curve]]smooth curve? And how far does the real staircase [[stray]]stray from it? The [[first]]first question was answered more than a century ago. The [[second]]second question is [[rh]]the Riemann hypothesis. [[pause 3.5]]
 
 # chapter: Gauss's guess
 ## scene: ch2_gauss
@@ -70,7 +70,7 @@ Let's put Gauss's curve next to [[together]]the real staircase. Up to a [[millio
 ## scene: ch2_pnt
 For a hundred years, this was only an [[observation]]observation. Then, in [[year]]1896, two mathematicians, [[hadamard]]Jacques Hadamard and [[poussin]]Charles de la Vallée Poussin, [[proved]]independently proved that Gauss was right. As you go [[further]]further out, the [[percent]]percentage error of Gauss's curve shrinks towards zero. This is a [[theorem]]theorem now, called the prime number theorem. [[pause 1.0]]
 
-And here is a [[twist]]twist we'll come back to. [[both]]Both proofs relied on [[riemann]]the ideas from Riemann's paper.
+And here is a [[twist]]twist we'll come back to. [[both]]Both proofs relied on [[riemann]]the ideas from Riemann's paper. [[pause 3.5]]
 
 # chapter: How wrong is the guess?
 ## scene: ch3_error
@@ -95,7 +95,7 @@ Now here is a remarkable fact. The Riemann hypothesis, the statement worth a mil
 Think about what that means. The primes are not random. They are completely determined. Yet the Riemann hypothesis says that they stray from Gauss's prediction no more than random coin flips stray from the middle. No hidden conspiracy, no secret bias, no surprising clumps. The primes are as evenly spread as they could possibly be.
 
 ## scene: ch3_check
-Let's test it. Here's the error, and here is the boundary the Riemann hypothesis predicts. Up to a hundred million, the error stays inside. That is numerical evidence, not a proof. Numbers can fool you, and in number theory they famously have. So we need to understand why this boundary should hold. To find out, we need to meet Riemann's strange function. And to meet it, we need to start with a much older idea, from the mathematician Leonhard Euler.
+Let's test it. Here's the error, and here is the boundary the Riemann hypothesis predicts. Up to a hundred million, the error stays inside. That is numerical evidence, not a proof. Numbers can fool you, and in number theory they famously have. So we need to understand why this boundary should hold. To find out, we need to meet Riemann's strange function. And to meet it, we need to start with a much older idea, from the mathematician Leonhard Euler. [[pause 3.5]]
 
 # chapter: Euler's bridge
 ## scene: ch4_sums
@@ -122,7 +122,7 @@ Why on earth would that happen? Here's the idea. Each of these prime fractions s
 ## scene: ch4_bridge
 This is the bridge. On one side, all the whole numbers, which are perfectly regular and easy to understand. On the other side, the primes, which are wild. The zeta function stands in the middle, with one foot on each side. If we understand the zeta function well enough, we learn about the primes.
 
-Euler only ever turned the dial to ordinary numbers on a line. Riemann's big idea was to let the dial go somewhere new.
+Euler only ever turned the dial to ordinary numbers on a line. Riemann's big idea was to let the dial go somewhere new. [[pause 3.5]]
 
 # chapter: Riemann's map
 ## scene: ch5_plane
@@ -154,7 +154,7 @@ The first one is about fourteen point one three units up. Then twenty one point 
 ## scene: ch5_statement
 And now I can tell you the Riemann hypothesis in its original form. It says that all of the interesting zeros of the zeta function lie exactly on this line. Not one of them strays off it.
 
-That's it. That's the whole statement. But I promised you it was about primes, and about square roots. So what do these points on a map have to do with the staircase of primes? This is the most beautiful part.
+That's it. That's the whole statement. But I promised you it was about primes, and about square roots. So what do these points on a map have to do with the staircase of primes? This is the most beautiful part. [[pause 3.5]]
 
 # chapter: The music of the primes
 ## scene: ch6_formula
@@ -178,7 +178,7 @@ And now everything clicks together. A zero sitting on the center line, at one ha
 But imagine a single rogue zero, sitting off the line, at say zero point seven. Its wave would grow like x to the power zero point seven, much faster than a square root. As we go further out, that one note would drown out all the others. The primes would bunch up and thin out in big, lopsided waves, and the error in Gauss's guess would be far bigger than a square root.
 
 ## scene: ch6_equivalence
-So the two forms of the Riemann hypothesis are really the same statement, seen from two sides. All the zeros on the line means all the notes have the same loudness. And all the same loudness means the primes stray from Gauss's curve no more than coin flips do. One is a statement about a map. The other is a statement about counting. Riemann's formula is the bridge between them.
+So the two forms of the Riemann hypothesis are really the same statement, seen from two sides. All the zeros on the line means all the notes have the same loudness. And all the same loudness means the primes stray from Gauss's curve no more than coin flips do. One is a statement about a map. The other is a statement about counting. Riemann's formula is the bridge between them. [[pause 3.5]]
 
 # chapter: The complete picture
 ## scene: ch7_evidence

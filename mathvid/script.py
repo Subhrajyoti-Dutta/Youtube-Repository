@@ -38,6 +38,7 @@ class Sentence:
     tokens: list[Token]
     pause_after: float           # silence after this sentence (seconds)
     para_end: bool = False
+    explicit: bool = False       # pause written as [[pause N]] in the script
 
 
 @dataclass
@@ -159,7 +160,8 @@ def _add_paragraph(scene: SceneScript, para: str, sp: float, pp: float) -> None:
         last = i == len(chunks) - 1
         pause = explicit if explicit is not None else (pp if last else sp)
         clean = " ".join(t.text for t in toks)
-        scene.sentences.append(Sentence(clean, toks, pause, para_end=last))
+        scene.sentences.append(Sentence(clean, toks, pause, para_end=last,
+                                        explicit=explicit is not None))
     if carry:
         raise ValueError(f"cue(s) {carry} at end of paragraph in scene "
                          f"{scene.id}: put cues before a word")
