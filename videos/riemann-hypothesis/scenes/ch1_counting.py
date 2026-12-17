@@ -170,9 +170,12 @@ class Ch1Irregular(SyncedScene):
         gap = VGroup(*[Line(ax.c2p(n, y0), ax.c2p(n, y0 + 0.5), color=theme.COMPOSITE,
                             stroke_width=theme.THIN_STROKE) for n in range(888, 907)])
         cnt = Integer(0, font_size=44, color=theme.HIGHLIGHT)
-        cnt_lab = Text("numbers in a row without a prime", font_size=24, color=theme.MUTED)
-        VGroup(Integer(19, font_size=44), cnt_lab).arrange(RIGHT, buff=0.2).move_to(ax.c2p(897, y0 + 1.15))
-        cnt.add_updater(lambda m: m.next_to(cnt_lab, LEFT, buff=0.2))
+        cnt_lab = Text("numbers in a row without a prime", font_size=30, color=theme.TEXT)
+        # In the headline slot, above the graph; the number is right-aligned in a
+        # fixed two-digit slot so the line never jumps as it counts.
+        slot = Integer(19, font_size=44)
+        VGroup(slot, cnt_lab).arrange(RIGHT, buff=0.2, aligned_edge=DOWN).move_to(UP * theme.TITLE_Y)
+        cnt.add_updater(lambda m: m.align_to(slot, RIGHT).align_to(slot, DOWN))
         self.at("nineteen", FadeIn(cnt), FadeIn(cnt_lab), run_time=0.2)
         for i, g in enumerate(gap):
             self.play(FadeIn(g), cnt.animate.set_value(i + 1), run_time=0.09)
@@ -278,7 +281,8 @@ class Ch1ZoomOut(SyncedScene):
         end = ax.c2p(1000, pi_of(1000))
         d = ax.c2p(1000, pi_of(1000)) - ax.c2p(800, pi_of(800))
         d = d / np.linalg.norm(d)
-        arrow = Arrow(end + d * 0.2, end + d * 1.1, buff=0, color=theme.HIGHLIGHT,
+        # Short enough to stay well inside the frame (>= 0.5 units from the edges).
+        arrow = Arrow(end + d * 0.15, end + d * 0.65, buff=0, color=theme.HIGHLIGHT,
                       stroke_width=5, max_tip_length_to_length_ratio=0.3)
         self.at("climbs", GrowArrow(arrow), Indicate(v[1], color=theme.HIGHLIGHT, scale_factor=1.0),
                 run_time=1.0)
@@ -346,7 +350,8 @@ class Ch1ZoomOut(SyncedScene):
                           color=theme.HIGHLIGHT, buff=0.02, stroke_width=3,
                           max_tip_length_to_length_ratio=0.2)
         lab = Text("straight line", font_size=22, color=theme.HIGHLIGHT)
-        lab.next_to(ax.c2p(x_end, slope * x_end), LEFT, buff=0.2)
+        # In the clear space above the ruler's middle, away from the axes top.
+        lab.next_to(ax.c2p(0.5 * x_end, slope * 0.5 * x_end), UP + LEFT, buff=0.15)
         self.at("bends", GrowFromCenter(gap), FadeIn(lab), run_time=1.0)
         self.at("slowly", Indicate(gap, color=theme.HIGHLIGHT), run_time=1.0)
         self.hold(10, reserve=0.6)
@@ -387,11 +392,21 @@ class Ch1Question(SyncedScene):
         tick = MathTex(r"\checkmark", color=theme.CURVE_2, font_size=40).next_to(q1, RIGHT, buff=0.25)
         pnt = VGroup(Text("prime number theorem", font_size=24, color=theme.CURVE),
                      Text("proved in 1896", font_size=20, color=theme.MUTED)).arrange(DOWN, buff=0.08)
-        pnt.move_to(ax.c2p(260_000, pi_of(260_000) + 24_000))
+        # Above-left of the curve in clear space, tied to it by a thin leader.
+        pnt.move_to([-3.9, 0.75, 0])
+        li_at = dict(zip(g["x"], g["li"]))
+        p_curve = ax.c2p(260_000, li_at[260_000])
+        pnt_lead = Line(pnt.get_bottom() + DOWN * 0.08, p_curve, buff=0.08,
+                        color=theme.MUTED, stroke_width=1.5)
+        pnt = VGroup(pnt, pnt_lead)
         self.at("first", FadeIn(tick, scale=1.4), FadeIn(pnt, shift=DOWN * 0.1), run_time=0.8)
         self.play(Indicate(dashed, color=theme.CURVE, scale_factor=1.0), run_time=1.4)
         rh = Text("the Riemann hypothesis", font_size=26, color=theme.HIGHLIGHT)
-        rh.next_to(arrow, LEFT, buff=0.25).shift(UP * 0.25)
+        # Below-right of the arrow, under the curve, with a leader to the arrow.
+        rh.move_to(ax.c2p(x0, 0)).shift(UP * 1.4 + RIGHT * 1.2)
+        rh_lead = Line(rh.get_top() + UP * 0.08, arrow.get_bottom(), buff=0.1,
+                       color=theme.HIGHLIGHT, stroke_width=1.5)
+        rh = VGroup(rh, rh_lead)
         self.at("second", Indicate(arrow, color=theme.HIGHLIGHT), run_time=0.6)
         self.at("rh", Write(rh), run_time=0.8)
         self.hold(10, reserve=0.6)
