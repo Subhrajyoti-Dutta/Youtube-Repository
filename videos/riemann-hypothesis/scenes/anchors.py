@@ -53,6 +53,24 @@ def number_line():
     return ax
 
 
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+
+
+def portrait_card(path, name, dates, height=2.6, name_size=32, date_size=22):
+    """A portrait (see assets/SOURCES.md) in a thin frame, name and dates under it."""
+    from manim import Group, ImageMobject, SurroundingRectangle
+    img = ImageMobject(str(ASSETS / path))
+    img.height = height
+    frame = SurroundingRectangle(img, buff=0.0, color=theme.MUTED, stroke_width=2)
+    txt = VGroup(Text(name, font_size=name_size, color=theme.TEXT),
+                 Text(dates, font_size=date_size, color=theme.MUTED)).arrange(DOWN, buff=0.1)
+    return Group(Group(img, frame), txt).arrange(DOWN, buff=0.25 * height / 2.6)
+
+
+def gauss_card(**kw):
+    return portrait_card("gauss_portrait.png", "Carl Friedrich Gauss", "1777 \u2013 1855", **kw)
+
+
 def headline(text, color=None, size=40):
     """The one headline slot: centered at the top of the frame."""
     return Text(text, font_size=size, color=color or theme.TEXT).move_to(UP * theme.TITLE_Y)

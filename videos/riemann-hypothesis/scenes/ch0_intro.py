@@ -12,7 +12,7 @@ from manim import (DOWN, LEFT, RIGHT, UP, Circle, Create, FadeIn, FadeOut, Funct
                    RoundedRectangle, SurroundingRectangle, Text, Transform, ValueTracker, VGroup,
                    Wiggle, Write, always_redraw, linear, rate_functions, Circumscribe, Integer)
 
-from anchors import (PRIMES, count_readout, headline, number_line, paper_icon, prime_dot,
+from anchors import (PRIMES, count_readout, headline, number_line, paper_icon, portrait_card, prime_dot,
                      prime_dots)
 from mathvid import theme
 from mathvid.synced import SyncedScene
@@ -155,13 +155,7 @@ class IntroPrimes(SyncedScene):
 
 def riemann_card():
     """Portrait (public domain, see assets/SOURCES.md) with the name under it."""
-    img = ImageMobject(str(ASSETS / "riemann_portrait.png"))
-    img.height = 2.6
-    frame = SurroundingRectangle(img, buff=0.0, color=theme.MUTED, stroke_width=2)
-    name = Text("Bernhard Riemann", font_size=32, color=theme.TEXT)
-    dates = Text("1826 \u2013 1866", font_size=22, color=theme.MUTED)
-    txt = VGroup(name, dates).arrange(DOWN, buff=0.1)
-    return Group(Group(img, frame), txt).arrange(DOWN, buff=0.25)
+    return portrait_card("riemann_portrait.png", "Bernhard Riemann", "1826 \u2013 1866")
 
 
 def paper_column():

@@ -12,7 +12,7 @@ from manim import (DOWN, LEFT, RIGHT, UP, Axes, ChangeDecimalToValue, Create, Cu
                    Polygon, Rectangle, ReplacementTransform, Square, SurroundingRectangle, Text,
                    ValueTracker, VGroup, VMobject, Write, always_redraw, linear, there_and_back)
 
-from anchors import (PRIMES_10K, data, dim_veil, headline, li_values, morph_window,
+from anchors import (PRIMES_10K, data, dim_veil, gauss_card, headline, li_values, morph_window,
                      paper_icon, window_view)
 from mathvid import theme
 from mathvid.synced import SyncedScene
@@ -86,10 +86,14 @@ class Ch2Gauss(SyncedScene):
         self.play(FadeIn(veil), FadeIn(year, shift=DOWN * 0.12), run_time=1.0)
         self.wait_until(1.2)
         self.play(Indicate(year, color=theme.HIGHLIGHT, scale_factor=1.08), run_time=1.0)
-        name = VGroup(Text("Carl Friedrich Gauss", font_size=42, color=theme.TEXT),
-                      Text("about 15 years old", font_size=24, color=theme.MUTED)
-                      ).arrange(DOWN, buff=0.12).move_to(UP * theme.TITLE_Y)
-        self.at("gauss", *swap(year, name), run_time=0.8)
+        # "a teenager named Carl Friedrich Gauss": his portrait, centered first,
+        # then it steps into the left column to make room for his work.
+        card = gauss_card().move_to(UP * (theme.MAIN_Y - 0.2))
+        age = Text("1792: about 15 years old", font_size=34, color=theme.HIGHLIGHT)
+        name = age.move_to(UP * theme.TITLE_Y)
+        self.at("gauss", FadeIn(card, shift=UP * 0.15), *swap(year, name), run_time=0.8)
+        self.play(card.animate.scale(0.85).move_to([-theme.COLUMN_X, theme.MAIN_Y - 0.15, 0]),
+                  run_time=0.9)
 
         # "something incredibly boring ... counting primes": the numbers 0 to 999
         # as a grid, scanned row by row; each prime lights up as the scan passes.
@@ -97,7 +101,7 @@ class Ch2Gauss(SyncedScene):
         flags = [n in primes for n in range(1000)]
         prefix = np.concatenate([[0], np.cumsum(flags)])
         cell = 0.1
-        grid = cell_grid(flags, cell=cell, lit=False).move_to(UP * (theme.MAIN_Y - 0.05))
+        grid = cell_grid(flags, cell=cell, lit=False).move_to([theme.COLUMN_X, theme.MAIN_Y - 0.05, 0])
         g_lab = Text("the numbers 0 to 999", font_size=22, color=theme.MUTED)
         g_lab.next_to(grid, UP, buff=0.18)
         self.play(FadeIn(grid, lag_ratio=0.001), FadeIn(g_lab), run_time=1.0)
@@ -160,7 +164,8 @@ class Ch2Gauss(SyncedScene):
         dx = -VGroup(rows, bars).get_center()[0]
         rows.shift(RIGHT * dx)
         bars.shift(RIGHT * dx)
-        self.play(FadeOut(VGroup(grid, bar, g_lab, found)), *swap(name, title), run_time=0.5)
+        self.play(FadeOut(VGroup(grid, bar, g_lab, found)), FadeOut(card), *swap(name, title),
+                  run_time=0.5)
         t0 = self.now
         step = (self.cue("pattern") - 0.2 - self.now) / len(rows)
         for r, c in zip(rows, counts):
@@ -669,12 +674,14 @@ class Ch2Pnt(SyncedScene):
                               color=theme.MUTED, stroke_width=1.5)
                          for n, s in zip(names, (-0.8, 0.8))])
         self.at("proved", Create(links), FadeIn(both[:2], shift=UP * 0.1), run_time=0.9)
-        self.play(FadeIn(both[2], scale=1.5), run_time=0.6)
+        gc = gauss_card(height=1.15, name_size=22, date_size=16)
+        gc.next_to(both, DOWN, buff=0.3)
+        self.play(FadeIn(both[2], scale=1.5), FadeIn(gc, shift=UP * 0.1), run_time=0.6)
         self.play(Indicate(both[1], color=theme.CURVE_2, scale_factor=1.06), run_time=0.9)
 
         # "As you go further out, the percentage error ... shrinks towards zero."
         bars = error_bars()
-        self.at("further", FadeOut(VGroup(veil, names, both, links)), run_time=0.8)
+        self.at("further", FadeOut(VGroup(veil, names, both, links)), FadeOut(gc), run_time=0.8)
         self.at("percent", FadeIn(bars[3]), LaggedStart(
             *[LaggedStart(GrowFromEdge(b, DOWN), FadeIn(lab), FadeIn(val), lag_ratio=0.3)
               for b, lab, val in zip(bars[0], bars[1], bars[2])], lag_ratio=0.45),
