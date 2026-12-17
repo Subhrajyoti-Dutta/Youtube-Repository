@@ -119,8 +119,9 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 - Background music from the owner's five tracks (Chris Zabriskie,
   "Cylinders": One, Two, Five, Nine, Three), in a randomized order. The intro
   opens with the most curious-sounding track.
-- Music is turned down while the narrator speaks and rises to 125 % when the
-  narrator is silent for a noticeable moment. Details: `shared/style/AUDIO.md`.
+- Music is turned down while the narrator speaks. It rises to 125 % only in
+  long silences (2.5 s or more), with slow, smooth ramps; short pauses never
+  move the music (short swells are jarring). Details: `shared/style/AUDIO.md`.
 - The narrator sometimes pauses so viewers can absorb (like Grant Sanderson),
   only where it really matters, not on a timer: about one per minute at most.
 

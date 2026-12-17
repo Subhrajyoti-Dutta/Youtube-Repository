@@ -16,3 +16,4 @@ Append only.
 | 2026-12-17 | Portraits are in the work folder; don't upload them to GitHub, don't use GitHub storage unnecessarily. | Media untracked and gitignored; pipeline reads Potraits/ and checks for missing media; Hadamard and de la Vallée Poussin portraits used in ch2_pnt. |
 | 2026-12-17 | Commit to GitHub periodically, maybe after each version. | Push the work branch after every version/preview; media never pushed. |
 | 2026-12-17 | Always give me a link to the video after every version; I can't find it through the file explorer. | Previews copied to ~/Videos/Riemann previews as vN; folder opened; full path + file:// link in every report; `--version/--label` on mathvid preview. |
+| 2026-12-17 | Music swells on every pause; on short pauses it is jarring. Only a gap of a certain length should trigger the increase. | Swell only in silences of 2.5 s or more (`swell_min_gap`), 0.4 s delay, 0.8 s cosine rise, falls 0.6 s before the next word. |

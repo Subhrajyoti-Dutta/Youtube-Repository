@@ -16,9 +16,14 @@ Music files and their licence: `shared/music/SOURCES.md` (Chris Zabriskie,
   quietly and builds), then Three, Five, Two, Nine.
 - **Ducking:** while the narrator speaks, the music sits about 20 LU below the
   voice.
-- **Gaps:** when the narrator is silent for 1 s or more, the music rises to
-  125 % of its normal level (normal = 10 LU below the voice; 125 % = +1.9 dB),
-  with 0.3 s smooth ramps, and is fully ducked again 0.1 s before the next word.
+- **Swells:** only when the narrator is silent for 2.5 s or more
+  (`swell_min_gap` in video.toml [music]). The music waits 0.4 s after the
+  last word, rises over 0.8 s (cosine) to 125 % of its normal level
+  (normal = 10 LU below the voice; 125 % = +1.9 dB), holds, starts falling
+  0.6 s before the next word and is back down 0.1 s before it. A gap too
+  short for that whole shape gets no swell. Shorter pauses (sentence ends,
+  the 1-1.5 s absorb pauses) leave the music still at its ducked level:
+  short swells are jarring (owner, 2026-12-17).
 - Speech times come from the TTS word timings (`build/timeline.json`), the
   same timings used for sync and subtitles. No speech recognition.
 - Crossfade 3 s between tracks; fade in 2 s at the start, out 3 s at the end.
@@ -29,7 +34,7 @@ Music files and their licence: `shared/music/SOURCES.md` (Chris Zabriskie,
 - Like 3Blue1Brown, the narrator sometimes stops so the viewer can absorb:
   after a key reveal, after a striking number, after a question to the viewer.
   Only where it matters: about one per minute at most. Written in the script
-  as `[[pause 1.0]]` (0.8-1.5 s). The music swells a little in these pauses.
+  as `[[pause 1.0]]` (0.8-1.5 s). The music stays still in these short pauses.
 - Keep gentle motion on screen during a pause (QA flags stills over 2.5 s).
 
 ## Checking

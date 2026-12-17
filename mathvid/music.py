@@ -5,9 +5,11 @@ Rules (owner, 2026-12-17; see shared/style/AUDIO.md):
   other tracks follow in a shuffled order fixed by `seed` (reproducible).
   Tracks crossfade; the list loops if the video is longer.
 * While the narrator speaks, the music sits far below the voice.
-* When the narrator is silent for a while (`gap_min` seconds or more), the
-  music rises to 125 % of its normal level, then dips again just before the
-  next word.
+* Only a long silence (`swell_min_gap`, default 2.5 s) lets the music rise
+  to 125 % of its normal level; it waits a moment, rises gently and is back
+  down just before the next word. Shorter pauses (sentence ends, the 1-1.5 s
+  "absorb" pauses) leave the music still at its ducked level (owner: short
+  swells are jarring).
 * Speech times come from the TTS word timings in build/timeline.json, the
   same exact timings used for sync and subtitles (no guessing from audio).
 
@@ -40,11 +42,13 @@ class MusicConfig:
     base_below_speech: float = 10.0   # LU: normal music level below the voice
     duck_below_speech: float = 20.0   # LU: music level while the voice speaks
     gap_gain: float = 1.25            # amplitude factor in long silences (125 %)
-    gap_min: float = 1.0              # a silence this long counts as a gap
+    swell_min_gap: float = 2.5        # only silences this long make the music swell
     merge: float = 0.6                # word gaps shorter than this are speech
-    ramp_up: float = 0.3
-    ramp_down: float = 0.3
-    lead: float = 0.1                 # fully ducked this long before a word
+    swell_delay: float = 0.4          # wait this long after the last word
+    ramp_up: float = 0.8              # cosine rise
+    swell_hold_min: float = 0.5       # no swell unless it can hold this long at the top
+    fall_start: float = 0.6           # start falling this long before the next word
+    ramp_down: float = 0.5            # cosine fall (back down 0.1 s before the word)
     fade_in: float = 2.0
     fade_out: float = 3.0
     target_lufs: float = -14.0
@@ -168,22 +172,30 @@ def speech_intervals(timeline: dict, merge: float) -> list[tuple[float, float]]:
     return [(a, b) for a, b in out]
 
 
-def envelope_db(cfg: MusicConfig, speech: list[tuple[float, float]], total: float,
-                lo: float, hi: float, duck_db: float, gap_db: float) -> np.ndarray:
-    """Per-sample music gain (dB) for [lo, hi): ducked under speech, raised in gaps."""
-    t = lo + np.arange(int(round((hi - lo) * SR))) / SR
-    env = np.full(len(t), duck_db, np.float32)
-    # silences: before the first word, between words, after the last word
+def swell_gaps(cfg: MusicConfig, speech: list[tuple[float, float]], total: float
+               ) -> list[tuple[float, float]]:
+    """The silences long enough for the music to swell in."""
     edges = [(0.0, speech[0][0] if speech else total)]
     edges += [(speech[i][1], speech[i + 1][0]) for i in range(len(speech) - 1)]
     if speech:
         edges.append((speech[-1][1], total + 10))
-    for a, b in edges:
-        if b - a < cfg.gap_min or b < lo or a > hi:
+    need = cfg.swell_delay + cfg.ramp_up + cfg.swell_hold_min + cfg.fall_start
+    return [(a, b) for a, b in edges if b - a >= max(cfg.swell_min_gap, need)]
+
+
+def envelope_db(cfg: MusicConfig, speech: list[tuple[float, float]], total: float,
+                lo: float, hi: float, duck_db: float, gap_db: float) -> np.ndarray:
+    """Per-sample music gain (dB) for [lo, hi): ducked under speech and short
+    pauses, swelling smoothly only in long silences."""
+    t = lo + np.arange(int(round((hi - lo) * SR))) / SR
+    env = np.full(len(t), duck_db, np.float32)
+    for a, b in swell_gaps(cfg, speech, total):
+        if b < lo or a > hi:
             continue
-        up0, up1 = a, a + cfg.ramp_up
-        dn1 = b - cfg.lead
-        dn0 = dn1 - cfg.ramp_down
+        up0 = a + cfg.swell_delay
+        up1 = up0 + cfg.ramp_up
+        dn0 = b - cfg.fall_start
+        dn1 = dn0 + cfg.ramp_down
         m = (t >= up0) & (t < dn1)
         rise = np.clip((t[m] - up0) / (up1 - up0), 0, 1)
         fall = np.clip((dn1 - t[m]) / (dn1 - dn0), 0, 1)
@@ -238,7 +250,9 @@ def mix(video: Video, lo: float, hi: float, out: Path) -> dict:
                  "voice_lufs": v_lufs,
                  "music_under_speech_lufs": lufs(music[sp]) if sp.any() else None,
                  "music_in_gaps_lufs": lufs(music[quiet]) if quiet.sum() > SR else None,
-                 "gap_seconds": float(quiet.sum() / SR)}
+                 "gap_seconds": float(quiet.sum() / SR),
+                 "swells": [[round(a - lo, 2), round(b - a, 2)]
+                            for a, b in swell_gaps(cfg, speech, total) if lo <= a < hi]}
     # Normalize the whole mix to the target loudness, then keep peaks in check.
     cur = lufs(res)
     target = cfg.target_lufs if cfg else -14.0
