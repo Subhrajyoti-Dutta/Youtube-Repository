@@ -141,6 +141,14 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
   stays untracked, see "Media files"). Never force-push; never push to main
   without asking.
 
+## Sending a version (owner, 2026-12-17)
+
+- After every version, copy each preview to `~/Videos/Riemann previews/` as
+  `v<N> - <what it is>.mp4` (never overwrite an older version; use
+  `mathvid preview ... --version N --label "chapter 2"`), open that folder
+  on screen, and give the owner the full path and `file://` link of each
+  video in the report. The owner can't find files in the build folder.
+
 ## Workflow (in this order)
 
 1. Research  2. Script  3. Storyboard  4. Narration  5. Alignment

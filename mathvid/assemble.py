@@ -48,11 +48,33 @@ def assemble_project(video: Video, quality: str, scenes: list[str] | None = None
     return out
 
 
-def preview(path: str, scenes: list[str], quality: str = "draft") -> Path:
+SHARE_DIR = Path.home() / "Videos" / "Riemann previews"
+
+
+def share(out: Path, version: int, label: str) -> Path:
+    """Copy a preview to the owner's Videos folder as 'v<N> - <label>.mp4'.
+
+    The owner finds videos there (not in the build folder); older versions
+    are never overwritten.
+    """
+    import shutil
+    SHARE_DIR.mkdir(parents=True, exist_ok=True)
+    dst = SHARE_DIR / f"v{version} - {label}.mp4"
+    if dst.exists():
+        raise FileExistsError(f"{dst} exists: use the next version number")
+    shutil.copy2(out, dst)
+    print(f"shared {dst.as_uri()}")
+    return dst
+
+
+def preview(path: str, scenes: list[str], quality: str = "draft", version: int | None = None,
+            label: str | None = None) -> Path:
     video = load(path)
     out = video.qdir(quality) / f"preview_{scenes[0]}__{scenes[-1]}.mp4"
     assemble_project(video, quality, scenes, out)
     print(f"wrote {out}")
+    if version is not None:
+        share(out, version, label or f"{scenes[0]} to {scenes[-1]}")
     return out
 
 

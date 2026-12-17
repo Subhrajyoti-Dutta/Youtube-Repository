@@ -46,6 +46,8 @@ def main() -> None:
     p.add_argument("--quality", default="draft", choices=["draft", "final"])
     p.add_argument("-j", "--jobs", type=int)
     p.add_argument("--scenes", nargs="*")
+    p.add_argument("--version", type=int, help="preview: also copy to ~/Videos/Riemann previews as v<N>")
+    p.add_argument("--label", help="preview: name after the version, e.g. 'chapter 2'")
     p.add_argument("--placeholder", action="store_true",
                    help="narrate with placeholder tones (to animate before real TTS)")
     a = p.parse_args()
@@ -60,7 +62,7 @@ def main() -> None:
     if a.command in ("qa", "all") and ok:
         ok = qa.main(a.video, a.quality)
     if a.command == "preview":
-        assemble.preview(a.video, a.scenes, a.quality)
+        assemble.preview(a.video, a.scenes, a.quality, a.version, a.label)
     if a.command in ("assemble", "all") and ok:
         assemble.main(a.video, a.quality)
     if a.command == "publish":
