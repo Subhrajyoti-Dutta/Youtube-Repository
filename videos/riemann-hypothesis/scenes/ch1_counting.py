@@ -3,7 +3,7 @@ import numpy as np
 from manim import (DOWN, LEFT, RIGHT, UP, UR, Brace, Circumscribe, Create, DashedVMobject,
                    DoubleArrow, FadeIn, FadeOut, Flash, Indicate, Integer, LaggedStart, Line,
                    MathTex, Rectangle, Text, Transform, Triangle, ValueTracker, VGroup,
-                   VMobject, Write, always_redraw, linear, smooth, Dot, MoveAlongPath,
+                   VMobject, Write, always_redraw, linear, smooth, Dot, MoveAlongPath, DashedLine, GrowFromCenter,
                    rate_functions)
 
 from anchors import (PRIMES, count_readout, data, dim_veil, morph_window, pi_of, prime_dots,
@@ -122,7 +122,7 @@ class Ch1Irregular(SyncedScene):
         self.at("eleven", Flash(d11, color=theme.PRIME), run_time=0.5)
         self.play(Flash(d13, color=theme.PRIME), run_time=0.5)
         t0 = self.cue("stretch")
-        self.at("stretch", FadeOut(br), run_time=0.3)
+        self.caption("sometimes a long flat stretch: no primes", "stretch", FadeOut(br), run_time=0.3)
         mid = morph_window(self, (8, 16), (0, 1000), run_time=1.4, current=v)
         v = morph_window(self, (0, 1000), (884, 910), run_time=1.6, current=mid)
         self.motion_window("glide_to_gap", t0, self.now)
@@ -132,8 +132,10 @@ class Ch1Irregular(SyncedScene):
         self.at("n907", Flash(ax.c2p(907, y0), color=theme.PRIME), run_time=0.5)
         gap = VGroup(*[Line(ax.c2p(n, y0), ax.c2p(n, y0 + 0.5), color=theme.COMPOSITE,
                             stroke_width=theme.THIN_STROKE) for n in range(888, 907)])
-        cnt = Integer(0, font_size=44, color=theme.HIGHLIGHT).move_to(ax.c2p(897, y0 + 2.2))
-        cnt_lab = Text("numbers without a prime", font_size=24, color=theme.MUTED).next_to(cnt, DOWN, buff=0.1)
+        cnt = Integer(0, font_size=44, color=theme.HIGHLIGHT)
+        cnt_lab = Text("numbers in a row without a prime", font_size=24, color=theme.MUTED)
+        VGroup(Integer(19, font_size=44), cnt_lab).arrange(RIGHT, buff=0.2).move_to(ax.c2p(897, y0 + 1.15))
+        cnt.add_updater(lambda m: m.next_to(cnt_lab, LEFT, buff=0.2))
         self.at("nineteen", FadeIn(cnt), FadeIn(cnt_lab), run_time=0.2)
         for i, g in enumerate(gap):
             self.play(FadeIn(g), cnt.animate.set_value(i + 1), run_time=0.09)
@@ -221,7 +223,8 @@ class Ch1ZoomOut(SyncedScene):
         arrow = Line(v[0].c2p(700, pi_of(700)), v[0].c2p(1000, pi_of(1000)), color=theme.HIGHLIGHT,
                      stroke_width=5).add_tip(tip_length=0.2)
         self.caption("the staircase climbs forever", "climbs", Create(arrow), run_time=0.8)
-        self.at("zoom", FadeOut(arrow), run_time=0.3)
+        self.at("zoom", FadeOut(arrow), FadeOut(self._caption), run_time=0.3)
+        self._caption = None
         v = morph_window(self, (0, 1000), (0, 100), run_time=0.8, current=v)
         r = show(100, 25)
         self.at("hundred", FadeIn(r), run_time=0.4)
@@ -265,24 +268,28 @@ class Ch1ZoomOut(SyncedScene):
         self.play(Create(src), run_time=0.6)
         self.play(Create(ties), run_time=1.0)
         self.play(Indicate(inset, color=theme.HIGHLIGHT, scale_factor=1.06), run_time=1.0)
-        self.at("blur", FadeOut(VGroup(box, inset, ilab, src, ties)), run_time=1.0)
-        tans = VGroup()
-        for x0 in (100_000, 500_000, 900_000):
-            y0 = pi_of(x0)
-            d = 40_000
-            slope = (pi_of(x0 + d) - pi_of(x0 - d)) / (2 * d)
-            tans.add(Line(ax.c2p(x0 - 90_000, y0 - slope * 90_000),
-                          ax.c2p(x0 + 90_000, y0 + slope * 90_000),
-                          color=theme.HIGHLIGHT, stroke_width=4))
+        self.caption("the jagged details blur into a gentle curve", "blur",
+                     FadeOut(VGroup(box, inset, ilab, src, ties)), run_time=1.0)
         self.play(Indicate(v[1], color=theme.CURVE, scale_factor=1.0), run_time=1.2)
-        self.at("rising", Create(tans[0]), run_time=1.2)
-        self.at("bends", LaggedStart(*[Create(t) for t in tans[1:]], lag_ratio=0.5), run_time=1.5)
+        # "keeps rising, but bends": a straight ruler through the start of the
+        # curve (origin to x = 100,000) pulls away above it.
+        x_a = 100_000
+        slope = pi_of(x_a) / x_a
+        x_end = min(1_000_000, 0.98 * ax.y_range[1] / slope)
+        ruler = DashedLine(ax.c2p(0, 0), ax.c2p(x_end, slope * x_end), color=theme.HIGHLIGHT,
+                           stroke_width=3, dash_length=0.12)
+        self.at("rising", Create(ruler), run_time=1.2)
+        gap = DoubleArrow(ax.c2p(x_end, pi_of(x_end)), ax.c2p(x_end, slope * x_end),
+                          color=theme.HIGHLIGHT, buff=0.02, stroke_width=3,
+                          max_tip_length_to_length_ratio=0.2)
+        lab = Text("straight line", font_size=20, color=theme.HIGHLIGHT)
+        lab.next_to(ax.c2p(x_end, slope * x_end), LEFT, buff=0.15)
+        self.at("bends", GrowFromCenter(gap), FadeIn(lab), run_time=1.0)
         self.caption("it rises a bit more slowly as we go", "slowly",
-                     LaggedStart(*[Indicate(t, color=theme.HIGHLIGHT) for t in tans], lag_ratio=0.3),
-                     run_time=1.2)
+                     Indicate(gap, color=theme.HIGHLIGHT), run_time=1.0)
         self.hold(0.5, reserve=0.85)
         self.clear_caption(run_time=0.3)
-        self.play(FadeOut(tans), FadeOut(r), run_time=0.5)
+        self.play(FadeOut(VGroup(ruler, gap, lab)), FadeOut(r), run_time=0.5)
         self.record_anchor("stair_million", v, "end")
         self.finish()
 

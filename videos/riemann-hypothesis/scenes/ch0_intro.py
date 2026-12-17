@@ -98,7 +98,8 @@ class IntroPrimes(SyncedScene):
         # "look simple": composites retire; primes remain.
         comps = [T[n] for n in range(1, 31) if n not in PRIMES]
         self.at("simple", FadeOut(mol), FadeOut(facs),
-                *[t.animate.set_opacity(0.25) for t in comps], run_time=0.8)
+                *[t.animate.set_opacity(0.25) for t in comps],
+                *light(T[17]), *light(T[19]), *light(T[23]), *light(T[29]), run_time=0.8)
         # "innocent question": the lit primes travel down onto a number line.
         ax = stage()
         line_dots = {p: prime_dot(ax, p) for p in (2, 3, 5, 7, 11, 13)}
@@ -188,13 +189,14 @@ class IntroStakes(SyncedScene):
                            color=theme.TEXT).move_to(year)
         self.remove(year)
         self.add(yr)
-        self.at("later", FadeOut(quote), FadeOut(title), FadeOut(card),
+        old_cap, self._caption = self._caption, None
+        self.at("later", FadeOut(quote), FadeOut(title), FadeOut(card), FadeOut(old_cap),
                 ChangeDecimalToValue(yr, 2026, rate_func=rate_functions.ease_in_out_sine),
                 run_time=1.8)
-        stamp = Text("STILL UNPROVED", font_size=38, color=theme.ZERO, weight="BOLD")
+        stamp = Text("STILL UNPROVED", font_size=30, color=theme.ZERO, weight="BOLD")
         stamp.rotate(0.12).move_to(paper).shift(DOWN * 0.1)
         self.at("unproved", FadeIn(stamp, scale=1.6), run_time=0.4)
-        rh = Text("The Riemann Hypothesis", font_size=50, color=theme.TEXT).move_to(UP * 0.2 + LEFT * 2.4)
+        rh = Text("The Riemann Hypothesis", font_size=40, color=theme.TEXT).move_to(UP * 0.2 + LEFT * 2.9)
         self.at("rh", Write(rh), run_time=1.2)
         prize = DecimalNumber(0, num_decimal_places=0, group_with_commas=True, font_size=46,
                               color=theme.PRIME)

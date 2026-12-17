@@ -140,9 +140,10 @@ def window_view(lo, hi, show_dots=None, y_pad=1.0, stair=True, li=False):
     ystep = nice_step(y1 - y0, max_ticks=4)
     yfirst = int(np.ceil(y0 / ystep) * ystep)
     ax.y_axis.add_labels({v: Text(short_num(v), font_size=theme.AXIS_LABEL_SIZE, color=theme.MUTED)
-                          for v in range(yfirst, int(y1) + 1, ystep) if v > y0 + 1e-6})
+                          for v in range(yfirst, int(y1) + 1, ystep) if v > y0 + 1e-6},
+                         font_size=theme.AXIS_LABEL_SIZE)
     ax.x_axis.add_labels({v: Text(short_num(v), font_size=theme.AXIS_LABEL_SIZE, color=theme.MUTED)
-                         for v in ticks})
+                         for v in ticks}, font_size=theme.AXIS_LABEL_SIZE)
     st = VMobject(color=theme.PRIME, stroke_width=theme.STROKE)
     if stair:
         st.set_points_as_corners(staircase_points(ax, hi, lo))

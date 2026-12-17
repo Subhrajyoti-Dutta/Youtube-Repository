@@ -55,3 +55,14 @@ suspected gap against the waveform's actual silence, and compare it with what
 the punctuation says the pause should be. Repair automatically and produce a
 short review file containing only the repaired spots. See
 `mathvid/pauses.py`.
+
+## Axis numbers stayed big after "fixing" them (2026-12-17)
+
+- What happened: `theme.AXIS_LABEL_SIZE` was set, but Manim's
+  `NumberLine.add_labels` overwrites each label's `font_size` with the axis's
+  own default (36) unless `font_size=` is passed to `add_labels` itself.
+  Only looking at extracted frames revealed it.
+- Rule: always pass `font_size=` to `add_labels`, and check every visual
+  change on decoded frames, never on the code alone.
+- Also: QA's stillness check missed nothing but flagged slow fades as still;
+  it now also compares each frame with the one a quarter second earlier.
