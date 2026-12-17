@@ -1,0 +1,201 @@
+<!--
+The Riemann Hypothesis: pop-science script, draft 1.
+Target: about 28 minutes plus the shared outro (~4,000 words at ~145 words/min).
+Animation cues ([[name]]) are added at the storyboard stage.
+Status words the narrator must say are in the text: "proved", "nobody has
+proved", "checked by computer", "a cartoon".
+-->
+
+# chapter: The question worth a million dollars
+## scene: intro_primes
+Here are the prime numbers. Two, three, five, seven, eleven, thirteen. Numbers that can't be split into smaller whole numbers multiplied together. Every other whole number is built out of them, the way molecules are built out of atoms.
+
+They look simple. And yet, if I ask you a very innocent question, where is the next one, nobody on Earth can give you a neat rule. They seem to pop up wherever they like.
+
+## scene: intro_stakes
+In 1859, a German mathematician named Bernhard Riemann wrote an eight page paper about counting primes. Buried in the middle of it was a single sentence. He said a certain statement was "very likely" true, and that he had set it aside after a few quick attempts to prove it.
+
+More than a hundred and sixty years later, nobody has proved it. It is called the Riemann hypothesis. There is a one million dollar prize for solving it, and many mathematicians consider it the most important open problem in all of mathematics.
+
+## scene: intro_promise
+Here is what I find wonderful about it. Underneath all the scary vocabulary, the Riemann hypothesis is a statement about how evenly the primes are spread out. It says that the primes, as wild as they look, are hiding a kind of music. And by the end of this video, you will be able to see that music, and understand exactly what the hypothesis claims, without needing anything beyond school math.
+
+Let's start the way mathematicians always start. By counting.
+
+# chapter: Counting primes
+## scene: ch1_staircase
+Let's walk along the number line and keep a running count of how many primes we have passed. At one, we've seen none. At two, our count steps up to one. At three, two. Four is not prime, so the count stays flat. Five, three primes. Seven, four.
+
+If we draw this count as we walk, we get a staircase. Every prime is a step up. Mathematicians call this staircase pi of x, the number of primes up to x. Don't worry about the name. Just picture the staircase.
+
+## scene: ch1_irregular
+Up close, the staircase is a mess. Sometimes two steps come right after each other, like eleven and thirteen. Sometimes there is a long flat stretch with no primes at all. Between eight hundred and eighty seven and nine hundred and seven, there are nineteen numbers in a row with no prime.
+
+Before we go on, here's a question for you. If you walk further and further out, do you think the primes keep coming forever? Or do they eventually run out?
+
+## scene: ch1_infinite
+They never run out. This one is a theorem, proved more than two thousand years ago, and the idea fits in one breath. Take any list of primes, multiply them all together, and add one. That new number leaves a remainder of one when you divide it by any prime on your list, so its prime building blocks must be primes that were missing from the list. No list can ever be complete.
+
+## scene: ch1_zoom_out
+So the staircase climbs forever. Now let's zoom out. Up to one hundred, there are twenty five primes. Up to a thousand, one hundred and sixty eight. Up to a million, seventy eight thousand, four hundred and ninety eight.
+
+And as we zoom out, something surprising happens. The messy staircase starts to look smooth. Like a coastline seen from an airplane, the jagged details blur into a gentle curve. It keeps rising, but it bends a little, rising a bit more slowly as we go.
+
+## scene: ch1_question
+So now we have two questions. What is that smooth curve? And how far does the real staircase stray from it? The first question was answered more than a century ago. The second question is the Riemann hypothesis.
+
+# chapter: Gauss's guess
+## scene: ch2_gauss
+Around the year 1792, a teenager named Carl Friedrich Gauss was doing something that sounds incredibly boring. He was counting primes, in blocks of a thousand numbers at a time, by hand, from tables. He noticed a pattern.
+
+## scene: ch2_thinning
+Near one thousand, about one in seven numbers is prime. Near a million, about one in fourteen. Near a billion, about one in twenty one.
+
+Look at those numbers. Seven, fourteen, twenty one. Every time we multiply our position by a thousand, we add seven. Before I tell you what that means, can you guess what the gap will be near a trillion?
+
+## scene: ch2_digits
+It's about one in twenty eight. The primes are thinning out, but in a very gentle and orderly way. Every time a number gets three digits longer, primes become a fixed amount rarer. The chance that a number is prime depends on how many digits it has.
+
+There is a function that does exactly this kind of thing: the logarithm. Roughly, it measures how many digits a number has. Gauss guessed that near a number x, the chance of landing on a prime is about one over the logarithm of x.
+
+## scene: ch2_density
+Let's check his guess. Here is the actual fraction of primes near each of these numbers, measured by computer. And here is Gauss's one over logarithm. They match remarkably well.
+
+## scene: ch2_area
+Now, if you know the chance of a prime at every point, you can estimate how many primes there are up to x. You add up all those little chances as you walk along. Picture the area under this thinning curve. That area is Gauss's estimate for the staircase. It has a name, the logarithmic integral, but you can just think of it as Gauss's curve.
+
+## scene: ch2_compare
+Let's put Gauss's curve next to the real staircase. Up to a million, the staircase counts seventy eight thousand, four hundred and ninety eight primes. Gauss's curve predicts about seventy eight thousand, six hundred and twenty eight. It's off by about one hundred and thirty, out of nearly eighty thousand. Up to a hundred million, it's off by about seven hundred and fifty, out of almost six million.
+
+## scene: ch2_pnt
+For a hundred years, this was only an observation. Then, in 1896, two mathematicians, Jacques Hadamard and Charles de la Vallée Poussin, independently proved that Gauss was right. As you go further out, the percentage error of Gauss's curve shrinks towards zero. This is a theorem now, called the prime number theorem.
+
+And here is a twist we'll come back to. Both proofs relied on the ideas from Riemann's paper.
+
+# chapter: How wrong is the guess?
+## scene: ch3_error
+So Gauss's curve is right in percentage terms. But mathematicians want more. They want to know the size of the mistake itself. Let's take the real staircase, subtract Gauss's curve, and look only at what's left over. That leftover is the error.
+
+## scene: ch3_wiggles
+Here it is. It wiggles. It's not tiny, and it grows as we go further out. But how fast does it grow? That's the real question.
+
+To get a feeling for what "small" should mean here, let me show you something that has nothing to do with primes.
+
+## scene: ch3_coins
+Flip a coin. Heads, take a step to the right. Tails, a step to the left. After a hundred flips, where do you expect to be?
+
+Typically, you'll end up around ten steps from where you started. After ten thousand flips, around a hundred steps away. After a million flips, around a thousand.
+
+Do you see the pattern? The typical distance is the square root of the number of flips. Pure randomness, with no hidden bias, drifts away from the middle like a square root. Not faster.
+
+## scene: ch3_sqrt
+Now here is a remarkable fact. The Riemann hypothesis, the statement worth a million dollars, can be stated like this: the error in Gauss's guess grows like a square root. More precisely, like the square root of x, times a logarithm. It's not quite the same as the coin flips, but it's close enough to keep in mind.
+
+## scene: ch3_meaning
+Think about what that means. The primes are not random. They are completely determined. Yet the Riemann hypothesis says that they stray from Gauss's prediction no more than random coin flips stray from the middle. No hidden conspiracy, no secret bias, no surprising clumps. The primes are as evenly spread as they could possibly be.
+
+## scene: ch3_check
+Let's test it. Here's the error, and here is the boundary the Riemann hypothesis predicts. Up to a hundred million, the error stays inside. That is numerical evidence, not a proof. Numbers can fool you, and in number theory they famously have. So we need to understand why this boundary should hold. To find out, we need to meet Riemann's strange function. And to meet it, we need to start with a much older idea, from the mathematician Leonhard Euler.
+
+# chapter: Euler's bridge
+## scene: ch4_sums
+Let's add up some fractions. One, plus a half, plus a third, plus a quarter, and so on forever. Does this sum settle down to some number, or does it grow forever?
+
+It grows forever. It grows very slowly, but it never stops. That fact was known in the Middle Ages.
+
+## scene: ch4_squares
+Now let's square every denominator. One, plus one quarter, plus one ninth, plus one sixteenth. This time, the sum does settle down. It creeps towards about one point six four five.
+
+For years, nobody could tell what that number was. Then, in 1734, Euler found it. It's pi squared, divided by six. Yes, the same pi as in circles, appearing in a sum that has no circles in it at all. That's a theorem, and it made Euler famous.
+
+## scene: ch4_dial
+Here's an idea. Let's turn the power into a dial, and call it s. When s is two, we square the denominators. When s is three, we cube them. When s is one, we're back to the sum that grows forever. For every setting of the dial above one, the sum settles down to some number. This machine, which takes a setting s and gives back the sum, is the zeta function.
+
+## scene: ch4_product
+Now comes the magic. Euler discovered that the zeta function has a second, completely different description, one that only uses primes.
+
+Take the first prime, two, and build this little fraction from it. Do the same with three, and with five, and with seven, and multiply all those fractions together. Watch the product. It climbs, and climbs, towards the very same number, pi squared over six.
+
+## scene: ch4_why
+Why on earth would that happen? Here's the idea. Each of these prime fractions secretly contains a whole sum of its own. When you multiply them all out, every combination of primes appears exactly once, and every whole number is exactly one such combination. That's just the fact that every number is built out of primes in exactly one way. So the sum over all numbers, and the product over all primes, are the same thing.
+
+## scene: ch4_bridge
+This is the bridge. On one side, all the whole numbers, which are perfectly regular and easy to understand. On the other side, the primes, which are wild. The zeta function stands in the middle, with one foot on each side. If we understand the zeta function well enough, we learn about the primes.
+
+Euler only ever turned the dial to ordinary numbers on a line. Riemann's big idea was to let the dial go somewhere new.
+
+# chapter: Riemann's map
+## scene: ch5_plane
+Here is the one new ingredient we need. Normally, numbers live on a line. But by Riemann's time, mathematicians had learned to use numbers that live on a flat plane, like points on a map. You can go right and left, as usual, but you can also go up and down. These are called complex numbers. For this video, all you need to know is that you can add and multiply points on this map, and everything works out consistently.
+
+## scene: ch5_colors
+So Riemann asked: what happens if we set the dial s to a point on the map, instead of a point on the line?
+
+Every point we feed in gives back another point. That's hard to draw, so here's a trick. We'll color each input point by where its output lands. Each direction gets its own color, and the brightness shows how far away from the center it lands.
+
+## scene: ch5_wall
+On the right-hand part of the map, the sum settles down, and we get a smooth, calm picture. But as we move left towards the vertical line through one, the sum stops settling down. Past that line, Euler's sum simply doesn't work. It's like the map runs out.
+
+## scene: ch5_continue
+But here is something special about functions like this one. Their picture is so rigid that if you know it on any small region, there is only one smooth way to continue it. It's a bit like seeing part of a perfect circle. You know exactly where the rest of it goes.
+
+Riemann found that unique continuation, and with it, the zeta function is defined on the whole map, except for one single point. The new part is not given by Euler's sum anymore. This picture is a cartoon of the idea. The real thing needs careful mathematics, but the result is a theorem.
+
+## scene: ch5_zeros
+Now, on this full map, we look for very special places: the points where the zeta function gives exactly zero. On our colored map, those are the points where every color meets.
+
+There are some easy ones, on the left, at negative two, negative four, negative six, and so on. Those are called the trivial zeros, and they're well understood.
+
+## scene: ch5_strip
+But the interesting zeros all live in a narrow band, between zero and one. And here is the strange thing. Every single one we've ever found sits exactly on the center line of that band, the vertical line through one half.
+
+The first one is about fourteen point one three units up. Then twenty one point zero two. Then twenty five point zero one. They keep going, forever, climbing the line.
+
+## scene: ch5_statement
+And now I can tell you the Riemann hypothesis in its original form. It says that all of the interesting zeros of the zeta function lie exactly on this line. Not one of them strays off it.
+
+That's it. That's the whole statement. But I promised you it was about primes, and about square roots. So what do these points on a map have to do with the staircase of primes? This is the most beautiful part.
+
+# chapter: The music of the primes
+## scene: ch6_formula
+Riemann discovered something astonishing. The zeros of the zeta function can be used to build the prime staircase. Exactly. We'll use a slightly different version of the staircase, one that makes the formula cleaner, but the steps are still at the primes, plus a few small extra steps at prime powers, like four, eight, and nine.
+
+## scene: ch6_start
+Start with a smooth line, without any steps. This is the prediction you'd make with no zeros at all. It's Gauss's idea again, the smooth average.
+
+## scene: ch6_first_wave
+Now take the first zero, fourteen point one three. It contributes a wave. Its height above the center line sets how fast the wave wiggles. Let's add that wave to the smooth line. Look. The curve starts to bend toward the steps.
+
+## scene: ch6_more_waves
+Add the second zero's wave, and the third, and the fifth. Ten waves. Twenty. One hundred. With every zero, the curve hugs the staircase more closely. The steps sharpen, right where the primes are.
+
+## scene: ch6_music
+This is what people mean by the music of the primes. Each zero is a pure note. The primes are the chord you get when all the notes play together. The height of each zero sets its pitch. And the distance from the center line sets how loud the note grows as we go further out.
+
+## scene: ch6_loudness
+And now everything clicks together. A zero sitting on the center line, at one half, makes a wave whose size grows like the square root of x. That's exactly the coin flip rate we saw earlier.
+
+But imagine a single rogue zero, sitting off the line, at say zero point seven. Its wave would grow like x to the power zero point seven, much faster than a square root. As we go further out, that one note would drown out all the others. The primes would bunch up and thin out in big, lopsided waves, and the error in Gauss's guess would be far bigger than a square root.
+
+## scene: ch6_equivalence
+So the two forms of the Riemann hypothesis are really the same statement, seen from two sides. All the zeros on the line means all the notes have the same loudness. And all the same loudness means the primes stray from Gauss's curve no more than coin flips do. One is a statement about a map. The other is a statement about counting. Riemann's formula is the bridge between them.
+
+# chapter: The complete picture
+## scene: ch7_evidence
+So, is it true? Here is what we know.
+
+We know there are infinitely many zeros on the line. That was proved in 1914 by G H Hardy. We know that more than forty one percent of all the zeros are on the line. That's also proved. And computers have checked every zero up to a height of three trillion, rigorously. That's more than twelve trillion zeros, and every single one is exactly on the line.
+
+## scene: ch7_not_proof
+But a check, however large, is not a proof. There are infinitely many zeros, and three trillion is nothing compared to infinity. Number theory has been fooled before. For a long time, every check suggested that Gauss's curve always overestimates the number of primes. In 1914, John Littlewood proved that this eventually fails, at numbers far beyond anything anyone has checked.
+
+So the Riemann hypothesis remains a conjecture. A very well-supported one, but still a conjecture.
+
+## scene: ch7_why_care
+Why does it matter? Hundreds of results in mathematics begin with the words, assume the Riemann hypothesis. If it's true, they all become theorems at once. Proving it would also tell us, in a precise way, that the primes contain no hidden structure beyond what we already see.
+
+## scene: ch7_recap
+Let's put the whole picture together. The primes look wild up close. From far away, they follow Gauss's smooth curve, and that's a theorem. The real question is how far they wander from it. Euler's zeta function links the primes to all the whole numbers. Riemann extended it to the whole map, and found that its zeros are notes that build the primes. If every zero sits on the center line, every note grows at the same gentle rate, and the primes are as evenly spread as coin flips. That's the Riemann hypothesis.
+
+## scene: ch7_close
+A single sentence, written in 1859, that nobody has managed to prove. Maybe someone watching this will be the one who finally does.

@@ -23,7 +23,7 @@ def verify(path: str) -> bool:
         if f.name.startswith("_") or f.name.startswith("test_"):
             continue
         print(f"running {f}")
-        ok &= subprocess.run([sys.executable, str(f)], cwd=d / "math").returncode == 0
+        ok &= subprocess.run([sys.executable, str(f.resolve())], cwd=(d / "math").resolve()).returncode == 0
     tests = list((d / "math").glob("test_*.py"))
     if tests:
         ok &= subprocess.run([sys.executable, "-m", "pytest", "-q", *map(str, tests)]

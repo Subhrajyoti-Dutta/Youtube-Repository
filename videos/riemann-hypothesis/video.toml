@@ -1,0 +1,14 @@
+# Copy videos/_template to videos/<slug> to start a new video.
+title = "The Riemann Hypothesis, explained with primes, coin flips and music"
+outro = true          # append the shared outro (shared/outro)
+scene_lead = 0.4      # silence before the first sentence of each scene
+scene_tail = 0.8      # silence after the last sentence of each scene
+
+# Pronunciation fixes for this video: written word (lowercase) -> spoken form.
+[pronounce]
+
+# Scene boundaries whose anchor states QA must compare.
+# [[boundaries]]
+# from = "intro"
+# to = "ch1_primes"
+# anchors = ["prime_row"]
