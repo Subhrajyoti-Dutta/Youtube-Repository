@@ -1,0 +1,7 @@
+manim>=0.19
+edge-tts>=7.0
+mpmath>=1.3
+numpy
+soundfile
+pillow
+pytest

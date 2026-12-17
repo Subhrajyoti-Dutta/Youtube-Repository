@@ -1,0 +1,174 @@
+"""Automated QA on *rendered* output (never on planning data alone).
+
+Writes build/<quality>/qa/report.md plus images and clips for human review:
+  boundaries/<a>__<b>.png   last frame of a | first frame of b | difference
+  motion/<scene>__<name>.png  frames sampled across the whole motion window
+  motion/<scene>__<name>.mp4  that window at full speed with the narration
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from .anchors import compare
+from .project import QUALITY, Video, load
+
+BOUNDARY_TOL = 6.0  # mean absolute pixel difference (0-255) allowed at a cut
+SAMPLES = 12
+
+
+def _probe(f: Path) -> dict:
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+         "-show_entries", "stream=nb_read_frames,r_frame_rate,avg_frame_rate",
+         "-of", "json", str(f)], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)["streams"][0]
+
+
+def frame_at(f: Path, index: int, w: int, h: int) -> np.ndarray:
+    """Decode exactly frame number `index` (0-based) as an RGB uint8 array."""
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(f), "-vf", f"select=eq(n\\,{index})",
+         "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(h, w, 3)
+
+
+def _sheet(frames: list[np.ndarray], cols: int = 4) -> Image.Image:
+    h, w = frames[0].shape[:2]
+    s = 0.5 if w > 1000 else 1.0
+    tw, th = int(w * s), int(h * s)
+    rows = (len(frames) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * tw, rows * th), (40, 40, 40))
+    for i, fr in enumerate(frames):
+        sheet.paste(Image.fromarray(fr).resize((tw, th)), ((i % cols) * tw, (i // cols) * th))
+    return sheet
+
+
+def main(path: str, quality: str = "draft") -> bool:
+    video = load(path)
+    q = QUALITY[quality]
+    w, h, fps = q["width"], q["height"], q["fps"]
+    tl = json.loads((video.build / "timeline.json").read_text())
+    qd = video.qdir(quality)
+    out = qd / "qa"
+    (out / "boundaries").mkdir(parents=True, exist_ok=True)
+    (out / "motion").mkdir(parents=True, exist_ok=True)
+    logs = {}
+    for s in tl["scenes"]:
+        lf = qd / "logs" / f"{s['id']}.json"
+        logs[s["id"]] = json.loads(lf.read_text()) if lf.exists() else None
+
+    rep = ["# QA report", "", f"Quality: {quality} ({w}x{h} @ {fps} fps)", ""]
+    fails = 0
+
+    # 1. Frame counts and constant frame rate.
+    rep += ["## Frame count and frame rate", "", "| Scene | Expected | Actual | CFR | |",
+            "|---|---|---|---|---|"]
+    counts = {}
+    for s in tl["scenes"]:
+        f = qd / "scenes" / f"{s['id']}.mp4"
+        exp = round(s["duration"] * fps)
+        if not f.exists():
+            rep.append(f"| {s['id']} | {exp} | missing | | FAIL |"); fails += 1; continue
+        p = _probe(f)
+        n = int(p["nb_read_frames"])
+        counts[s["id"]] = n
+        cfr = p["r_frame_rate"] == p["avg_frame_rate"] == f"{fps}/1"
+        ok = n == exp and cfr
+        fails += not ok
+        rep.append(f"| {s['id']} | {exp} | {n} | {'yes' if cfr else 'NO'} | {'ok' if ok else 'FAIL'} |")
+
+    # 2. Sync: every cue used, each within one frame of its word.
+    rep += ["", "## Sync", ""]
+    for s in tl["scenes"]:
+        lg = logs[s["id"]]
+        if lg is None:
+            if s["cues"]:
+                rep.append(f"- {s['id']}: not animated yet ({len(s['cues'])} cues unused)")
+            continue
+        used = {c["cue"]: c for c in lg["cues"]}
+        for name, t in s["cues"].items():
+            if name not in used:
+                rep.append(f"- WARN {s['id']}: cue `{name}` is never used by the animation")
+                continue
+            c = used[name]
+            err = c["frame"] - round((t - c["lead"]) * fps)
+            if abs(err) > 1:
+                fails += 1
+                rep.append(f"- FAIL {s['id']}: cue `{name}` is {err} frames off")
+            # Rendered check: something must visibly change within 3 frames of the cue.
+            if c.get("animated") and s["id"] in counts:
+                k = c["frame"]
+                f = qd / "scenes" / f"{s['id']}.mp4"
+                before = frame_at(f, max(0, k - 1), w, h).astype(np.int16)
+                after = frame_at(f, min(counts[s["id"]] - 1, k + 3), w, h).astype(np.int16)
+                if (np.abs(after - before).max(axis=2) > 12).sum() < 20:
+                    rep.append(f"- WARN {s['id']}: nothing visibly changes at cue `{name}`")
+    rep.append("- Checked every cue against the narration word times and the "
+               "rendered frames around it.")
+
+    # 3. Boundaries: paired decoded frames + recorded anchor states.
+    rep += ["", "## Scene boundaries", "", "| From | To | Mean diff | Anchors | |",
+            "|---|---|---|---|---|"]
+    declared = {(b["from"], b["to"]): b.get("anchors", []) for b in video.boundaries}
+    for a, b in zip(tl["scenes"], tl["scenes"][1:]):
+        ia, ib = a["id"], b["id"]
+        if ia not in counts or ib not in counts:
+            continue
+        last = frame_at(qd / "scenes" / f"{ia}.mp4", counts[ia] - 1, w, h)
+        first = frame_at(qd / "scenes" / f"{ib}.mp4", 0, w, h)
+        diff = np.abs(last.astype(np.int16) - first.astype(np.int16))
+        md = float(diff.mean())
+        vis = np.clip(diff * 4, 0, 255).astype(np.uint8)
+        _sheet([last, first, vis], cols=3).save(out / "boundaries" / f"{ia}__{ib}.png")
+        notes = []
+        la, lb = logs[ia], logs[ib]
+        for name in declared.get((ia, ib), []):
+            sa = la and la["anchors"].get("end", {}).get(name)
+            sb = lb and lb["anchors"].get("start", {}).get(name)
+            if not (sa and sb):
+                notes.append(f"`{name}` not recorded"); continue
+            notes += [f"`{name}` {d}" for d in compare(sa, sb)]
+        if la and lb and la["camera"].get("end") and lb["camera"].get("start") \
+                and la["camera"]["end"] != lb["camera"]["start"]:
+            notes.append("camera pose differs")
+        ok = md <= BOUNDARY_TOL and not notes
+        fails += not ok
+        rep.append(f"| {ia} | {ib} | {md:.2f} | {'; '.join(notes) or 'match'} | "
+                   f"{'ok' if ok else 'FAIL'} |")
+
+    # 4. Motion windows: sampled frames across the whole motion + full-speed clip.
+    rep += ["", "## Motion windows (review the images and clips)", ""]
+    narration = video.build / "audio" / "narration.wav"
+    for s in tl["scenes"]:
+        lg = logs[s["id"]]
+        if not lg or s["id"] not in counts:
+            continue
+        f = qd / "scenes" / f"{s['id']}.mp4"
+        for m in lg["motion"]:
+            a = round(m["start"] * fps)
+            b = min(counts[s["id"]] - 1, round(m["end"] * fps))
+            idx = np.unique(np.linspace(a, b, SAMPLES).round().astype(int))
+            frames = [frame_at(f, int(i), w, h) for i in idx]
+            stem = f"{s['id']}__{m['name']}"
+            _sheet(frames).save(out / "motion" / f"{stem}.png")
+            pad = 0.5
+            t0 = max(0.0, m["start"] - pad)
+            dur = m["end"] - m["start"] + 2 * pad
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0}", "-t", f"{dur}",
+                            "-i", str(f), "-ss", f"{s['start'] + t0}", "-t", f"{dur}",
+                            "-i", str(narration), "-map", "0:v", "-map", "1:a",
+                            "-c:v", "libx264", "-crf", "20", "-r", str(fps),
+                            "-c:a", "aac", str(out / "motion" / f"{stem}.mp4")], check=True)
+            rep.append(f"- `{stem}`: {m['start']:.2f}s to {m['end']:.2f}s, "
+                       f"{len(idx)} frames sampled")
+    rep += ["", f"**{'PASS' if not fails else f'{fails} FAILURE(S)'}** "
+                "(automated checks only; human review of images and clips still required)"]
+    (out / "report.md").write_text("\n".join(rep) + "\n")
+    print("\n".join(rep[-1:]), f"-> {out / 'report.md'}")
+    return fails == 0
