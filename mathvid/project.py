@@ -12,10 +12,15 @@ SHARED = REPO / "shared"
 # exact frames at both 30 fps (draft) and 60 fps (final).
 FRAME_GRID = 30
 
+# draft: quick review copies (owner: 480p at 30 fps, but crisp: CRF 16).
+# final: the upload master; its size is set per video in video.toml
+#        ([render] final = "2160p60" | "1440p60" | "1080p60").
 QUALITY = {
-    "draft": {"width": 854, "height": 480, "fps": 30},
-    "final": {"width": 3840, "height": 2160, "fps": 60},
+    "draft": {"width": 854, "height": 480, "fps": 30, "crf": 16},
+    "final": {"width": 3840, "height": 2160, "fps": 60, "crf": 12},
 }
+FINAL_SIZES = {"2160p60": (3840, 2160, 60), "1440p60": (2560, 1440, 60),
+               "1080p60": (1920, 1080, 60)}
 
 
 @dataclass
@@ -30,6 +35,15 @@ class Video:
     scene_tail: float = 0.8
     boundaries: list[dict] = field(default_factory=list)
     outro: bool = True
+    final: str = "2160p60"
+    preview_folder: str = ""
+
+    def q(self, quality: str) -> dict:
+        """Render settings for 'draft' or 'final' (final size from video.toml)."""
+        q = dict(QUALITY[quality])
+        if quality == "final":
+            q["width"], q["height"], q["fps"] = FINAL_SIZES[self.final]
+        return q
 
     @property
     def build(self) -> Path:
@@ -54,4 +68,6 @@ def load(path: str | Path) -> Video:
         scene_tail=cfg.get("scene_tail", 0.8),
         boundaries=cfg.get("boundaries", []),
         outro=cfg.get("outro", True),
+        final=cfg.get("render", {}).get("final", "2160p60"),
+        preview_folder=cfg.get("render", {}).get("preview_folder", f"{d.name} previews"),
     )

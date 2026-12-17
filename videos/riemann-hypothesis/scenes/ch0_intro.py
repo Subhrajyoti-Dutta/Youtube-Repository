@@ -31,9 +31,9 @@ def factor(n):
 
 
 def tile(n):
-    sq = RoundedRectangle(corner_radius=0.09, width=0.92, height=0.92, stroke_color=theme.GRID,
+    sq = RoundedRectangle(corner_radius=0.1, width=1.04, height=1.04, stroke_color=theme.GRID,
                           stroke_width=2, fill_color="#151B26", fill_opacity=1)
-    num = Integer(n, font_size=34, color=theme.MUTED).move_to(sq)
+    num = Integer(n, font_size=40, color=theme.MUTED).move_to(sq)
     return VGroup(sq, num)
 
 
@@ -52,8 +52,8 @@ class IntroPrimes(SyncedScene):
     scene_id = "intro_primes"
 
     def construct(self):
-        tiles = VGroup(*[tile(n) for n in range(1, 31)]).arrange_in_grid(3, 10, buff=0.1)
-        tiles.move_to(UP * (theme.MAIN_Y - 0.1))
+        tiles = VGroup(*[tile(n) for n in range(1, 31)]).arrange_in_grid(3, 10, buff=0.12)
+        tiles.move_to(UP * (theme.MAIN_Y - 0.2))
         T = {n: tiles[n - 1] for n in range(1, 31)}
         title = headline("The prime numbers", theme.PRIME)
         self.at("here", LaggedStart(*[FadeIn(t, scale=0.8) for t in tiles], lag_ratio=0.03),
@@ -87,10 +87,13 @@ class IntroPrimes(SyncedScene):
                 fs = factor(n)
                 tex = r"\cdot".join(f"{p}^{{{fs.count(p)}}}" if fs.count(p) > 1 else str(p)
                                     for p in sorted(set(fs)))
-                f = MathTex(tex, font_size=20, color=theme.PRIME)
-                f.next_to(T[n][1], DOWN, buff=0.05)
+                f = MathTex(tex, font_size=26, color=theme.PRIME)
+                f.scale_to_fit_width(min(f.width, 0.9))
+                f.move_to(T[n][0].get_center() + DOWN * 0.24)
                 facs.add(f)
-        self.at("built", FadeOut(left), FadeOut(right),
+        lifts = [T[n][1].animate.scale(0.8).move_to(T[n][0].get_center() + UP * 0.2)
+                 for n in range(4, 31) if len(factor(n)) > 1]
+        self.at("built", FadeOut(left), FadeOut(right), *lifts,
                 LaggedStart(*[FadeIn(f, shift=UP * 0.05) for f in facs], lag_ratio=0.08),
                 run_time=1.5)
         self.motion_window("factors_appear", self.cue("built"), self.cue("built") + 1.5)
@@ -113,8 +116,17 @@ class IntroPrimes(SyncedScene):
 
         # "look simple": composites retire, all primes up to 30 light up.
         comps = [T[n] for n in range(1, 31) if n not in PRIMES]
-        self.at("simple", FadeOut(mol), FadeOut(facs),
-                *[t.animate.set_opacity(0.25) for t in comps],
+        lifted = {n for n in range(4, 31) if len(factor(n)) > 1}
+        retire = []
+        for n in range(1, 31):
+            if n in PRIMES:
+                continue
+            retire.append(T[n][0].animate.set_opacity(0.25))
+            num = T[n][1].animate.set_opacity(0.25)
+            if n in lifted:  # the number returns to the middle of its tile
+                num = T[n][1].animate.scale(1 / 0.8).move_to(T[n][0]).set_opacity(0.25)
+            retire.append(num)
+        self.at("simple", FadeOut(mol), FadeOut(facs), *retire,
                 *light(T[17]), *light(T[19]), *light(T[23]), *light(T[29]), run_time=0.8)
 
         # "innocent question": the primes travel onto a centered number line.
@@ -161,8 +173,8 @@ def riemann_card():
 def paper_column():
     icon = paper_icon()
     paper, glow = icon
-    title = Text("On the number of primes\nless than a given magnitude", font_size=20,
-                 color=theme.MUTED, line_spacing=0.8)
+    title = Text("On the number of primes\nless than a given magnitude", font_size=24,
+                 color=theme.TEXT, line_spacing=0.8).set_opacity(0.85)
     return paper, glow, title
 
 
@@ -260,7 +272,7 @@ class IntroPromise(SyncedScene):
         ax, line = prime_line()
         self.at("wonderful", FadeIn(line, shift=UP * 0.2), run_time=1.2)
         # Scary words: a centered two-row block above the line.
-        words = VGroup(*[Text(w, font_size=30, color=theme.MUTED) for w in SCARY])
+        words = VGroup(*[Text(w, font_size=34, color=theme.TEXT).set_opacity(0.8) for w in SCARY])
         row1 = VGroup(*words[:3]).arrange(RIGHT, buff=0.7)
         row2 = VGroup(*words[3:]).arrange(RIGHT, buff=0.7)
         VGroup(row1, row2).arrange(DOWN, buff=0.4).move_to(UP * (theme.TITLE_Y - 0.5))

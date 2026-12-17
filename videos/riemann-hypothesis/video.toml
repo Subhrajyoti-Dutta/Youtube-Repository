@@ -8,36 +8,6 @@ scene_tail = 0.8      # silence after the last sentence of each scene
 # opens the video; the others follow in an order shuffled by `seed`.
 # Change `intro` or `seed` to override.
 
-[[boundaries]]
-from = "ch2_pnt"
-to = "ch3_error"
-anchors = ["both_1e8"]
-
-[[boundaries]]
-from = "ch3_error"
-to = "ch3_wiggles"
-anchors = ["error_titled"]
-
-[[boundaries]]
-from = "ch3_wiggles"
-to = "ch3_coins"
-anchors = ["error_corner"]
-
-[[boundaries]]
-from = "ch3_coins"
-to = "ch3_sqrt"
-anchors = ["coin_fan"]
-
-[[boundaries]]
-from = "ch3_sqrt"
-to = "ch3_meaning"
-anchors = ["error_band"]
-
-[[boundaries]]
-from = "ch3_meaning"
-to = "ch3_check"
-anchors = ["error_band"]
-
 [music]
 tracks = ["cylinder_01.ogg", "cylinder_02.ogg", "cylinder_05.ogg", "cylinder_09.ogg", "cylinder_03.ogg"]
 intro = "cylinder_01.ogg"   # Cylinder One: brightest, plucky, opens quietly and builds
@@ -111,3 +81,38 @@ anchors = ["li_view"]
 from = "ch2_compare"
 to = "ch2_pnt"
 anchors = ["both_1e8"]
+
+[[boundaries]]
+from = "ch2_pnt"
+to = "ch3_error"
+anchors = ["both_1e8"]
+
+[[boundaries]]
+from = "ch3_error"
+to = "ch3_wiggles"
+anchors = ["error_titled"]
+
+[[boundaries]]
+from = "ch3_wiggles"
+to = "ch3_coins"
+anchors = ["error_corner"]
+
+[[boundaries]]
+from = "ch3_coins"
+to = "ch3_sqrt"
+anchors = ["coin_fan"]
+
+[[boundaries]]
+from = "ch3_sqrt"
+to = "ch3_meaning"
+anchors = ["error_band"]
+
+[[boundaries]]
+from = "ch3_meaning"
+to = "ch3_check"
+anchors = ["error_band"]
+
+# Render settings (mathvid/project.py). final: "2160p60" | "1440p60" | "1080p60".
+[render]
+final = "2160p60"
+preview_folder = "Riemann previews"

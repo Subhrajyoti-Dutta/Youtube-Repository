@@ -11,12 +11,13 @@ and data/coins.json (seeded coin-flip walks, math/05_coins.py).
 import numpy as np
 from manim import (DOWN, LEFT, RIGHT, UP, UR, Axes, Circle, ChangeDecimalToValue, Create,
                    DashedVMobject, Dot, DoubleArrow, FadeIn, FadeOut, GrowFromCenter, Indicate,
-                   Integer, LaggedStart, Line, MathTex, MoveAlongPath, Polygon, ReplacementTransform,
+                   Integer, LaggedStart, Line, MathTex, MoveAlongPath, MoveToTarget, Polygon, ReplacementTransform,
                    RoundedRectangle, SurroundingRectangle, Text, Triangle, ValueTracker, VGroup,
                    VMobject, always_redraw, linear, smooth, there_and_back)
 
 from anchors import PRIMES, data, dim_veil, headline, li_values, nice_step, short_num, window_view
 from mathvid import theme
+from mathvid.components import add_ticks, round_values
 from mathvid.synced import SyncedScene
 
 _G = data("primes")["pi_grid_100000000"]
@@ -34,8 +35,10 @@ CORNER = np.array([5.3, 2.85, 0])
 
 
 def swap(old, new):
-    """Crossfade one headline into another (no letter scrambling)."""
-    return [FadeOut(old, shift=UP * 0.12), FadeIn(new, shift=UP * 0.12)]
+    """One headline leaves, then the next arrives (no letter scrambling and no
+    moment where both are half visible on top of each other)."""
+    return [FadeOut(old, shift=UP * 0.2, rate_func=lambda t: smooth(min(1.0, 2 * t))),
+            FadeIn(new, shift=UP * 0.2, rate_func=lambda t: smooth(max(0.0, 2 * t - 1)))]
 
 
 def num_label(v):
@@ -48,18 +51,17 @@ def labelled_axes(x_hi, y0, y1, x_len=11.6, y_len=4.6, center=(0, -0.2), labels=
     ax = Axes(x_range=[0, x_hi, nice_step(x_hi)], y_range=[y0, y1, nice_step(y1 - y0)],
               x_length=x_len, y_length=y_len, tips=False,
               axis_config={"color": theme.MUTED, "stroke_width": theme.THIN_STROKE,
-                           "tick_size": 0.06})
+                           "include_ticks": False})
     ax.move_to([center[0], center[1], 0])
-    ystep = nice_step(y1 - y0, max_ticks=4)
-    yfirst = int(np.ceil(y0 / ystep) * ystep)
+    # Ticks and numbers come from the same lists (mathvid/components.py).
+    ys = round_values(y0, y1, nice_step(y1 - y0, max_ticks=4), include_lo=y0 < 0)
+    xs = round_values(0, x_hi, nice_step(x_hi))
     ax.y_axis.add_labels({v: Text(num_label(v), font_size=theme.AXIS_LABEL_SIZE, color=theme.MUTED)
-                          for v in range(yfirst, int(y1) + 1, ystep)
-                          if v > y0 + 1e-6 or y0 < -1e-6}, font_size=theme.AXIS_LABEL_SIZE)
-    step = nice_step(x_hi)
+                          for v in ys}, font_size=theme.AXIS_LABEL_SIZE)
     ax.xl = VGroup(*[Text(short_num(v), font_size=theme.AXIS_LABEL_SIZE, color=theme.MUTED)
-                     .next_to(ax.c2p(v, y0), DOWN, buff=0.25)
-                     for v in range(step, int(x_hi) + 1, step)])
+                     .next_to(ax.c2p(v, y0), DOWN, buff=0.25) for v in xs])
     ax.add(ax.xl)
+    add_ticks(ax, xs, ys)
     if not labels:
         ax.y_axis.labels.set_opacity(0)
         ax.xl.set_opacity(0)
@@ -84,10 +86,16 @@ def error_tag(ax):
     return Text("the error", font_size=26, color=theme.HIGHLIGHT).move_to(ax.c2p(9.0e7, 300))
 
 
+def error_head():
+    """The headline names both curves in their own colours."""
+    return Text("staircase − Gauss's curve", font_size=34, color=theme.TEXT,
+                t2c={"staircase": theme.PRIME, "Gauss's curve": theme.CURVE}).move_to(UP * theme.TITLE_Y)
+
+
 def error_titled():
     """ch3_error -> ch3_wiggles."""
     ev = error_view()
-    return VGroup(ev, headline("staircase − Gauss's curve", size=34), error_tag(ev[0]))
+    return VGroup(ev, error_head(), error_tag(ev[0]))
 
 
 def corner_plot():
@@ -141,7 +149,7 @@ def cloud_axis(W):
     step = nice_step(2 * W)
     line = Line([-5.4, CLOUD_Y, 0], [5.4, CLOUD_Y, 0], color=theme.MUTED,
                 stroke_width=theme.THIN_STROKE)
-    vals = [v for v in range(-int(W) // step * step, int(W) + 1, step) if abs(v) <= W]
+    vals = round_values(-W, W, step, include_lo=True)
     x = lambda v: 5.4 * v / W  # noqa: E731
     ticks = VGroup(*[Line([x(v), CLOUD_Y - 0.06, 0], [x(v), CLOUD_Y + 0.06, 0], color=theme.MUTED,
                           stroke_width=theme.THIN_STROKE) for v in vals])
@@ -221,7 +229,7 @@ class Ch3Error(SyncedScene):
         self.at("take", FadeOut(ring), Indicate(st, color=theme.TEXT, scale_factor=1.0), run_time=1.2)
         # "subtract Gauss's curve": the curve flattens onto the axis and carries
         # the staircase down with it (same x values, height = difference).
-        lab = headline("staircase − Gauss's curve", size=34)
+        lab = error_head()
         s = ValueTracker(0.0)
         lx, ly = li_values(0, X_HI)
 
@@ -326,8 +334,10 @@ class Ch3Wiggles(SyncedScene):
             m = rm[np.searchsorted(XS, x)]
             a = DoubleArrow(ax.c2p(x, 0), ax.c2p(x, -m), buff=0, color=theme.TEXT, stroke_width=2.5,
                             max_tip_length_to_length_ratio=0.15)
-            t = Text(f"{int(round(m, -1))}", font_size=20, color=theme.TEXT)
+            t = Text(f"{int(round(m, -1))}", font_size=26, color=theme.TEXT)
             t.next_to(a, LEFT, buff=0.1)
+            # A dark outline keeps the number readable where it crosses the trace.
+            t.set_stroke(theme.BACKGROUND, width=8, background=True)
             arrows.add(VGroup(a, t))
         for a in arrows:
             self.play(GrowFromCenter(a[0]), FadeIn(a[1]), run_time=0.7)
@@ -364,7 +374,9 @@ class Ch3Coins(SyncedScene):
         for k in range(-6, 7):
             line.add(Line([0.6 * k, CLOUD_Y - 0.07, 0], [0.6 * k, CLOUD_Y + 0.07, 0],
                           color=theme.MUTED, stroke_width=theme.THIN_STROKE))
-        line.add(Text("0", font_size=theme.AXIS_LABEL_SIZE, color=theme.MUTED).move_to([0, CLOUD_Y - 0.3, 0]))
+        # Every fifth step is numbered, so the walker's position can be read off.
+        for k in (-5, 0, 5):
+            line.add(Text(num_label(k), font_size=22, color=theme.MUTED).move_to([0.6 * k, CLOUD_Y - 0.32, 0]))
         walker = Dot([0, CLOUD_Y + 0.22, 0], radius=0.12, color=COIN_COLOR)
         c = coin("T").move_to([0, 1.2, 0])
         self.at("flip", FadeIn(c, shift=UP * 0.2), Create(line), FadeIn(walker), run_time=0.7)
@@ -507,7 +519,9 @@ class Ch3Sqrt(SyncedScene):
         bead = Dot(ev[2].get_start(), radius=0.08, color=theme.TEXT)
         self.play(FadeIn(bead, scale=0.5), run_time=0.3)
         self.play(MoveAlongPath(bead, ev[2].copy()), rate_func=linear,
-                  run_time=self.cue("grows") - self.now - 0.1)
+                  run_time=self.cue("grows") - self.now - 0.35)
+        # The bead leaves before the view widens (it used to drift across the zoom).
+        self.play(FadeOut(bead, scale=0.5), run_time=0.3)
         # "the error grows like a square root": widen the view, draw the boundary.
         h2 = MathTex(r"\text{the error grows like } \sqrt{x}", font_size=44,
                      color=theme.TEXT).move_to(UP * theme.TITLE_Y)
@@ -519,7 +533,7 @@ class Ch3Sqrt(SyncedScene):
         self.remove(ev)
         self.add(fr)
         t0 = self.cue("grows")
-        self.at("grows", FadeOut(bead), *swap(h1, h2), z.animate(rate_func=smooth).set_value(1.0),
+        self.at("grows", *swap(h1, h2), z.animate(rate_func=smooth).set_value(1.0),
                 run_time=1.4)
         fr.clear_updaters()
         self.remove(fr)
@@ -574,8 +588,16 @@ class Ch3Meaning(SyncedScene):
         fan = coin_fan().scale_to_fit_width(small.width).move_to(LEFT_COL)
         t_l = Text("coin flips", font_size=30, color=COIN_COLOR).move_to([LEFT_COL[0], 1.6, 0])
         t_r = Text("primes", font_size=30, color=theme.PRIME).move_to([RIGHT_COL[0], 1.6, 0])
+        # At half size the tick numbers would be unreadable on a phone: the small
+        # plots show shape only (the numbers come back with the full-size plot).
+        for m in (fan[0].y_axis.labels, fan[0].xl, fan[0].submobjects[-1]):
+            m.set_opacity(0)
+        eb.generate_target()
+        eb.target[0][0].y_axis.labels.set_opacity(0)
+        eb.target[0][0].xl.set_opacity(0)
+        eb.target.scale(0.47).move_to(RIGHT_COL)
         self.wait_until(0.3)
-        self.play(eb.animate.scale(0.47).move_to(RIGHT_COL), FadeIn(fan, shift=RIGHT * 0.2),
+        self.play(MoveToTarget(eb), FadeIn(fan, shift=RIGHT * 0.2),
                   FadeIn(t_l), FadeIn(t_r), run_time=1.3)
         self.play(Indicate(t_r, color=theme.PRIME, scale_factor=1.08), run_time=0.9)
         # "The primes are not random."
@@ -661,8 +683,17 @@ class Ch3Check(SyncedScene):
         # "Up to a hundred million, the error stays inside."
         bead = Dot(tr.get_start(), radius=0.08, color=theme.TEXT)
         ok = Text("inside  ✓", font_size=26, color=theme.CURVE_2).move_to(ax.c2p(8.6e7, -3000))
-        self.at("hundredmillion", FadeIn(bead, scale=0.5), run_time=0.2)
+        # A live readout of how far the check has got, driven by the bead itself.
+        left_x = ax.c2p(0, 0)[0]
+
+        def checked():
+            n = max(0.0, ax.p2c(bead.get_center())[0]) / 1e6
+            return Text(f"checked up to {int(round(n))} million", font_size=22,
+                        color=theme.TEXT).move_to([0, 2.3, 0]).align_to([left_x, 0, 0], LEFT)
+        reach = always_redraw(checked)
+        self.at("hundredmillion", FadeIn(bead, scale=0.5), FadeIn(reach), run_time=0.2)
         self.play(MoveAlongPath(bead, tr.copy()), rate_func=linear, run_time=2.0)
+        reach.clear_updaters()
         self.play(FadeIn(ok, shift=UP * 0.1), FadeOut(bead), run_time=0.5)
         # "That is numerical evidence, not a proof."
         tag = Text("numerical evidence", font_size=24, color=theme.TEXT)
@@ -681,7 +712,7 @@ class Ch3Check(SyncedScene):
         self.play(Indicate(badge, color=theme.TEXT, scale_factor=1.05), run_time=1.0)
         # "So we need to understand why this boundary should hold."
         h2 = headline("why should the boundary hold?", size=34)
-        self.at("why", *swap(h1, h2), FadeOut(VGroup(badge, nap, warn, ok)), run_time=0.8)
+        self.at("why", *swap(h1, h2), FadeOut(VGroup(badge, nap, warn, ok, reach)), run_time=0.8)
         self.play(Indicate(bd[1], color=theme.TEXT, scale_factor=1.0), run_time=1.4)
         self.play(Indicate(blab, color=theme.CRITICAL_LINE, scale_factor=1.06), run_time=1.0)
         self.play(Indicate(bd[1], color=theme.TEXT, scale_factor=1.0),

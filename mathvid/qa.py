@@ -81,7 +81,7 @@ def _sheet(frames: list[np.ndarray], cols: int = 4) -> Image.Image:
 
 def main(path: str, quality: str = "draft") -> bool:
     video = load(path)
-    q = QUALITY[quality]
+    q = video.q(quality)
     w, h, fps = q["width"], q["height"], q["fps"]
     tl = json.loads((video.build / "timeline.json").read_text())
     qd = video.qdir(quality)

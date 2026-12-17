@@ -10,11 +10,12 @@ from manim import (DOWN, LEFT, RIGHT, UP, Axes, Group, ChangeDecimalToValue, Cre
                    DashedLine, Dot, DoubleArrow, FadeIn, FadeOut, FadeTransform, GrowFromCenter,
                    GrowFromEdge, Indicate, Integer, LaggedStart, Line, MathTex, MoveAlongPath,
                    Polygon, Rectangle, ReplacementTransform, Square, SurroundingRectangle, Text,
-                   ValueTracker, VGroup, VMobject, Write, always_redraw, linear, there_and_back)
+                   ValueTracker, VGroup, VMobject, Write, always_redraw, linear, smooth, there_and_back)
 
 from anchors import (PRIMES_10K, data, dim_veil, gauss_card, headline, portrait_card, li_values, morph_window,
                      paper_icon, window_view)
 from mathvid import theme
+from mathvid.components import add_ticks
 from mathvid.synced import SyncedScene
 
 WINDOWS = data("windows")
@@ -23,8 +24,10 @@ INSET_CENTER = RIGHT * theme.COLUMN_X + DOWN * 1.2   # empty corner under the cu
 
 
 def swap(old, new):
-    """Crossfade one headline into another (no letter scrambling)."""
-    return [FadeOut(old, shift=UP * 0.12), FadeIn(new, shift=UP * 0.12)]
+    """One headline leaves, then the next arrives (no letter scrambling and no
+    moment where both are half visible on top of each other)."""
+    return [FadeOut(old, shift=UP * 0.2, rate_func=lambda t: smooth(min(1.0, 2 * t))),
+            FadeIn(new, shift=UP * 0.2, rate_func=lambda t: smooth(max(0.0, 2 * t - 1)))]
 
 
 def pulse(m, scale=1.05):
@@ -156,8 +159,8 @@ class Ch2Gauss(SyncedScene):
         for i, r in enumerate(rows):
             r[0].move_to([-1.2, y_top - i * dy, 0], aligned_edge=RIGHT)
             r[1].move_to([-0.8, y_top - i * dy, 0], aligned_edge=LEFT)
-        bars = VGroup(*[Rectangle(width=3.4 * c / counts[0], height=0.24, stroke_width=0,
-                                  fill_color=theme.PRIME, fill_opacity=0.55)
+        bars = VGroup(*[Rectangle(width=3.4 * c / counts[0], height=0.26, stroke_width=0,
+                                  fill_color=theme.PRIME, fill_opacity=0.85)
                         .move_to([0.3, y_top - i * dy, 0], aligned_edge=LEFT)
                         for i, c in enumerate(counts)])
         # Center the whole table (labels, numbers and the longest bar) on the frame.
@@ -200,7 +203,7 @@ def thinning_layout():
     for a, b in zip(titles[:-1], titles[1:]):
         arc = CurvedArrow(a.get_top() + UP * 0.12, b.get_top() + UP * 0.12, angle=-0.9,
                           color=theme.MUTED, stroke_width=2, tip_length=0.14)
-        lab = MathTex(r"\times 1000", font_size=26, color=theme.MUTED)
+        lab = MathTex(r"\times 1000", font_size=30, color=theme.TEXT).set_opacity(0.85)
         lab.next_to(arc, UP, buff=0.06)
         hops.add(VGroup(arc, lab))
     caps = VGroup(*[Text(f"about 1 in {n}", font_size=28, color=theme.PRIME).next_to(g, DOWN, buff=0.25)
@@ -313,7 +316,7 @@ class Ch2Digits(SyncedScene):
         arcs = VGroup(*[h[0] for h in hops])
         self.at("guessed", FadeOut(VGroup(grids, digits, arcs, three, caps, plus, logw)),
                 run_time=0.8)
-        guess = headline("Gauss's guess", color=theme.MUTED, size=34)
+        guess = headline("Gauss's guess", color=theme.CURVE, size=36)
         self.play(FadeIn(guess, shift=DOWN * 0.1), run_time=0.6)
         self.at("chance", Write(lhs), run_time=1.6)
         self.at("formula", Write(rhs), run_time=1.0)
@@ -337,13 +340,13 @@ DENS_Y = [(1 / 6, "1 in 6"), (1 / 10, "1 in 10"), (1 / 20, "1 in 20")]
 def density_axes():
     ax = Axes(x_range=[2.5, 8.5, 1], y_range=[0, 0.18, 0.02], x_length=10.4, y_length=3.8,
               tips=False, axis_config={"color": theme.MUTED, "stroke_width": theme.THIN_STROKE,
-                                       "tick_size": 0.06},
-              y_axis_config={"include_ticks": False})
+                                       "include_ticks": False})
     ax.move_to(UP * (theme.MAIN_Y - 0.6))
     ax.x_axis.add_labels({k: MathTex(f"10^{{{k}}}", font_size=26, color=theme.MUTED)
                           for k in range(3, 9)}, font_size=26)
     ax.y_axis.add_labels({y: Text(t, font_size=20, color=theme.MUTED) for y, t in DENS_Y},
                          font_size=20)
+    add_ticks(ax, range(3, 9), [y for y, _ in DENS_Y])   # ticks exactly at the labels
     return ax
 
 
@@ -381,8 +384,11 @@ class Ch2Density(SyncedScene):
         self.play(FadeIn(lab1, shift=DOWN * 0.1), run_time=0.4)
         # "And here is Gauss's one over logarithm."
         curve = density_curve(ax)
-        lab2 = MathTex(r"\frac{1}{\log x}", font_size=36, color=theme.CURVE)
+        lab2 = VGroup(Text("Gauss's guess", font_size=24, color=theme.CURVE),
+                      MathTex(r"\frac{1}{\log x}", font_size=36, color=theme.CURVE)
+                      ).arrange(RIGHT, buff=0.2)
         lab2.next_to(ax.c2p(8.2, 1 / (8.2 * np.log(10))), UP, buff=0.4)
+        lab2.shift(LEFT * max(0.0, lab2.get_right()[0] - 6.6))
         self.at("gausscurve", Create(curve), FadeIn(lab2), FadeOut(guides), run_time=1.5)
         self.play(Indicate(lab2, color=theme.CURVE), run_time=0.8)
         # "They match remarkably well": a ripple runs along the dots.
@@ -467,10 +473,13 @@ class Ch2Area(SyncedScene):
 
         def walker():
             xv = x.get_value()
+            yv = float(np.interp(xv, xs_li, ys_li))
+            dot = Dot(tot.c2p(xv, yv), radius=0.07, color=theme.HIGHLIGHT)
+            # The running total is read out at the dot: the area so far, as a number.
+            val = Integer(int(round(yv)), font_size=24, color=theme.HIGHLIGHT)
+            val.next_to(dot, UP + LEFT, buff=0.08)
             return VGroup(Line(lin.c2p(xv, 0), lin.c2p(xv, 1 / np.log(xv)), color=theme.HIGHLIGHT,
-                               stroke_width=2),
-                          Dot(tot.c2p(xv, float(np.interp(xv, xs_li, ys_li))), radius=0.07,
-                              color=theme.HIGHLIGHT))
+                               stroke_width=2), dot, val)
 
         # "add up all those little chances as you walk along": the shaded area on
         # the left grows while the running total on the right is drawn.
@@ -574,7 +583,8 @@ class Ch2Compare(SyncedScene):
         src.move_to(ax.c2p(1_000_000, e6["pi"]))
         tie = Line(src.get_corner(DOWN + LEFT), box.get_corner(UP + RIGHT), color=theme.MUTED,
                    stroke_width=1.2)
-        ilab = Text("up close", font_size=20, color=theme.MUTED).next_to(box, UP, buff=0.1)
+        ilab = Text("up close", font_size=24, color=theme.TEXT)
+        ilab.next_to(box, UP, buff=0.1)
         self.play(Create(src), Create(tie), FadeIn(box), FadeIn(ilab), run_time=0.5)
         self.play(Create(st), FadeIn(a), run_time=0.5)
         # "Gauss's curve predicts about 78,628."
@@ -618,7 +628,7 @@ def error_bars():
     """Percentage error of Gauss's curve at 10^4 ... 10^8, as shrinking bars."""
     est = [e for e in data("primes")["estimates"] if e["x"] >= 10 ** 4]
     pct = [100 * abs(e["li"] - e["pi"]) / e["pi"] for e in est]
-    w, gap, h_max = 0.42, 0.45, 1.4
+    w, gap, h_max = 0.42, 0.55, 1.4
     bars, labs, vals = VGroup(), VGroup(), VGroup()
     for i, (e, p) in enumerate(zip(est, pct)):
         h = max(0.02, h_max * p / pct[0])
@@ -627,10 +637,16 @@ def error_bars():
         bars.add(b)
         k = int(round(np.log10(e["x"])))
         labs.add(MathTex(f"10^{{{k}}}", font_size=24, color=theme.MUTED).move_to([b.get_x(), -0.25, 0]))
-        vals.add(Text(f"{p:.2g}%", font_size=16, color=theme.HIGHLIGHT).next_to(b, UP, buff=0.08))
-    title = Text("error of Gauss's curve", font_size=22, color=theme.MUTED)
-    title.next_to(VGroup(bars, vals), UP, buff=0.2)
-    g = VGroup(bars, labs, vals, title)
+        vals.add(Text(f"{p:.2g}%", font_size=19, color=theme.HIGHLIGHT).next_to(b, UP, buff=0.08))
+    title = Text("error of Gauss's curve", font_size=24, color=theme.TEXT)
+    title.next_to(VGroup(bars, vals), UP, buff=0.25)
+    # A backing card, so the curve behind never runs through the bars or the title.
+    card = SurroundingRectangle(VGroup(bars, labs, vals, title), buff=0.22, corner_radius=0.12,
+                                color=theme.GRID, stroke_width=1.5)
+    card.set_fill(theme.BACKGROUND, opacity=0.94)
+    for m in (bars, labs, vals, title):
+        m.set_z_index(1)
+    g = VGroup(bars, labs, vals, title, card)
     g.move_to(INSET_CENTER + UP * 0.2)
     return g
 
@@ -682,7 +698,7 @@ class Ch2Pnt(SyncedScene):
         # "As you go further out, the percentage error ... shrinks towards zero."
         bars = error_bars()
         self.at("further", FadeOut(veil), FadeOut(names), FadeOut(both), FadeOut(gc), run_time=0.8)
-        self.at("percent", FadeIn(bars[3]), LaggedStart(
+        self.at("percent", FadeIn(bars[4]), FadeIn(bars[3]), LaggedStart(
             *[LaggedStart(GrowFromEdge(b, DOWN), FadeIn(lab), FadeIn(val), lag_ratio=0.3)
               for b, lab, val in zip(bars[0], bars[1], bars[2])], lag_ratio=0.45),
             run_time=self.cue("theorem") - 0.3 - self.cue("percent"))

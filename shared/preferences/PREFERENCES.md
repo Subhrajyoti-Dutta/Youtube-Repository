@@ -106,10 +106,18 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 
 ## Rendering
 
-- Drafts/previews: 480p, 30 fps.
-- Final (only at the very end): 4K (3840x2160), 60 fps, 16:9.
+- Drafts/previews: 480p, 30 fps (owner, 2026-12-17), encoded crisply (CRF 16).
+- Final (only at the very end): 4K (3840x2160), 60 fps, 16:9; `[render] final`
+  in video.toml can switch to 1440p60.
+- "Zero compression, maximum quality" (owner, 2026-12-17): scene files are
+  lossless (H.264 qp 0, 4:4:4); there is exactly one lossy encode, at
+  assembly: H.264 High 4:2:0, CRF 12 (final) / 16 (draft), preset slow,
+  AAC 320k, +faststart. Truly lossless finals are not used for YouTube
+  (compatibility); CRF 12 is visually lossless after YouTube's re-encode.
+- 8 scene renders in parallel (owner: 16 cores), longest first; scenes whose
+  inputs did not change are not rendered again (render_manifest.json).
 - Constant frame rate everywhere.
-- Scenes render in parallel; the narration audio is the master clock.
+- The narration audio is the master clock.
 - **Render only on the owner's laptop** (Fedora, 16 cores; repo at
   ~/Code/Youtube_Videos, venv .venv). Never render in the cloud (owner,
   2026-12-17). The owner does not want to run commands: Claude runs them.
@@ -144,11 +152,21 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 
 ## Sending a version (owner, 2026-12-17)
 
-- After every version, copy each preview to `~/Videos/Riemann previews/` as
-  `v<N> - <what it is>.mp4` (never overwrite an older version; use
-  `mathvid preview ... --version N --label "chapter 2"`), open that folder
-  on screen, and give the owner the full path and `file://` link of each
-  video in the report. The owner can't find files in the build folder.
+- One preview per chapter, in its own folder (owner, 2026-12-17):
+  `~/Videos/Riemann previews/chapter N/vK.mp4`, chapter 0 = the intro. Each
+  chapter counts its own versions from v1; a chapter that did not change gets
+  no new version. `python -m mathvid chapters videos/<slug>` does all of it
+  and opens the folder. Never overwrite or delete an older version.
+- Give the owner the full path and `file://` link of each new version in the
+  report. The owner can't find files in the build folder.
+
+## Quality of my own review (owner, 2026-12-17)
+
+- "Review like your job depends on it." Not only find what is wrong:
+  actively look for what could be better, and improve it before sending.
+- Run the checklist in `shared/style/QA.md` ("Review checklist") on every
+  version, and report at least one concrete improvement per scene that goes
+  beyond fixing bugs.
 
 ## Workflow (in this order)
 

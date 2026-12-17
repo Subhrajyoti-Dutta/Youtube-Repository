@@ -3,6 +3,15 @@
 Each worker renders its scene from scratch (no shared live state), with the
 same timeline and theme. Scenes missing an implementation get a placeholder
 card of the exact right length, so the whole video can be previewed early.
+
+Speed: 8 jobs at a time by default (16 cores: each job is one Manim process
+plus its encoder threads), longest scenes first so the slowest one never
+starts last, and incremental: a scene is rendered again only when one of its
+inputs changed (see `inputs_hash`; the record is build/<quality>/
+render_manifest.json; pass --force to render everything).
+
+Quality: scene files are lossless (H.264, qp 0, 4:4:4) so nothing is lost
+before the one real encode in assembly.
 """
 from __future__ import annotations
 
@@ -12,12 +21,21 @@ import os
 import shutil
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from .project import QUALITY, REPO, Video, load
+from .project import REPO, Video, load
 
 LONG_SCENE = 75.0  # seconds; longer scenes should be split for parallelism
+JOBS = 8           # parallel scene renders (owner: 16 cores, 8 jobs)
+ENCODER = ["--video-codec", "libx264", "--pixel-format", "yuv444p",
+           "--encoder-option", "qp=0", "--encoder-option", "preset=ultrafast",
+           "--encoder-option", "threads=2", "--max-inflight-encoders", "2"]
+# Library files a scene's pixels depend on (render/assemble/music do not).
+SCENE_LIBS = ["synced.py", "theme.py", "anchors.py", "components.py", "media.py"]
 
 
 def discover(video: Video) -> dict[str, tuple[Path, str]]:
@@ -56,7 +74,7 @@ def _placeholder(out: Path, sid: str, dur: float, q: dict) -> None:
 
 def _render_one(video: Video, quality: str, sid: str, dur: float,
                 impl: tuple[Path, str] | None) -> tuple[str, str]:
-    q = QUALITY[quality]
+    q = video.q(quality)
     qd = video.qdir(quality)
     out = qd / "scenes" / f"{sid}.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -74,7 +92,7 @@ def _render_one(video: Video, quality: str, sid: str, dur: float,
     cmd = [sys.executable, "-m", "manim", "render", str(f), cls,
            "-r", f"{q['width']},{q['height']}", "--fps", str(q["fps"]),
            "--media_dir", str(media), "--disable_caching", "--format", "mp4",
-           "-o", sid, "--progress_bar", "none", "-v", "WARNING"]
+           "-o", sid, "--progress_bar", "none", "-v", "WARNING", *ENCODER]
     p = subprocess.run(cmd, env=env, capture_output=True, text=True)
     if p.returncode:
         (qd / "logs").mkdir(parents=True, exist_ok=True)
@@ -86,8 +104,42 @@ def _render_one(video: Video, quality: str, sid: str, dur: float,
     return sid, "ok"
 
 
+def _local_imports(f: Path) -> list[Path]:
+    """Modules in the scenes folder that a scene file imports (anchors.py, ...)."""
+    names = re.findall(r"^\s*(?:from|import)\s+(\w+)", f.read_text(), re.M)
+    return sorted({f.parent / f"{n}.py" for n in names if (f.parent / f"{n}.py").exists()})
+
+
+def inputs_hash(video: Video, quality: str, entry: dict, impl: tuple[Path, str] | None) -> str:
+    """Everything that decides a scene's pixels: its code (and the local modules
+    it imports), the scene-side library, the data files, its own slice of the
+    timeline, the media files, the render settings and the Manim version."""
+    import manim
+    h = hashlib.sha256()
+
+    def add(label, data):
+        h.update(label.encode() + b"\0" + (data if isinstance(data, bytes) else data.encode()) + b"\0")
+
+    add("settings", json.dumps([video.q(quality), ENCODER, manim.__version__], sort_keys=True))
+    add("timeline", json.dumps(entry, sort_keys=True))
+    if impl is None:
+        return h.hexdigest()
+    f, cls = impl
+    add("class", cls)
+    for p in [f, *_local_imports(f)] + [REPO / "mathvid" / n for n in SCENE_LIBS]:
+        add(str(p.name), p.read_bytes())
+    for p in sorted((video.dir / "data").glob("*.json")):
+        add(p.name, p.read_bytes())
+    from . import media
+    for p in sorted(media.PORTRAITS.glob("*")) + sorted((video.dir / "assets").glob("*")):
+        if p.is_file():
+            st = p.stat()
+            add(p.name, f"{st.st_size}:{st.st_mtime_ns}")
+    return h.hexdigest()
+
+
 def main(path: str, quality: str = "draft", jobs: int | None = None,
-         only: list[str] | None = None) -> bool:
+         only: list[str] | None = None, force: bool = False) -> bool:
     video = load(path)
     from . import media
     missing = media.check(video)
@@ -97,16 +149,38 @@ def main(path: str, quality: str = "draft", jobs: int | None = None,
         return False
     tl = json.loads((video.build / "timeline.json").read_text())
     impls = discover(video)
-    jobs = jobs or max(1, (os.cpu_count() or 2) - 1)
+    jobs = jobs or JOBS
     todo = [s for s in tl["scenes"] if not only or s["id"] in only]
+    qd = video.qdir(quality)
+    man_path = qd / "render_manifest.json"
+    manifest = json.loads(man_path.read_text()) if man_path.exists() else {}
+    hashes = {s["id"]: inputs_hash(video, quality, s, impls.get(s["id"])) for s in todo}
+    if not force:
+        fresh = [s["id"] for s in todo if manifest.get(s["id"]) == hashes[s["id"]]
+                 and (qd / "scenes" / f"{s['id']}.mp4").exists()]
+        for sid in fresh:
+            print(f"{sid:30s} unchanged (kept)")
+        todo = [s for s in todo if s["id"] not in fresh]
+    todo.sort(key=lambda s: -s["duration"])   # longest first
     for s in todo:
         if s["duration"] > LONG_SCENE:
             print(f"note: scene {s['id']} is {s['duration']:.0f}s; consider "
                   f"splitting it so it renders in parallel")
     ok = True
+    t0 = time.time()
     with ThreadPoolExecutor(jobs) as ex:
-        for sid, status in ex.map(lambda s: _render_one(
-                video, quality, s["id"], s["duration"], impls.get(s["id"])), todo):
-            print(f"{sid:30s} {status}")
-            ok &= not status.startswith("FAILED")
+        futs = [ex.submit(_render_one, video, quality, s["id"], s["duration"], impls.get(s["id"]))
+                for s in todo]
+        for fu in as_completed(futs):
+            sid, status = fu.result()
+            print(f"{sid:30s} {status}", flush=True)
+            if status.startswith("FAILED"):
+                ok = False
+                manifest.pop(sid, None)
+            else:
+                manifest[sid] = hashes[sid]
+            man_path.parent.mkdir(parents=True, exist_ok=True)
+            man_path.write_text(json.dumps(manifest, indent=1, sort_keys=True))
+    if todo:
+        print(f"rendered {len(todo)} scene(s) in {time.time() - t0:.0f} s with {jobs} jobs")
     return ok

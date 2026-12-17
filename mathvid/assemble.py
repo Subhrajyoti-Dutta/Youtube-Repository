@@ -5,15 +5,20 @@ import json
 import subprocess
 from pathlib import Path
 
-from .project import QUALITY, SHARED, Video, load
+from .project import SHARED, Video, load
 
 
-def _encode_args(quality: str) -> list[str]:
-    fps = QUALITY[quality]["fps"]
-    crf = "16" if quality == "final" else "23"
-    return ["-c:v", "libx264", "-preset", "slow" if quality == "final" else "veryfast",
-            "-crf", crf, "-pix_fmt", "yuv420p", "-r", str(fps), "-fps_mode", "cfr",
-            "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+def _encode_args(video: Video, quality: str) -> list[str]:
+    """The one lossy encode of the whole pipeline (scene files are lossless).
+
+    H.264 High, 4:2:0 (what YouTube asks for), constant frame rate, AAC 320k.
+    final: CRF 12, visually lossless even after YouTube's own re-encode;
+    draft: CRF 16 so small text stays crisp at 480p.
+    """
+    q = video.q(quality)
+    return ["-c:v", "libx264", "-preset", "slow", "-profile:v", "high",
+            "-crf", str(q["crf"]), "-pix_fmt", "yuv420p", "-r", str(q["fps"]), "-fps_mode", "cfr",
+            "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart"]
 
 
 def assemble_project(video: Video, quality: str, scenes: list[str] | None = None,
@@ -44,37 +49,95 @@ def assemble_project(video: Video, quality: str, scenes: list[str] | None = None
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
                     "-i", str(lst), "-i", str(audio),
                     "-map", "0:v", "-map", "1:a", "-vf", subtitles.burn_filter(ass),
-                    *_encode_args(quality), "-t", f"{hi - lo:.3f}", str(out)], check=True)
+                    *_encode_args(video, quality), "-t", f"{hi - lo:.3f}", str(out)], check=True)
     return out
 
 
-SHARE_DIR = Path.home() / "Videos" / "Riemann previews"
+PREVIEWS_HOME = Path.home() / "Videos"
 
 
-def share(out: Path, version: int, label: str) -> Path:
-    """Copy a preview to the owner's Videos folder as 'v<N> - <label>.mp4'.
+def preview_dir(video: Video) -> Path:
+    """~/Videos/<folder>/: where the owner looks for review copies."""
+    return PREVIEWS_HOME / video.preview_folder
 
-    The owner finds videos there (not in the build folder); older versions
-    are never overwritten.
+
+def chapters(video: Video) -> list[tuple[str, list[str]]]:
+    """(title, scene ids) for every `# chapter:` in narration.md, in order.
+    Chapter 0 is the intro."""
+    out: list[tuple[str, list[str]]] = []
+    for line in (video.dir / "narration.md").read_text().splitlines():
+        if line.startswith("# chapter:"):
+            out.append((line.split(":", 1)[1].strip(), []))
+        elif line.startswith("## scene:") and out:
+            out[-1][1].append(line.split(":", 1)[1].strip())
+    return out
+
+
+def _fingerprint(video: Video, quality: str, scenes: list[str]) -> str:
+    """Changes whenever anything in a chapter's preview would change."""
+    import hashlib
+    import tomllib
+    from . import music, subtitles
+    man = json.loads((video.qdir(quality) / "render_manifest.json").read_text())
+    tl = json.loads((video.build / "timeline.json").read_text())
+    h = hashlib.sha256()
+    h.update(json.dumps([man.get(s) for s in scenes]).encode())
+    h.update(json.dumps([e for e in tl["scenes"] if e["id"] in scenes], sort_keys=True).encode())
+    h.update(json.dumps(tomllib.loads((video.dir / "video.toml").read_text()).get("music", {}),
+                        sort_keys=True).encode())
+    for mod in (music, subtitles):
+        h.update(Path(mod.__file__).read_bytes())
+    h.update(Path(__file__).read_bytes())
+    return h.hexdigest()
+
+
+def chapter_previews(path: str, only: list[int] | None = None, quality: str = "draft") -> list[Path]:
+    """One preview per chapter, copied to ~/Videos/<folder>/chapter N/vK.mp4.
+
+    Every chapter counts its own versions from v1. A chapter whose preview
+    would be identical to its latest version gets no new version. Chapters
+    with scenes not yet animated are skipped. Old versions are never touched.
     """
     import shutil
-    SHARE_DIR.mkdir(parents=True, exist_ok=True)
-    dst = SHARE_DIR / f"v{version} - {label}.mp4"
-    if dst.exists():
-        raise FileExistsError(f"{dst} exists: use the next version number")
-    shutil.copy2(out, dst)
-    print(f"shared {dst.as_uri()}")
-    return dst
+    from .render import discover
+    video = load(path)
+    impls = discover(video)
+    rec_path = video.qdir(quality) / "shared_versions.json"
+    rec = json.loads(rec_path.read_text()) if rec_path.exists() else {}
+    made = []
+    for n, (title, scenes) in enumerate(chapters(video)):
+        if only is not None and n not in only:
+            continue
+        if not scenes or any(s not in impls for s in scenes):
+            print(f"chapter {n}: not animated yet, skipped")
+            continue
+        fp = _fingerprint(video, quality, scenes)
+        d = preview_dir(video) / f"chapter {n}"
+        last = rec.get(str(n), {})
+        prev = d / f"v{last.get('version')}.mp4"
+        if last.get("fingerprint") == fp and prev.exists():
+            print(f"chapter {n}: unchanged, still {prev.as_uri()}")
+            continue
+        out = video.qdir(quality) / f"chapter_{n}.mp4"
+        assemble_project(video, quality, scenes, out)
+        d.mkdir(parents=True, exist_ok=True)
+        nums = [int(p.stem[1:]) for p in d.glob("v*.mp4") if p.stem[1:].isdigit()]
+        k = max(nums, default=0) + 1
+        dst = d / f"v{k}.mp4"
+        shutil.copy2(out, dst)
+        rec[str(n)] = {"version": k, "fingerprint": fp, "title": title}
+        rec_path.write_text(json.dumps(rec, indent=1))
+        print(f"chapter {n} ({title}): {dst.as_uri()}")
+        made.append(dst)
+    return made
 
 
-def preview(path: str, scenes: list[str], quality: str = "draft", version: int | None = None,
-            label: str | None = None) -> Path:
+def preview(path: str, scenes: list[str], quality: str = "draft") -> Path:
+    """A quick look at any run of scenes (stays in the build folder)."""
     video = load(path)
     out = video.qdir(quality) / f"preview_{scenes[0]}__{scenes[-1]}.mp4"
     assemble_project(video, quality, scenes, out)
     print(f"wrote {out}")
-    if version is not None:
-        share(out, version, label or f"{scenes[0]} to {scenes[-1]}")
     return out
 
 
@@ -95,7 +158,9 @@ def main(path: str, quality: str = "draft") -> Path:
     else:
         lst = video.qdir(quality) / "parts.txt"
         lst.write_text("".join(f"file '{p}'\n" for p in parts))
+        # Both parts were encoded with the same settings: join without re-encoding.
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
-                        "-i", str(lst), *_encode_args(quality), str(final)], check=True)
+                        "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(final)],
+                       check=True)
     print(f"wrote {final}")
     return final

@@ -12,6 +12,7 @@ from manim import (DOWN, LEFT, RIGHT, UP, Axes, Dot, Integer, MathTex, Rectangle
                    linear, smooth)
 
 from mathvid import theme
+from mathvid.components import add_ticks, round_values
 from mathvid.anchors import anchor
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -165,21 +166,22 @@ def window_view(lo, hi, show_dots=None, y_pad=1.0, stair=True, li=False):
     ax = Axes(x_range=[lo, hi, nice_step(span)], y_range=[y0, y1, nice_step(y1 - y0)],
               x_length=11.6, y_length=4.6, tips=False,
               axis_config={"color": theme.MUTED, "stroke_width": theme.THIN_STROKE,
-                           "tick_size": 0.06})
+                           "include_ticks": False})
     ax.move_to([0, -0.2, 0])
-    step = nice_step(span)
-    first = int(np.ceil(lo / step) * step)
-    ticks = [v for v in range(first, int(hi + 1e-6) + 1, step) if v > lo + 1e-6]
-    ystep = nice_step(y1 - y0, max_ticks=4)
-    yfirst = int(np.ceil(y0 / ystep) * ystep)
+    # Ticks and numbers come from the same lists (mathvid/components.py).
+    xs = round_values(lo, hi, nice_step(span))
+    ys = round_values(y0, y1, nice_step(y1 - y0, max_ticks=4))
     ax.y_axis.add_labels({v: Text(short_num(v), font_size=theme.AXIS_LABEL_SIZE, color=theme.MUTED)
-                          for v in range(yfirst, int(y1) + 1, ystep) if v > y0 + 1e-6},
-                         font_size=theme.AXIS_LABEL_SIZE)
+                          for v in ys}, font_size=theme.AXIS_LABEL_SIZE)
     ax.x_axis.add_labels({v: Text(short_num(v), font_size=theme.AXIS_LABEL_SIZE, color=theme.MUTED)
-                         for v in ticks}, font_size=theme.AXIS_LABEL_SIZE)
+                         for v in xs}, font_size=theme.AXIS_LABEL_SIZE)
+    add_ticks(ax, xs, ys)
     st = VMobject(color=theme.PRIME, stroke_width=theme.STROKE)
     if stair:
         st.set_points_as_corners(staircase_points(ax, hi, lo))
+    else:
+        # An empty path still shows as a dot once something is morphed into it.
+        st.set_stroke(opacity=0)
     g = VGroup(ax, st)
     if show_dots if show_dots is not None else span <= 60:
         g.add(VGroup(*[Dot(ax.c2p(p, y0), radius=0.075, color=theme.PRIME)

@@ -6,6 +6,8 @@
   qa        automated QA on rendered scenes
   assemble  join scenes + narration (+ shared outro) into one CFR video
   preview   like assemble, for the scenes given with --scenes only (no outro)
+  chapters  one preview per chapter -> ~/Videos/<folder>/chapter N/vK.mp4
+            (new version only if the chapter changed; --chapters 0 1 to limit)
   publish   description with chapter timestamps and sources
   all       narrate, render, qa, assemble
 """
@@ -41,13 +43,13 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="mathvid", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["verify", "narrate", "render", "qa",
-                                       "assemble", "preview", "publish", "all"])
+                                       "assemble", "preview", "chapters", "publish", "all"])
     p.add_argument("video")
     p.add_argument("--quality", default="draft", choices=["draft", "final"])
-    p.add_argument("-j", "--jobs", type=int)
+    p.add_argument("-j", "--jobs", type=int, help="parallel scene renders (default 8)")
+    p.add_argument("--force", action="store_true", help="render: ignore the manifest, render all")
     p.add_argument("--scenes", nargs="*")
-    p.add_argument("--version", type=int, help="preview: also copy to ~/Videos/Riemann previews as v<N>")
-    p.add_argument("--label", help="preview: name after the version, e.g. 'chapter 2'")
+    p.add_argument("--chapters", nargs="*", type=int, help="chapters: which ones (default all)")
     p.add_argument("--placeholder", action="store_true",
                    help="narrate with placeholder tones (to animate before real TTS)")
     a = p.parse_args()
@@ -58,11 +60,16 @@ def main() -> None:
     if a.command in ("narrate", "all"):
         narrate.main(a.video, a.placeholder)
     if a.command in ("render", "all"):
-        ok = render.main(a.video, a.quality, a.jobs, a.scenes)
+        ok = render.main(a.video, a.quality, a.jobs, a.scenes, a.force)
     if a.command in ("qa", "all") and ok:
         ok = qa.main(a.video, a.quality)
     if a.command == "preview":
-        assemble.preview(a.video, a.scenes, a.quality, a.version, a.label)
+        assemble.preview(a.video, a.scenes, a.quality)
+    if a.command == "chapters":
+        made = assemble.chapter_previews(a.video, a.chapters, a.quality)
+        if made:
+            subprocess.Popen(["xdg-open", str(made[0].parent.parent)],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if a.command in ("assemble", "all") and ok:
         assemble.main(a.video, a.quality)
     if a.command == "publish":

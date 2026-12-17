@@ -79,3 +79,15 @@ short review file containing only the repaired spots. See
 - Rules: the layout grid in VISUAL_STYLE.md; one font; subtitles from the
   narration; continuous motion paths (`monotone_path`, `knot_rate`); and a
   full-size frame review for alignment and polish before every reply.
+
+## Ticks that did not match their numbers (2026-12-17)
+
+- What happened: in a window from 884 to 910 the tick marks sat at 884, 889,
+  894 ... while the numbers sat at 885, 890, 895. The owner found it, not me.
+- Root cause: Manim puts ticks at x_min + k*step, our labels at multiples of
+  the step; and my review looked for bugs I already knew about instead of
+  checking every element of every frame.
+- Rules: ticks and numbers come from one list (`mathvid/components.py`,
+  tested in `tests/test_axes.py`); the review checklist in
+  `shared/style/QA.md`; review like the job depends on it, and improve, not
+  only fix.

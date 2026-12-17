@@ -107,8 +107,11 @@ class Ch1Staircase(SyncedScene):
         self.at("running", FadeIn(stroke), Circumscribe(counter, color=theme.PRIME, buff=0.1),
                 run_time=1.0)
         self.at("stepsup", Flash(dots[0], color=theme.PRIME, flash_radius=0.25), run_time=0.6)
-        self.at("flat", Indicate(Line(ax.c2p(3.5, 2), ax.c2p(4.5, 2), color=theme.HIGHLIGHT,
-                                      stroke_width=8), color=theme.HIGHLIGHT), run_time=0.6)
+        # "flat": a short marker on the flat step, then it leaves again (it used to stay
+        # on the staircase to the end of the scene).
+        flat = Line(ax.c2p(3.5, 2), ax.c2p(4.5, 2), color=theme.HIGHLIGHT, stroke_width=8)
+        self.at("flat", Indicate(flat, color=theme.HIGHLIGHT), run_time=0.6)
+        self.play(FadeOut(flat), run_time=0.4)
         self.motion_window("walk_to_40", self.cue("running"), self.cue("pi"))
         self.wait_until(self.cue("pi"))
         clock.clear_updaters()
@@ -165,8 +168,13 @@ class Ch1Irregular(SyncedScene):
         self.motion_window("glide_to_gap", t0, self.now)
         ax = v[0]
         y0 = ax.y_range[0]
-        self.at("e887", Flash(ax.c2p(887, y0), color=theme.PRIME), run_time=0.5)
-        self.at("n907", Flash(ax.c2p(907, y0), color=theme.PRIME), run_time=0.5)
+        # The two primes are named on the graph as they are said.
+        names = VGroup(*[Text(str(p), font_size=28, color=theme.PRIME)
+                         .next_to(ax.c2p(p, y0), UP, buff=0.75) for p in (887, 907)])
+        self.at("e887", Flash(ax.c2p(887, y0), color=theme.PRIME), FadeIn(names[0], shift=DOWN * 0.1),
+                run_time=0.5)
+        self.at("n907", Flash(ax.c2p(907, y0), color=theme.PRIME), FadeIn(names[1], shift=DOWN * 0.1),
+                run_time=0.5)
         gap = VGroup(*[Line(ax.c2p(n, y0), ax.c2p(n, y0 + 0.5), color=theme.COMPOSITE,
                             stroke_width=theme.THIN_STROKE) for n in range(888, 907)])
         cnt = Integer(0, font_size=44, color=theme.HIGHLIGHT)
@@ -180,7 +188,7 @@ class Ch1Irregular(SyncedScene):
         for i, g in enumerate(gap):
             self.play(FadeIn(g), cnt.animate.set_value(i + 1), run_time=0.09)
         self.caption("a question for you", "question", FadeOut(gap), FadeOut(cnt), FadeOut(cnt_lab),
-                     run_time=0.5)
+                     FadeOut(names), run_time=0.5)
         t0 = self.cue("further")
         self.mark_cues(["further"])
         self.wait_until(t0)
@@ -213,9 +221,11 @@ class Ch1Infinite(SyncedScene):
         self.at("theorem", FadeIn(badge, scale=1.3), run_time=0.5)
         who = Text("Euclid, about 300 BC", font_size=22, color=theme.MUTED).next_to(badge, DOWN, buff=0.1)
         # "more than two thousand years ago": a time line stretches back to Euclid.
-        span = Line(RIGHT * 3.0, LEFT * 3.0, color=theme.MUTED, stroke_width=2).next_to(who, DOWN, buff=0.35)
-        now_lab = Text("today", font_size=18, color=theme.MUTED).next_to(span.get_start(), DOWN, buff=0.1)
-        then_lab = Text("300 BC", font_size=18, color=theme.MUTED).next_to(span.get_end(), DOWN, buff=0.1)
+        span = Line(RIGHT * 3.0, LEFT * 3.0, color=theme.TEXT, stroke_width=3).next_to(who, DOWN, buff=0.45)
+        span.add(*[Line(p + UP * 0.1, p + DOWN * 0.1, color=theme.TEXT, stroke_width=3)
+                   for p in (span.get_start(), span.get_end())])
+        now_lab = Text("today", font_size=26, color=theme.TEXT).next_to(span.get_start(), DOWN, buff=0.15)
+        then_lab = Text("300 BC", font_size=26, color=theme.CURVE_2).next_to(span.get_end(), DOWN, buff=0.15)
         self.at("ago", FadeIn(who), FadeIn(now_lab), run_time=0.5)
         self.play(Create(span), rate_func=rate_functions.ease_in_out_sine, run_time=2.2)
         self.play(FadeIn(then_lab, shift=LEFT * 0.1), run_time=0.4)
@@ -324,9 +334,9 @@ class Ch1ZoomOut(SyncedScene):
         # Coastline: the close-up sits in the empty corner below the curve,
         # tied to the tiny region it magnifies.
         inset = window_view(0, 60)
-        inset.scale(0.3).move_to(RIGHT * 3.4 + DOWN * 1.35)
+        inset.scale(0.34).move_to(RIGHT * 3.8 + DOWN * 1.45)
         box = SurroundingRectangle(inset, buff=0.12, color=theme.MUTED, stroke_width=1.5)
-        ilab = Text("up close", font_size=20, color=theme.MUTED).next_to(box, UP, buff=0.1)
+        ilab = Text("up close: still steps", font_size=24, color=theme.TEXT).next_to(box, UP, buff=0.1)
         src = Rectangle(width=0.22, height=0.18, color=theme.HIGHLIGHT, stroke_width=2)
         src.move_to(ax.c2p(0, 0), aligned_edge=DOWN + LEFT)
         ties = VGroup(Line(src.get_corner(UP + RIGHT), box.get_corner(UP + LEFT)),
@@ -397,7 +407,7 @@ class Ch1Question(SyncedScene):
         li_at = dict(zip(g["x"], g["li"]))
         p_curve = ax.c2p(260_000, li_at[260_000])
         pnt_lead = Line(pnt.get_bottom() + DOWN * 0.08, p_curve, buff=0.08,
-                        color=theme.MUTED, stroke_width=1.5)
+                        color=theme.CURVE, stroke_width=1.5).set_stroke(opacity=0.75)
         pnt = VGroup(pnt, pnt_lead)
         self.at("first", FadeIn(tick, scale=1.4), FadeIn(pnt, shift=DOWN * 0.1), run_time=0.8)
         self.play(Indicate(dashed, color=theme.CURVE, scale_factor=1.0), run_time=1.4)
