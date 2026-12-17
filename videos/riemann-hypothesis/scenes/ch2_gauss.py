@@ -6,13 +6,13 @@ subtitles live there). Insets sit in the empty lower-right corner under the
 curve. Something always moves: no still stretch longer than 2.5 s.
 """
 import numpy as np
-from manim import (DOWN, LEFT, RIGHT, UP, Axes, ChangeDecimalToValue, Create, CurvedArrow,
+from manim import (DOWN, LEFT, RIGHT, UP, Axes, Group, ChangeDecimalToValue, Create, CurvedArrow,
                    DashedLine, Dot, DoubleArrow, FadeIn, FadeOut, FadeTransform, GrowFromCenter,
                    GrowFromEdge, Indicate, Integer, LaggedStart, Line, MathTex, MoveAlongPath,
                    Polygon, Rectangle, ReplacementTransform, Square, SurroundingRectangle, Text,
                    ValueTracker, VGroup, VMobject, Write, always_redraw, linear, there_and_back)
 
-from anchors import (PRIMES_10K, data, dim_veil, gauss_card, headline, li_values, morph_window,
+from anchors import (PRIMES_10K, data, dim_veil, gauss_card, headline, portrait_card, li_values, morph_window,
                      paper_icon, window_view)
 from mathvid import theme
 from mathvid.synced import SyncedScene
@@ -656,32 +656,32 @@ class Ch2Pnt(SyncedScene):
         year = headline("1896", color=theme.CURVE_2, size=48)
         veil = dim_veil(0.88)
         self.at("year", FadeIn(veil), *swap(obs, year), run_time=0.8)
-        names = VGroup(
-            VGroup(Text("Jacques Hadamard", font_size=34, color=theme.TEXT),
-                   Text("France", font_size=22, color=theme.MUTED)).arrange(DOWN, buff=0.12),
-            VGroup(Text("Charles de la Vallée Poussin", font_size=34, color=theme.TEXT),
-                   Text("Belgium", font_size=22, color=theme.MUTED)).arrange(DOWN, buff=0.12))
-        names[0].move_to([-theme.COLUMN_X, theme.MAIN_Y + 1.0, 0])
-        names[1].move_to([theme.COLUMN_X, theme.MAIN_Y + 1.0, 0])
+        # Three portraits in a row: the two provers at the sides, Gauss in the middle.
+        small = dict(height=1.7, name_size=24, date_size=18)
+        names = Group(portrait_card("Jacques Hadamard.png", "Jacques Hadamard",
+                                    "1865 \u2013 1963, France", **small),
+                      portrait_card("Charles-Jean de La Vall\u00e9e Poussin.png",
+                                    "Charles de la Vall\u00e9e Poussin",
+                                    "1866 \u2013 1962, Belgium", **small))
+        names[0].move_to([-4.4, theme.MAIN_Y + 0.55, 0])
+        names[1].move_to([4.4, theme.MAIN_Y + 0.55, 0])
+        names[1].align_to(names[0], UP)
         self.at("hadamard", FadeIn(names[0], shift=UP * 0.1), run_time=0.7)
         self.at("poussin", FadeIn(names[1], shift=UP * 0.1), run_time=0.7)
         self.play(Indicate(year, color=theme.CURVE_2, scale_factor=1.06), run_time=1.0)
+        gc = gauss_card(**small).move_to([0, theme.MAIN_Y + 0.55, 0])
+        gc.align_to(names[0], UP)
         both = VGroup(Text("independently proved:", font_size=28, color=theme.MUTED),
                       Text("Gauss was right", font_size=34, color=theme.CURVE_2),
                       MathTex(r"\checkmark", font_size=44, color=theme.CURVE_2)
-                      ).arrange(RIGHT, buff=0.25).move_to(UP * (theme.MAIN_Y - 0.6))
-        links = VGroup(*[Line(n.get_bottom() + DOWN * 0.1, both.get_top() + UP * 0.1 + RIGHT * s,
-                              color=theme.MUTED, stroke_width=1.5)
-                         for n, s in zip(names, (-0.8, 0.8))])
-        self.at("proved", Create(links), FadeIn(both[:2], shift=UP * 0.1), run_time=0.9)
-        gc = gauss_card(height=1.15, name_size=22, date_size=16)
-        gc.next_to(both, DOWN, buff=0.3)
-        self.play(FadeIn(both[2], scale=1.5), FadeIn(gc, shift=UP * 0.1), run_time=0.6)
+                      ).arrange(RIGHT, buff=0.25).move_to(UP * (theme.MAIN_Y - 1.55))
+        self.at("proved", FadeIn(gc, shift=UP * 0.1), FadeIn(both[:2], shift=UP * 0.1), run_time=0.9)
+        self.play(FadeIn(both[2], scale=1.5), run_time=0.6)
         self.play(Indicate(both[1], color=theme.CURVE_2, scale_factor=1.06), run_time=0.9)
 
         # "As you go further out, the percentage error ... shrinks towards zero."
         bars = error_bars()
-        self.at("further", FadeOut(VGroup(veil, names, both, links)), FadeOut(gc), run_time=0.8)
+        self.at("further", FadeOut(veil), FadeOut(names), FadeOut(both), FadeOut(gc), run_time=0.8)
         self.at("percent", FadeIn(bars[3]), LaggedStart(
             *[LaggedStart(GrowFromEdge(b, DOWN), FadeIn(lab), FadeIn(val), lag_ratio=0.3)
               for b, lab, val in zip(bars[0], bars[1], bars[2])], lag_ratio=0.45),

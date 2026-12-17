@@ -89,6 +89,12 @@ def _render_one(video: Video, quality: str, sid: str, dur: float,
 def main(path: str, quality: str = "draft", jobs: int | None = None,
          only: list[str] | None = None) -> bool:
     video = load(path)
+    from . import media
+    missing = media.check(video)
+    if missing:
+        print("\n".join(missing))
+        print("(media files stay on this laptop, not in GitHub: see SOURCES.md)")
+        return False
     tl = json.loads((video.build / "timeline.json").read_text())
     impls = discover(video)
     jobs = jobs or max(1, (os.cpu_count() or 2) - 1)

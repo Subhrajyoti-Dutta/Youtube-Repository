@@ -155,7 +155,7 @@ class IntroPrimes(SyncedScene):
 
 def riemann_card():
     """Portrait (public domain, see assets/SOURCES.md) with the name under it."""
-    return portrait_card("riemann_portrait.png", "Bernhard Riemann", "1826 \u2013 1866")
+    return portrait_card("Bernhard Riemann.png", "Bernhard Riemann", "1826 \u2013 1866")
 
 
 def paper_column():

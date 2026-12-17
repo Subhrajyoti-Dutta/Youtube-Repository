@@ -59,7 +59,8 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 def portrait_card(path, name, dates, height=2.6, name_size=32, date_size=22):
     """A portrait (see assets/SOURCES.md) in a thin frame, name and dates under it."""
     from manim import Group, ImageMobject, SurroundingRectangle
-    img = ImageMobject(str(ASSETS / path))
+    from mathvid.media import find
+    img = ImageMobject(str(find(path, ASSETS.parent)))
     img.height = height
     frame = SurroundingRectangle(img, buff=0.0, color=theme.MUTED, stroke_width=2)
     txt = VGroup(Text(name, font_size=name_size, color=theme.TEXT),
@@ -68,7 +69,7 @@ def portrait_card(path, name, dates, height=2.6, name_size=32, date_size=22):
 
 
 def gauss_card(**kw):
-    return portrait_card("gauss_portrait.png", "Carl Friedrich Gauss", "1777 \u2013 1855", **kw)
+    return portrait_card("Carl Friedrich Gauss.png", "Carl Friedrich Gauss", "1777 \u2013 1855", **kw)
 
 
 def headline(text, color=None, size=40):

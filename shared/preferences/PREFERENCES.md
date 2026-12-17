@@ -124,6 +124,16 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 - The narrator sometimes pauses so viewers can absorb (like Grant Sanderson),
   only where it really matters, not on a timer: about one per minute at most.
 
+## Media files (owner, 2026-12-17)
+
+- Media files stay out of GitHub (no GitHub storage for images or audio).
+  The owner keeps portraits in the work folder `Potraits/` at the repository
+  root, one file per person ("Carl Friedrich Gauss.png"); music stays in
+  `shared/music/`. Each folder's SOURCES.md records every file and where it
+  came from. `.gitignore` keeps media out; `mathvid render` and `verify`
+  stop with a clear message naming any missing file and where to put it.
+- When a portrait or image would help, ask the owner for it.
+
 ## Workflow (in this order)
 
 1. Research  2. Script  3. Storyboard  4. Narration  5. Alignment
