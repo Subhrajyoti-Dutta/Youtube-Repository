@@ -74,28 +74,28 @@ And here is a [[twist]]twist we'll come back to. [[both]]Both proofs relied on [
 
 # chapter: How wrong is the guess?
 ## scene: ch3_error
-So Gauss's curve is right in percentage terms. But mathematicians want more. They want to know the size of the mistake itself. Let's take the real staircase, subtract Gauss's curve, and look only at what's left over. That leftover is the error.
+So Gauss's curve is right in [[percent]]percentage terms. But mathematicians want more. They want to know [[size]]the size of the mistake itself. Let's take [[take]]the real staircase, [[subtract]]subtract Gauss's curve, and look only at [[left]]what's left over. That leftover is [[error]]the error.
 
 ## scene: ch3_wiggles
-Here it is. It wiggles. It's not tiny, and it grows as we go further out. But how fast does it grow? That's the real question.
+[[here]]Here it is. It [[wiggles]]wiggles. It's not tiny, and it [[grows]]grows as we go further out. But [[fast]]how fast does it grow? That's the real question.
 
-To get a feeling for what "small" should mean here, let me show you something that has nothing to do with primes.
+To get a feeling for what "small" should mean here, let me show you something that has [[nothing]]nothing to do with primes.
 
 ## scene: ch3_coins
-Flip a coin. Heads, take a step to the right. Tails, a step to the left. After a hundred flips, where do you expect to be?
+[[flip]]Flip a coin. Heads, [[right]]take a step to the right. Tails, [[left]]a step to the left. After [[hundred]]a hundred flips, where do you expect to be? [[pause 1.0]]
 
-Typically, you'll end up around ten steps from where you started. After ten thousand flips, around a hundred steps away. After a million flips, around a thousand.
+Typically, you'll end up [[ten]]around ten steps from where you started. After [[tenthousand]]ten thousand flips, around a hundred steps away. After [[million]]a million flips, around a thousand.
 
-Do you see the pattern? The typical distance is the square root of the number of flips. Pure randomness, with no hidden bias, drifts away from the middle like a square root. Not faster.
+Do you see [[pattern]]the pattern? The typical distance is [[sqrt]]the square root of the number of flips. Pure randomness, with no hidden bias, [[drifts]]drifts away from the middle like a square root. [[faster]]Not faster.
 
 ## scene: ch3_sqrt
-Now here is a remarkable fact. The Riemann hypothesis, the statement worth a million dollars, can be stated like this: the error in Gauss's guess grows like a square root. More precisely, like the square root of x, times a logarithm. It's not quite the same as the coin flips, but it's close enough to keep in mind.
+Now here is [[remarkable]]a remarkable fact. The Riemann hypothesis, [[worth]]the statement worth a million dollars, can be stated like this: the error in Gauss's guess [[grows]]grows like a square root. More precisely, like [[precisely]]the square root of x, times a logarithm. It's not quite the same as the coin flips, but [[close]]it's close enough to keep in mind.
 
 ## scene: ch3_meaning
-Think about what that means. The primes are not random. They are completely determined. Yet the Riemann hypothesis says that they stray from Gauss's prediction no more than random coin flips stray from the middle. No hidden conspiracy, no secret bias, no surprising clumps. The primes are as evenly spread as they could possibly be.
+Think about what that means. The primes are [[notrandom]]not random. They are [[determined]]completely determined. Yet the Riemann hypothesis says that they [[stray]]stray from Gauss's prediction no more than [[coins]]random coin flips stray from the middle. No hidden [[conspiracy]]conspiracy, no secret bias, no surprising [[clumps]]clumps. The primes are [[evenly]]as evenly spread as they could possibly be.
 
 ## scene: ch3_check
-Let's test it. Here's the error, and here is the boundary the Riemann hypothesis predicts. Up to a hundred million, the error stays inside. That is numerical evidence, not a proof. Numbers can fool you, and in number theory they famously have. So we need to understand why this boundary should hold. To find out, we need to meet Riemann's strange function. And to meet it, we need to start with a much older idea, from the mathematician Leonhard Euler. [[pause 3.5]]
+Let's [[test]]test it. Here's [[theerror]]the error, and here is [[boundary]]the boundary the Riemann hypothesis predicts. Up to [[hundredmillion]]a hundred million, the error stays inside. That is [[evidence]]numerical evidence, not a proof. Numbers can [[fool]]fool you, and in number theory they famously have. So we need to understand [[why]]why this boundary should hold. To find out, we need to meet [[function]]Riemann's strange function. And to meet it, we need to start with a much older idea, from the mathematician [[euler]]Leonhard Euler. [[pause 3.5]]
 
 # chapter: Euler's bridge
 ## scene: ch4_sums

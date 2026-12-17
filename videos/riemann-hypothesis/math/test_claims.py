@@ -88,3 +88,9 @@ def test_windows_match_sieve_and_gauss():
     assert w3["count"] == 135
     # "about 1 in 7, 14, 21, 28": 1/ln rounds to these (the narration quotes Gauss's rate)
     assert [round(w["ln"]) for w in W2] == [7, 14, 21, 28]
+
+
+def test_coin_walks_spread_like_square_root():
+    C = json.loads((DATA / "coins.json").read_text())
+    for n, r in C["rms"].items():
+        assert 0.8 < r / math.sqrt(int(n)) < 1.2, (n, r)
