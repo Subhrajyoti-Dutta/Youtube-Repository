@@ -110,6 +110,9 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 - Final (only at the very end): 4K (3840x2160), 60 fps, 16:9.
 - Constant frame rate everywhere.
 - Scenes render in parallel; the narration audio is the master clock.
+- **Render only on the owner's laptop** (Fedora, 16 cores; repo at
+  ~/Code/Youtube_Videos, venv .venv). Never render in the cloud (owner,
+  2026-12-17). The owner does not want to run commands: Claude runs them.
 
 ## Workflow (in this order)
 
