@@ -29,18 +29,21 @@ def still_stretches(f: Path, fps: int, limit: float = STILL_LIMIT) -> list[tuple
     a few pixels moved by more than a small threshold.
     """
     w, h = 160, 90
+    # Colour, not grey: a glow from blue to white at the same brightness is
+    # plainly visible, but invisible in greyscale.
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-vf", f"scale={w}:{h}",
-                          "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                          capture_output=True, check=True).stdout
-    fr = np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(np.int16)
-    if len(fr) < 2:
+    rgb = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3).astype(np.int16)
+    if len(rgb) < 2:
         return []
-    changed = (np.abs(np.diff(fr, axis=0)) > 6).sum(axis=(1, 2)) >= 3
+    fr = rgb   # differences below take the largest channel change per pixel
+    changed = (np.abs(np.diff(fr, axis=0)).max(axis=3) > 6).sum(axis=(1, 2)) >= 3
     # Slow fades change only a little per frame: also compare with the frame
     # a quarter second earlier, so gradual motion counts as motion.
     lag = max(1, fps // 4)
     if len(fr) > lag:
-        slow = (np.abs(fr[lag:] - fr[:-lag]) > 6).sum(axis=(1, 2)) >= 3
+        slow = (np.abs(fr[lag:] - fr[:-lag]).max(axis=3) > 6).sum(axis=(1, 2)) >= 3
         changed[lag - 1:] |= slow
     out, run_start = [], 0
     for i, c in enumerate(list(changed) + [True]):
@@ -48,6 +51,35 @@ def still_stretches(f: Path, fps: int, limit: float = STILL_LIMIT) -> list[tuple
             if (i - run_start) / fps > limit:
                 out.append((run_start / fps, i / fps))
             run_start = i + 1
+    return out
+
+
+SNAP_ENERGY = 1500  # summed grey change (160x90) in ONE frame, alone, that counts as a snap
+
+
+def snaps(f: Path, fps: int) -> list[float]:
+    """Times where a big part of the picture changes in a single frame while the
+    frames around it barely change: something appeared, vanished, brightened or
+    jumped without an animation (owner, 2026-12-18: 'it jerks')."""
+    w, h = 160, 90
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-vf", f"scale={w}:{h}",
+                          "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                         capture_output=True, check=True).stdout
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(np.int16)
+    if len(fr) < 4:
+        return []
+    df = np.abs(np.diff(fr, axis=0))
+    # Change "energy" per frame: a smooth fade or move spreads it over many
+    # frames, a snap puts it all in one. (Counting pixels over a threshold
+    # flagged ordinary fades: each pixel crosses the threshold in one frame.)
+    e = np.where(df > 8, df, 0).sum(axis=(1, 2))
+    out = []
+    for k in range(1, len(e) - 1):
+        if e[k] >= SNAP_ENERGY and e[k] > 4 * max(e[k - 1], e[k + 1]):
+            ys, xs = np.nonzero(df[k] > 30)
+            if len(xs) and xs.max() - xs.min() <= 30 and ys.max() - ys.min() <= 12:
+                continue   # a compact change: a counter's digits ticking over
+            out.append(round((k + 1) / fps, 2))
     return out
 
 
@@ -130,6 +162,19 @@ def main(path: str, quality: str = "draft") -> bool:
     if not n_still:
         rep.append("- none")
 
+    # 1b0. Snaps: single-frame jumps (a thing popping in, out or across).
+    rep += ["", "## Snaps (a big change in one frame, nothing around it)", ""]
+    n_snap = 0
+    for s in tl["scenes"]:
+        if s["id"] not in counts or logs.get(s["id"]) is None:
+            continue
+        for t in snaps(qd / "scenes" / f"{s['id']}.mp4", fps):
+            n_snap += 1
+            rep.append(f"- FAIL {s['id']}: snap at {t:.2f}s")
+    fails += n_snap
+    if not n_snap:
+        rep.append("- none")
+
     # 1b'. Overlaps: text on text, or an arrow through a label (logged by the scenes).
     rep += ["", "## Overlapping text", ""]
     n_ov = 0
@@ -140,6 +185,17 @@ def main(path: str, quality: str = "draft") -> bool:
             rep.append(f"- FAIL {s['id']} at {o['start']:.1f}s: {o['what']}")
     fails += n_ov
     if not n_ov:
+        rep.append("- none")
+
+    # 1b''. Calm emphasis: no zoom-in/zoom-out pops (owner, 2026-12-18).
+    rep += ["", "## Zoom pops (grow/shrink/wiggle emphasis)", ""]
+    n_pop = 0
+    for s in tl["scenes"]:
+        for p in (logs.get(s["id"]) or {}).get("pops", []):
+            n_pop += 1
+            rep.append(f"- FAIL {s['id']} at {p['t']:.1f}s: {p['what']}")
+    fails += n_pop
+    if not n_pop:
         rep.append("- none")
 
     # 1c. Voice: no sentence read in a different accent, pitch or speed.

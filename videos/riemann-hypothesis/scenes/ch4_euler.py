@@ -15,7 +15,7 @@ Scenes and the states they hand on (declared in video.toml):
                                  leaves its line for a plane (chapter 5)
 """
 import numpy as np
-from manim import (Tex, DOWN, LEFT, PI, RIGHT, UP, ArcBetweenPoints, Arrow, Circle, Create,
+from manim import (Mobject, Tex, DOWN, LEFT, PI, RIGHT, UP, ArcBetweenPoints, Arrow, Circle, Create,
                    CurvedArrow, DashedLine, Dot, FadeIn, FadeOut, GrowFromCenter, GrowFromEdge,
                    Indicate, LaggedStart, Line, MathTex, MoveAlongPath, Rectangle, ReplacementTransform,
                    RoundedRectangle, SurroundingRectangle, Text, TransformFromCopy, ValueTracker,
@@ -23,6 +23,7 @@ from manim import (Tex, DOWN, LEFT, PI, RIGHT, UP, ArcBetweenPoints, Arrow, Circ
 
 from anchors import data, euler_card, nice_step
 from mathvid import theme
+from mathvid.emphasis import Indicate, Wiggle  # calm: colour only, no zoom
 from mathvid.components import round_values
 from mathvid.synced import SyncedScene
 
@@ -229,10 +230,17 @@ def p_target(r):
     return VGroup(line, lab)
 
 
+def climb_rate(t):
+    """Monotone, starts and ends gently, no spike: the product's climb."""
+    return 1 - (1 - smooth(t)) ** 1.6
+
+
 def p_marker(r, v):
     x = r.X(v)
     d = Dot([x, P_Y, 0], radius=0.11, color=theme.PRIME)
-    t = MathTex(f"{v:.4f}", font_size=30, color=theme.PRIME).move_to([x, P_Y + 0.45, 0])
+    # Near the target the number slides left of its dot, clear of the dashed 1.645 line.
+    t = MathTex(f"{v:.4f}", font_size=30, color=theme.PRIME).move_to(
+        [x - 0.55 * float(np.clip((v - 1.56) / 0.06, 0, 1)), P_Y + 0.45, 0])
     return VGroup(d, t)
 
 
@@ -460,7 +468,7 @@ class Ch4Squares(Ch4Scene):
         self.fill("circles", pi6, color=theme.CURVE, scale=1.08)
         # "Yes, the same pi as in circles": a circle draws itself around pi.
         self.at("circles", Create(ring), run_time=1.0)
-        self.play(ring.animate(rate_func=there_and_back).scale(1.15), run_time=1.2)
+        self.play(Indicate(ring, color=theme.HIGHLIGHT), run_time=1.2)
         self.fill("nocircles", ring, color=theme.CURVE_2, scale=1.0)
         # "... a sum that has no circles in it at all."
         self.at("nocircles", FadeOut(ring), Indicate(bars, color=theme.HIGHLIGHT, scale_factor=1.0),
@@ -571,7 +579,7 @@ class Ch4Product(Ch4Scene):
                 FadeIn(cap), run_time=1.2)
         r = p_ruler()
         tg = p_target(r)
-        self.play(Create(r), run_time=0.8)
+        self.play(FadeIn(r), run_time=0.8)   # Create drew the whole line in one frame (snap)
         self.play(Create(tg[0]), FadeIn(tg[1]), run_time=0.7)
         self.fill("two", chips[:4], color=theme.PRIME, scale=1.1)
         # "Take the first prime, two, and build this little fraction from it ..."
@@ -600,15 +608,22 @@ class Ch4Product(Ch4Scene):
                 Indicate(row[2:9], color=theme.TEXT, scale_factor=1.03), run_time=0.8)
         self.fill("watch", marker, color=theme.PRIME, scale=1.1)
         # "Watch the product. It climbs, and climbs ..."
-        k = ValueTracker(4.0)
+        # One continuous, monotone climb (owner: no jumps): a tracker runs over the
+        # value itself, from the product of four factors to the product of all 200,
+        # slowing down as it approaches. The count of primes used and the lighting
+        # of the waiting primes follow from the value, so nothing ever snaps.
+        v = ValueTracker(PV[3])
         idx = np.arange(1, len(PV) + 1)
 
+        def k_of(x):
+            return float(np.interp(x, PV, idx))
+
         def mk():
-            return p_marker(r, float(np.interp(k.get_value(), idx, PV)))
+            return p_marker(r, v.get_value())
 
         def used():
-            n = int(round(k.get_value()))
-            return Text(f"primes used: {n}", font_size=22, color=theme.MUTED).move_to([-4.2, P_Y + 1.0, 0])
+            n = int(np.searchsorted(PV, v.get_value() + 1e-12, side="right"))
+            return Text(f"primes used: {max(n, 4)}", font_size=22, color=theme.MUTED).move_to([-4.2, P_Y + 1.0, 0])
 
         live = always_redraw(mk)
         cnt = always_redraw(used)
@@ -616,25 +631,28 @@ class Ch4Product(Ch4Scene):
         self.add(live)
         t0 = self.now
         self.add(cnt)      # (a live text is added, never faded in: its letters change)
-        def light(m, i=0):
-            for j in range(4, 8):
-                m[j].set_opacity(1.0 if k.get_value() >= j + 1 - 1e-6 else 0.4)
 
-        chips.add_updater(light)
-        self.at("watch", k.animate(rate_func=linear).set_value(12),
-                Indicate(chips[8], color=theme.PRIME, scale_factor=1.4),
-                run_time=self.cue("climbs") - self.cue("watch") - 0.05)
-        chips.remove_updater(light)
-        chips.set_opacity(1.0)
-        self.at("climbs", k.animate(rate_func=lambda t: 1 - (1 - t) ** 2).set_value(len(PV)),
-                run_time=self.cue("same") - self.cue("climbs") - 0.05)
+        def light(m):
+            k = k_of(v.get_value())
+            for j in range(4, 8):
+                m[j].set_opacity(0.4 + 0.6 * float(np.clip((k - j) / 1.5, 0.0, 1.0)))
+
+        driver = Mobject()                  # runs the updater every frame (chips are not one scene member)
+        driver.add_updater(lambda _: light(chips))
+        self.add(driver)
+        self.at("watch", v.animate(rate_func=climb_rate).set_value(PV[-1]),
+                Indicate(chips[8], color=theme.PRIME),
+                run_time=self.cue("same") - self.cue("watch") - 0.05)
+        driver.clear_updaters()
+        self.remove(driver)
         self.motion_window("product_climb", t0, self.now)
         live.clear_updaters()
         cnt.clear_updaters()
         # "... towards the very same number, pi squared over six."
         self.at("same", Indicate(tg, color=theme.CURVE, scale_factor=1.1),
                 Indicate(val, color=theme.PRIME, scale_factor=1.15), run_time=1.0)
-        self.play(FadeOut(val), FadeOut(cnt), run_time=0.5)
+        # "= 1.645" fades while the equation glides to the centre: one motion.
+        self.play(FadeOut(val), FadeOut(cnt), srow.animate.move_to(UP * 2.55), run_time=0.8)
         self.play(Indicate(VGroup(srow, row), color=theme.TEXT, scale_factor=1.02),
                   run_time=max(0.3, self.remaining()))
         self.record_anchor("product_end", product_end(), "end")
@@ -798,7 +816,7 @@ class Ch4Bridge(Ch4Scene):
         self.at("primes", LaggedStart(*[FadeIn(x, shift=LEFT * 0.1) for x in pc], lag_ratio=0.1),
                 run_time=1.0)
         wild = Text("wild", font_size=22, color=theme.HIGHLIGHT).move_to([BANK_X, 1.38, 0])
-        self.at("wild", FadeIn(wild), LaggedStart(*[x.animate(rate_func=there_and_back).shift(LEFT * 0.15)
+        self.at("wild", FadeIn(wild), LaggedStart(*[Indicate(x, color=theme.HIGHLIGHT)
                                                     for x in pc], lag_ratio=0.1), run_time=1.4)
         self.fill("middle", pc, color=theme.PRIME, scale=1.04)
         # "The zeta function stands in the middle, with one foot on each side."

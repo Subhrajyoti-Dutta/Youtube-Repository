@@ -50,7 +50,7 @@ class SyncedScene(MovingCameraScene):
         self.total_frames = round(entry["duration"] * self.fps)
         self.frame_no = 0
         self._log = {"scene": sid, "fps": self.fps, "cues": [], "motion": [],
-                     "anchors": {}, "camera": {}, "overlaps": []}
+                     "anchors": {}, "camera": {}, "overlaps": [], "pops": []}
 
     # --- clock ---------------------------------------------------------------
     @property
@@ -68,8 +68,19 @@ class SyncedScene(MovingCameraScene):
 
     def play(self, *anims, run_time: float | None = None, **kw):
         anims = [prepare_animation(a) for a in anims]
+        from .emphasis import pops
+        for p in pops(anims):
+            self._log.setdefault("pops", []).append({"what": p, "t": round(self.now, 2)})
         rt = run_time if run_time is not None else max(a.get_run_time() for a in anims)
         n = self._frames(rt)
+        # Frames are drawn at k/fps, k = 0..n-1, so the last one would stop just
+        # short of the end state and the next frame would snap to it. Stretch
+        # every rate function so frame n-1 already shows the end state.
+        if n >= 2:
+            g = (n - 0.5) / (n - 1)
+            for a in anims:
+                rf = a.rate_func
+                a.rate_func = (lambda f: (lambda u: f(min(1.0, u * g))))(rf)
         # manim renders frames at k/fps for k*dt < run_time: n - 0.5 gives n.
         super().play(*anims, run_time=(n - 0.5) / self.fps, **kw)
         self.frame_no += n
@@ -142,7 +153,7 @@ class SyncedScene(MovingCameraScene):
     def fill(self, cue: str, *mobs, color=None, m: float = 0.05, scale: float = 1.06) -> None:
         """Keep the picture alive until a cue: gentle pulses on `mobs`, each in
         place, in chunks of at most 1.6 s (QA counts 2.5 s with no motion as still)."""
-        from manim import Indicate
+        from .emphasis import Indicate
         t = self.cue(cue) - self.now - m
         if t < 0.25 or not mobs:
             return

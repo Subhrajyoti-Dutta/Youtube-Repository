@@ -150,3 +150,27 @@ Rules:
 What happened: chapter 7 credited the 41% result to the wrong source. Every
 named result now carries its authors and year on screen, checked against
 research/claims.md.
+
+## Zoom pops and snaps (2026-12-18)
+
+What happened: almost every emphasis was manim's Indicate, which scales the
+object up and down; the owner found it jumpy and hated it. Several things also
+snapped: primes brightened in one frame, an equation jumped to the centre at a
+scene cut, the product marker sped up and leapt, and every animation stopped
+one frame short of its end state so the next frame jumped.
+
+Rules:
+- `mathvid.emphasis.Indicate` only changes colour; QA fails on any pop.
+- SyncedScene.play stretches every rate function so the last frame shows the
+  end state; QA has a snap detector (a big change in one isolated frame).
+- Things that will be on screen in the next scene move there inside this
+  scene (checked by the boundary diff).
+- Do not morph one picture into a very different one (the strip squashed into
+  a key column looked broken): fade the old one out, then the new one in.
+- Hidden snaps the detector found: a copy laid exactly on its original doubles
+  the brightness in one frame (start travelling copies invisible); a window's
+  height that follows pi(x) jumps at every prime (use a joined-up pi); a ripple
+  ring added at full size pops in; Create of a number-line group drew the whole
+  line at once (fade it in).
+- A colour glow must change brightness, not only hue, or the picture reads
+  as frozen (yellow to orange is invisible on a phone).

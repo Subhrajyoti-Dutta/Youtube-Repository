@@ -15,7 +15,7 @@ Scenes and the states they hand on:
   ch5_statement                    the strip (left) and the staircase (right)
 """
 import numpy as np
-from manim import (DL, DOWN, DR, LEFT, ORIGIN, PI, RIGHT, UL, UP, UR, Arc, Arrow, Circle, Create,
+from manim import (ReplacementTransform, DL, DOWN, DR, LEFT, ORIGIN, PI, RIGHT, UL, UP, UR, Arc, Arrow, Circle, Create,
                    CurvedArrow, DashedLine, DashedVMobject, Dot, FadeIn, FadeOut, Flash, GrowArrow,
                    GrowFromCenter, Indicate, LaggedStart, Line, MathTex, Rectangle, Square,
                    SurroundingRectangle, Text, Transform, TransformFromCopy, ValueTracker, VGroup,
@@ -23,6 +23,7 @@ from manim import (DL, DOWN, DR, LEFT, ORIGIN, PI, RIGHT, UL, UP, UR, Arc, Arrow
 
 from anchors import data, headline, window_view
 from mathvid import theme
+from mathvid.emphasis import Indicate, Wiggle  # calm: colour only, no zoom
 from mathvid.synced import SyncedScene
 
 GAMMAS = data("zeros")["zeros_imag"]
@@ -235,7 +236,10 @@ def lines(key):
 
 def carry(ins, outs, lag=0.03):
     """Every input line travels to where zeta sends it."""
-    return LaggedStart(*[TransformFromCopy(i, o) for i, o in zip(ins, outs)], lag_ratio=lag)
+    # The travelling copy starts invisible and fades in as it moves: a copy laid
+    # exactly on its original doubled the brightness in one frame (a snap).
+    return LaggedStart(*[ReplacementTransform(i.copy().set_stroke(opacity=0), o) for i, o in zip(ins, outs)],
+                       lag_ratio=lag)
 
 
 def colors_end():

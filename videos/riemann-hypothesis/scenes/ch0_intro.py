@@ -15,6 +15,7 @@ from manim import (DOWN, LEFT, RIGHT, UP, Circle, Create, FadeIn, FadeOut, Funct
 from anchors import (PRIMES, count_readout, headline, number_line, paper_icon, portrait_card, prime_dot,
                      prime_dots)
 from mathvid import theme
+from mathvid.emphasis import Indicate, Wiggle  # calm: colour only, no zoom
 from mathvid.synced import SyncedScene
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
@@ -233,7 +234,7 @@ class IntroStakes(SyncedScene):
         yr.clear_updaters()
         stamp = Text("UNPROVED FOR 167 YEARS", font_size=32, color=theme.ZERO, weight="BOLD")
         stamp.rotate(0.06).next_to(yr, DOWN, buff=0.45)
-        self.at("unproved", FadeIn(stamp, scale=1.5), run_time=0.4)
+        self.at("unproved", FadeIn(stamp), run_time=0.4)
         # The breath after "nobody has proved it": the stamp pulses twice, slowly.
         for _ in range(2):
             self.play(Indicate(stamp, color=theme.HIGHLIGHT, scale_factor=1.08),
@@ -289,7 +290,7 @@ class IntroPromise(SyncedScene):
         VGroup(row1, row2).arrange(DOWN, buff=0.4).move_to(UP * (theme.TITLE_Y - 0.5))
         self.at("scary", LaggedStart(*[FadeIn(w, shift=DOWN * 0.3) for w in words], lag_ratio=0.2),
                 run_time=1.4)
-        self.play(LaggedStart(*[w.animate(rate_func=rate_functions.there_and_back).shift(UP * 0.15)
+        self.play(LaggedStart(*[Indicate(w, color=theme.HIGHLIGHT)
                                 for w in words], lag_ratio=0.3), run_time=2.4)
         # Underneath the vocabulary: the real question.
         ask = headline("How evenly are the primes spread out?")
@@ -309,7 +310,7 @@ class IntroPromise(SyncedScene):
         self.at("wild", *[g.animate.set_stroke(width=9) for g in big],
                 *[Indicate(g, color=theme.HIGHLIGHT, scale_factor=1.0) for g in big], run_time=1.0)
         # The bars keep shifting while the narrator talks about how wild they look.
-        self.play(LaggedStart(*[g.animate(rate_func=rate_functions.there_and_back).shift(UP * 0.25)
+        self.play(LaggedStart(*[Indicate(g, color=theme.TEXT)
                                 for g in gaps], lag_ratio=0.15),
                   run_time=max(0.5, self.cue("music") - self.now - 0.05))
         # "music": an illustrative wave flows above the line (a cartoon, not data).

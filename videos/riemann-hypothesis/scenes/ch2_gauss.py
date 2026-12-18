@@ -6,7 +6,7 @@ subtitles live there). Insets sit in the empty lower-right corner under the
 curve. Something always moves: no still stretch longer than 2.5 s.
 """
 import numpy as np
-from manim import (DOWN, LEFT, RIGHT, UP, Axes, Group, ChangeDecimalToValue, Create, CurvedArrow,
+from manim import (smooth, there_and_back, DOWN, LEFT, RIGHT, UP, Axes, Group, ChangeDecimalToValue, Create, CurvedArrow,
                    DashedLine, Dot, DoubleArrow, FadeIn, FadeOut, FadeTransform, GrowFromCenter,
                    GrowFromEdge, Indicate, Integer, LaggedStart, Line, MathTex, MoveAlongPath,
                    Polygon, Rectangle, ReplacementTransform, Square, SurroundingRectangle, Text,
@@ -15,6 +15,7 @@ from manim import (DOWN, LEFT, RIGHT, UP, Axes, Group, ChangeDecimalToValue, Cre
 from anchors import (PRIMES_10K, data, dim_veil, gauss_card, headline, portrait_card, li_values, morph_window,
                      paper_icon, window_view)
 from mathvid import theme
+from mathvid.emphasis import Indicate, Wiggle  # calm: colour only, no zoom
 from mathvid.components import add_ticks
 from mathvid.synced import SyncedScene
 
@@ -31,8 +32,8 @@ def swap(old, new):
 
 
 def pulse(m, scale=1.05):
-    """A gentle swell with no color change."""
-    return m.animate(rate_func=there_and_back).scale(scale)
+    """A gentle glow, eased in and out (a big block must not change too fast)."""
+    return Indicate(m, color=theme.HIGHLIGHT, rate_func=lambda t: smooth(there_and_back(t)))
 
 
 def pin(num, point, edge):
@@ -692,7 +693,7 @@ class Ch2Pnt(SyncedScene):
                       MathTex(r"\checkmark", font_size=44, color=theme.CURVE_2)
                       ).arrange(RIGHT, buff=0.25).move_to(UP * (theme.MAIN_Y - 1.55))
         self.at("proved", FadeIn(gc, shift=UP * 0.1), FadeIn(both[:2], shift=UP * 0.1), run_time=0.9)
-        self.play(FadeIn(both[2], scale=1.5), run_time=0.6)
+        self.play(FadeIn(both[2]), run_time=0.6)
         self.play(Indicate(both[1], color=theme.CURVE_2, scale_factor=1.06), run_time=0.9)
 
         # "As you go further out, the percentage error ... shrinks towards zero."

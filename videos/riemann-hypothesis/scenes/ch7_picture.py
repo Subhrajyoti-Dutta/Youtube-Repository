@@ -9,7 +9,7 @@ Scenes and the states they hand on:
 Numbers on screen come from data/zeros.json and data/primes.json.
 """
 import numpy as np
-from manim import (Tex, DL, DOWN, DR, LEFT, PI, RIGHT, UL, UP, UR, Arrow, MathTex, Create, DashedVMobject, Dot, FadeIn, FadeOut,
+from manim import (MoveToTarget, Tex, DL, DOWN, DR, LEFT, PI, RIGHT, UL, UP, UR, Arrow, MathTex, Create, DashedVMobject, Dot, FadeIn, FadeOut,
                    GrowArrow, Group, ImageMobject, Indicate, LaggedStart, Line, Rectangle,
                    RoundedRectangle, Text, Transform, ValueTracker, VGroup, VMobject, always_redraw,
                    smooth)
@@ -21,6 +21,7 @@ from ch4_euler import why_end
 from ch5_map import full_map, strip_zeros
 from ch6_music import approx, keyboard, wave_axes, stair, prime_ticks
 from mathvid import theme
+from mathvid.emphasis import Indicate, Wiggle  # calm: colour only, no zoom
 from mathvid.synced import SyncedScene
 
 Z = data("zeros")
@@ -124,7 +125,7 @@ class Ch7Evidence(Ch7Scene):
         tw.move_to([sx + 0.2, y0 - 0.4, 0])
         self.at("twelve", h.animate(rate_func=smooth).set_value(236.0), FadeIn(tw), FadeOut(ruler), run_time=2.0)
         zv.clear_updaters()
-        dense = Line([sx, y0, 0], [sx, 4.2, 0], color=theme.ZERO, stroke_width=6)
+        dense = Line([sx, y0, 0], [sx, y1, 0], color=theme.ZERO, stroke_width=6)   # clipped to the strip (owner)
         self.play(Create(dense), FadeOut(zv), run_time=max(0.4, min(1.4, self.cue("online") - self.now - 0.05)))
         self.fill("online", dense, color=theme.ZERO, scale=1.0)
         self.at("online", Indicate(dense, color=theme.CRITICAL_LINE, scale_factor=1.0),
@@ -430,11 +431,35 @@ CAPTIONS = ["wild up close", "Gauss's curve: a theorem", "how far they wander", 
             "Riemann's map", "zeros are notes", "all on the line?", "as even as coin flips"]
 
 
-def _fit(m, w=PANEL_W - 0.3, h=PANEL_H - 0.5):
-    if m.width / w > m.height / h:
-        m.scale_to_fit_width(w)
-    else:
-        m.scale_to_fit_height(h)
+def _ink_box(m):
+    """Bounding box of what is actually visible (hidden labels do not count)."""
+    pts = []
+    for x in m.get_family():
+        if not len(getattr(x, "points", [])) or x.submobjects and not isinstance(x, (Text, MathTex)):
+            continue
+        try:
+            vis = max(x.get_stroke_opacity() if x.get_stroke_width() > 0 else 0, x.get_fill_opacity())
+        except Exception:
+            vis = 1.0
+        if vis > 0.05:
+            pts.append(x.get_all_points() if isinstance(x, (Text, MathTex)) else x.points)
+    if not pts:
+        return m.get_corner(DL), m.get_corner(UR)
+    p = np.vstack(pts)
+    return p.min(axis=0), p.max(axis=0)
+
+
+def _fit(m, w=PANEL_W - 0.5, h=PANEL_H - 0.5):
+    """Scale to fit the panel with equal padding, judged by the visible ink."""
+    lo, hi = _ink_box(m)
+    k = min(w / max(hi[0] - lo[0], 1e-6), h / max(hi[1] - lo[1], 1e-6))
+    m.scale(k)
+    return m
+
+
+def _center_in(m, frame):
+    lo, hi = _ink_box(m)
+    m.shift(frame.get_center() - (lo + hi) / 2)
     return m
 
 
@@ -457,16 +482,21 @@ def panels():
         x = i * STEP
         frame = RoundedRectangle(corner_radius=0.12, width=PANEL_W, height=PANEL_H, color=theme.MUTED,
                                  stroke_width=1.5).move_to([x, 0.15, 0])
-        p.move_to(frame.get_center() + UP * 0.1)
-        cap = Text(CAPTIONS[i], font_size=24, color=theme.TEXT).next_to(frame, DOWN, buff=0.2)
+        _center_in(p, frame)
+        cap = Text(CAPTIONS[i], font_size=28, color=theme.TEXT).next_to(frame, DOWN, buff=0.2)
         out.append(Group(frame, p, cap))
     return Group(*out)
+
+
+def grid_row(row):
+    """The eight panels as two rows of four (owner: captions were unreadably small)."""
+    return row.arrange_in_grid(rows=2, cols=4, buff=(0.35, 0.3)).scale_to_fit_width(12.6).move_to(DOWN * 0.3)
 
 
 def recap_row():
     """ch7_recap -> ch7_close: the whole story, zoomed out, with its name."""
     row = panels()
-    row.scale_to_fit_width(13.4).move_to(DOWN * 0.2)
+    grid_row(row)
     return Group(row, headline("The Riemann hypothesis", size=40, color=theme.CRITICAL_LINE))
 
 
@@ -507,8 +537,10 @@ class Ch7Recap(Ch7Scene):
             self.fill(nxt, ring, color=theme.HIGHLIGHT, scale=1.0)
         # "That's the Riemann hypothesis."
         target = recap_row()
-        self.at("rh", FadeOut(lit), FadeOut(side), row.animate.scale_to_fit_width(13.4).move_to(DOWN * 0.2),
-                FadeIn(target[1], shift=DOWN * 0.1), run_time=1.6)
+        # The row leaves, then the eight panels come back as two calm rows (no panel
+        # slides across another).
+        self.at("rh", FadeOut(lit), FadeOut(side), FadeOut(row), run_time=0.6)
+        self.play(FadeIn(target), run_time=1.0)
         self.play(Indicate(target[1], color=theme.CRITICAL_LINE, scale_factor=1.05),
                   run_time=max(0.3, self.remaining() - 0.05))
         self.record_anchor("recap_row", recap_row(), "end")

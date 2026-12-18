@@ -19,12 +19,13 @@ import numpy as np
 from manim import (DOWN, LEFT, PI, RIGHT, UL, UP, ArcBetweenPoints, Arrow, Axes, Circle, Create,
                    DashedVMobject, DoubleArrow, FadeIn, FadeOut, GrowArrow, Indicate, LaggedStart,
                    Line, MathTex, Polygon, ReplacementTransform, Text, Transform, VGroup, VMobject,
-                   smooth)
+                   TransformFromCopy, ValueTracker, always_redraw, smooth)
 
 from anchors import data, headline
 from ch3_error import coin, error_band, labelled_axes
 from ch5_map import statement_end, strip_zeros
 from mathvid import theme
+from mathvid.emphasis import Indicate, Wiggle  # calm: colour only, no zoom
 from mathvid.synced import SyncedScene
 
 W = data("waves")
@@ -189,8 +190,10 @@ class Ch6Formula(Ch6Scene):
         pi = stair(ax, "pi")
         head = headline("the zeros build the prime staircase", size=34)
         t0 = self.now
-        self.at("build", ReplacementTransform(sz, kb), ReplacementTransform(stairs[1], pi),
-                FadeOut(VGroup(stairs[0], stairs[2])), FadeIn(ax), FadeIn(head, shift=DOWN * 0.1), run_time=1.5)
+        # A clean crossfade (owner, 2026-12-18: the squashing morph looked broken):
+        # the old picture leaves completely, then the new stage arrives.
+        self.at("build", FadeOut(VGroup(sz, stairs)), run_time=0.6)
+        self.play(FadeIn(kb), FadeIn(ax), Create(pi), FadeIn(head, shift=DOWN * 0.1), run_time=1.0)
         self.motion_window("to_wave_stage", t0, self.now)
         # "Exactly."
         self.at("exactly", Indicate(head, color=theme.TEXT, scale_factor=1.06), run_time=1.0)
@@ -231,9 +234,53 @@ def formula_extras(ax):
     return head, rings
 
 
-# --- ch6_start -------------------------------------------------------------------------
-class Ch6Start(Ch6Scene):
-    scene_id = "ch6_start"
+# --- ch6_chord: smooth waves can build a sharp step -------------------------------------
+SW = data("step_waves")
+SX = np.array(SW["x"], float)
+S_STEP = np.array(SW["step"], float)
+S_WAVES = np.array(SW["waves"], float)
+CH_W, CH_H, CH_C = 10.0, 2.6, np.array([0.0, 0.75, 0])
+LANE_C, LANE_H = np.array([0.0, -2.15, 0]), 1.0
+
+
+def ch_point(x, y, center=CH_C, h=CH_H, y0=-0.25, y1=1.25):
+    return center + np.array([(x / SW["x_max"] - 0.5) * CH_W, ((y - y0) / (y1 - y0) - 0.5) * h, 0])
+
+
+def ch_axes():
+    base = Line(ch_point(0, 0), ch_point(SW["x_max"], 0), color=theme.MUTED, stroke_width=1.5)
+    lane = Line(LANE_C + LEFT * CH_W / 2, LANE_C + RIGHT * CH_W / 2, color=theme.GRID, stroke_width=1.5)
+    step = VMobject(stroke_color=theme.MUTED, stroke_width=2.5)
+    step.set_points_as_corners([ch_point(x, y) for x, y in zip(SX, S_STEP)])
+    step = DashedVMobject(step, num_dashes=90)
+    lab = Text("the step we want", font_size=20, color=theme.MUTED).move_to(ch_point(SW["x_max"] * 0.375, 0.55))
+    lane_lab = Text("the wave being added", font_size=20, color=theme.MUTED).next_to(lane, UP, buff=0.75).align_to(lane, LEFT)
+    return VGroup(base, lane, step, lab, lane_lab)
+
+
+def ch_sum(n):
+    """The sum of the first n waves (n may be fractional: the last one fades in)."""
+    k = int(np.floor(n))
+    y = 0.5 + S_WAVES[:k].sum(axis=0)
+    if k < len(S_WAVES):
+        y = y + (n - k) * S_WAVES[k]
+    m = VMobject(stroke_color=WAVE, stroke_width=3.5)
+    m.set_points_as_corners([ch_point(x, v) for x, v in zip(SX, y)])
+    return m
+
+
+def ch_wave(k):
+    """Wave number k on the lane: smaller and faster as k grows (heights shown
+    on a gentler scale so the small ones stay visible)."""
+    amp = 0.55 * (1 / (2 * k + 1)) ** 0.5
+    v = S_WAVES[k] / np.abs(S_WAVES[k]).max() * amp
+    m = VMobject(stroke_color=theme.CRITICAL_LINE, stroke_width=2.5)
+    m.set_points_as_corners([LANE_C + np.array([(x / SW["x_max"] - 0.5) * CH_W, y, 0]) for x, y in zip(SX, v)])
+    return m
+
+
+class Ch6Chord(Ch6Scene):
+    scene_id = "ch6_chord"
 
     def construct(self):
         stage = wave_stage()
@@ -241,10 +288,67 @@ class Ch6Start(Ch6Scene):
         head, rings = formula_extras(ax)
         self.add(stage, head, rings)
         self.record_anchor("wave_stage", wave_stage(), "start")
+        # "But how can smooth waves ever make sharp steps?"
+        q = headline("smooth waves, sharp steps?", size=36)
+        axes = ch_axes()
+        self.play(FadeOut(VGroup(stage, rings)), *swap(head, q), run_time=0.9)
+        self.at("sharp", FadeIn(axes[0]), Create(axes[2]), FadeIn(axes[3]), run_time=1.0)
+        self.fill("sine", axes[2], color=theme.TEXT)
+        # "Start with one smooth wave."
+        cur = ch_sum(1)
+        w0 = ch_wave(0)
+        self.at("sine", FadeIn(axes[1]), FadeIn(axes[4]), Create(w0), run_time=0.8)
+        self.play(TransformFromCopy(w0, cur), run_time=min(1.2, max(0.4, self.cue("second") - self.now - 0.05)))
+        self.fill("second", cur, color=theme.TEXT)
+        # "Add a smaller, faster wave, then a third."
+        lane_w = w0
+        for k, c, nxt in ((1, "second", "third"), (2, "third", "corners")):
+            w = ch_wave(k)
+            g = self.cue(nxt) - self.cue(c)
+            self.at(c, FadeOut(lane_w), Create(w), run_time=min(0.8, 0.4 * g))
+            self.play(Transform(cur, ch_sum(k + 1)), run_time=max(0.3, min(1.2, self.cue(nxt) - self.now - 0.05)))
+            lane_w = w
+        # "Each new wave fixes a little more, and the sum sharpens into a step."
+        n = ValueTracker(3.0)
+        live = always_redraw(lambda: ch_sum(n.get_value()))
+        self.remove(cur)
+        self.add(live)
+        # The lane empties: the waves now come too fast to show one by one.
+        self.at("corners", FadeOut(lane_w), FadeOut(axes[4]), run_time=0.4)
+        self.play(n.animate(rate_func=smooth).set_value(len(S_WAVES) - 0.001),
+                  run_time=max(0.5, self.cue("chord") - self.now - 0.05))
+        live.clear_updaters()
+        # "It's like a chord on a piano: a few pure notes, played together."
+        h2 = headline("a chord: pure notes, played together", size=34)
+        self.at("chord", *swap(q, h2), run_time=0.8)
+        notes = VGroup(*[ch_wave(k) for k in range(3)])
+        for i, w in enumerate(notes):
+            w.set_stroke(opacity=0.8 - 0.2 * i)
+        self.play(LaggedStart(*[Create(w) for w in notes], lag_ratio=0.3),
+                  run_time=max(0.4, min(1.8, self.cue("each") - self.now - 0.05)))
+        self.fill("each", live, color=theme.TEXT)
+        # "Each zero gives one wave, and together they build the steps of the primes."
+        h3 = headline("each zero gives one wave", size=34)
+        self.at("each", *swap(h2, h3), run_time=0.8)
+        self.fill("together", live, notes, color=theme.TEXT)
+        self.at("together", FadeOut(VGroup(live, notes, axes)), FadeOut(h3), run_time=0.8)
+        self.play(FadeIn(stage), run_time=max(0.3, self.remaining() - 0.05))
+        self.record_anchor("wave_stage", wave_stage(), "end")
+        self.finish()
+
+
+# --- ch6_start -------------------------------------------------------------------------
+class Ch6Start(Ch6Scene):
+    scene_id = "ch6_start"
+
+    def construct(self):
+        stage = wave_stage()
+        kb, ax, psi, ticks = stage
+        self.add(stage)
+        self.record_anchor("wave_stage", wave_stage(), "start")
         # "Start with a smooth line, without any steps."
         c0 = approx(ax, 0)
-        self.at("smooth", FadeOut(head), FadeOut(rings), run_time=0.5)
-        self.play(Create(c0), run_time=2.2)
+        self.at("smooth", Create(c0), run_time=2.2)
         self.play(Indicate(c0, color=WAVE, scale_factor=1.0), run_time=1.2)
         self.fill("nozeros", c0, color=WAVE, scale=1.0)
         # "This is the prediction you'd make with no zeros at all."
@@ -390,19 +494,14 @@ class Ch6Music(Ch6Scene):
             return r
 
         # "Each zero is a pure note."
-        r0 = ripple(ks[0])
+        # (No expanding ripples: they popped in at full size. A calm glow instead.)
         ln, wv = lane(ax), lane_wave(ax, 1)
-        self.at("note", r0.animate.scale(7).set_stroke(opacity=0), Indicate(ks[0], color=theme.TEXT, scale_factor=1.6),
-                Create(ln), Create(wv), run_time=1.2)
-        self.remove(r0)
+        self.at("note", Indicate(ks[0], color=theme.TEXT), Create(ln), Create(wv), run_time=1.2)
         self.fill("chord", wv, color=WAVE, scale=1.0)
         # "The primes are the chord you get when all the notes play together."
-        rs = [ripple(k) for k in ks]
         self.at("chord", FadeOut(VGroup(ln, wv)),
-                LaggedStart(*[r.animate.scale(6).set_stroke(opacity=0) for r in rs], lag_ratio=0.08),
+                LaggedStart(*[Indicate(k, color=theme.TEXT) for k in ks], lag_ratio=0.08),
                 Indicate(c, color=WAVE, scale_factor=1.0), run_time=1.8)
-        for r in rs:
-            self.remove(r)
         self.play(Indicate(psi, color=theme.PRIME, scale_factor=1.0), run_time=1.0)
         self.fill("pitch", c, color=WAVE, scale=1.0)
         # "The height of each zero sets its pitch."

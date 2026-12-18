@@ -17,6 +17,7 @@ from manim import (Tex, DOWN, DR, LEFT, RIGHT, UL, UP, UR, Axes, Circle, ChangeD
 
 from anchors import PRIMES, data, dim_veil, euler_card, headline, li_values, nice_step, short_num, window_view
 from mathvid import theme
+from mathvid.emphasis import Indicate, Wiggle  # calm: colour only, no zoom
 from mathvid.components import add_ticks, round_values
 from mathvid.synced import SyncedScene
 
@@ -437,7 +438,7 @@ class Ch3Coins(SyncedScene):
             line.add(Text(num_label(k), font_size=22, color=theme.MUTED).move_to([0.6 * k, CLOUD_Y - 0.32, 0]))
         walker = Dot([0, CLOUD_Y + 0.22, 0], radius=0.12, color=COIN_COLOR)
         c = coin("T").move_to([0, 1.2, 0])
-        self.at("flip", FadeIn(c, shift=UP * 0.2), Create(line), FadeIn(walker), run_time=0.7)
+        self.at("flip", FadeIn(c, shift=UP * 0.2), FadeIn(line), FadeIn(walker), run_time=0.7)
         self.flip(c, "H", 0.8)
         # "Heads, take a step to the right."
         rule_r = Text("heads: step right →", font_size=24, color=theme.TEXT).next_to(c, RIGHT, buff=0.5)
@@ -607,7 +608,7 @@ class Ch3Sqrt(SyncedScene):
         note = Text("much like the coin flips", font_size=24, color=COIN_COLOR)
         badge = VGroup(mini, note).arrange(RIGHT, buff=0.2).move_to(ev[0].c2p(2.2e7, -6300))
         self.at("close", FadeIn(badge, shift=UP * 0.1), run_time=0.6)
-        self.play(badge.animate(rate_func=there_and_back).scale(1.08), run_time=1.0)
+        self.play(Indicate(badge, color=theme.HIGHLIGHT), run_time=1.0)
         self.play(FadeOut(VGroup(badge, blab, h3)), run_time=max(0.3, self.remaining()))
         self.record_anchor("error_band", error_band(), "end")
         self.finish()
@@ -775,7 +776,7 @@ class Ch3Check(SyncedScene):
         self.at("function", FadeIn(veil), FadeOut(h2), FadeOut(blab), FadeIn(zeta, scale=0.6),
                 run_time=1.0)
         self.play(FadeIn(zcap, shift=UP * 0.1), run_time=0.6)
-        self.play(zeta.animate(rate_func=there_and_back).rotate(0.18).scale(1.08), run_time=1.6)
+        self.play(Indicate(zeta, color=theme.HIGHLIGHT), run_time=1.6)
         self.play(Indicate(zcap, color=theme.TEXT, scale_factor=1.05), run_time=1.0)
         self.play(Indicate(zeta, color=theme.CRITICAL_LINE, scale_factor=1.1),
                   run_time=max(0.3, min(1.4, self.cue("euler") - self.now - 0.3)))

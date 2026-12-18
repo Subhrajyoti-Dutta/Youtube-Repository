@@ -169,11 +169,25 @@ def short_num(v):
 
 
 @anchor
+def pi_smooth(x):
+    """pi(x) joined up between primes: equal to pi at every prime, but with no
+    jumps, so a window's height changes smoothly while it zooms."""
+    if x > 10_000:
+        return float(pi_of(x))
+    k = int(np.searchsorted(PRIMES_10K, x, side="right"))   # primes <= x
+    if k == 0:
+        return max(0.0, x / 2)
+    if k >= len(PRIMES_10K):
+        return float(k)
+    p0, p1 = PRIMES_10K[k - 1], PRIMES_10K[k]
+    return k + (x - p0) / (p1 - p0)
+
+
 def window_view(lo, hi, show_dots=None, y_pad=1.0, stair=True, li=False):
     """Axes over [lo, hi] with the staircase and (when close up) prime dots."""
     span = hi - lo
-    y0 = max(0, pi_of(lo) - y_pad)
-    y1 = pi_of(hi) + y_pad + span * 0.0
+    y0 = max(0, pi_smooth(lo) - y_pad)
+    y1 = pi_smooth(hi) + y_pad
     y1 = max(y1, y0 + 2)
     ax = Axes(x_range=[lo, hi, nice_step(span)], y_range=[y0, y1, nice_step(y1 - y0)],
               x_length=11.6, y_length=4.6, tips=False,
@@ -266,6 +280,8 @@ def morph_window(scene, a, b, run_time, current=None, rate_func=smooth, log_zoom
 
     v = always_redraw(view)
     scene.add(v)
+    # SyncedScene.play makes the last frame show the end window, so the swap to
+    # `final` below is not a snap.
     scene.play(t.animate(rate_func=linear).set_value(1), run_time=run_time)
     v.clear_updaters()
     if hi_tracker is not None:

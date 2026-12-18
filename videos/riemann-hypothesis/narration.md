@@ -160,6 +160,9 @@ And now I can tell you the Riemann hypothesis in its original form. It says that
 ## scene: ch6_formula
 Riemann discovered something astonishing. The [[zeros]]zeros of the zeta function can be used to [[build]]build the prime staircase. [[exactly]]Exactly. We'll use a slightly [[different]]different version of the staircase, one that makes the formula cleaner, but the steps are still [[primes]]at the primes, plus a few small extra steps at prime powers, like [[four]]four, [[eight]]eight, and [[nine]]nine.
 
+## scene: ch6_chord
+But how can smooth waves ever make [[sharp]]sharp steps? Here's the idea. Start with one [[sine]]smooth wave. Add a [[second]]smaller, faster wave, then a [[third]]third. Each new wave fixes a little more, and the sum [[corners]]sharpens into a step, with crisp corners. It's like a [[chord]]chord on a piano: a few pure notes, played together, make a richer sound. Riemann's formula does the same thing. [[each]]Each zero gives one wave, and [[together]]together they build the steps of the primes.
+
 ## scene: ch6_start
 Start with a [[smooth]]smooth line, without any steps. This is the prediction you'd make with [[nozeros]]no zeros at all. It's [[gauss]]Gauss's idea again, the smooth average.
 

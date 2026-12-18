@@ -10,6 +10,7 @@ from manim import (DOWN, LEFT, RIGHT, UP, UR, Brace, Circumscribe, Create, Dashe
 from anchors import (PRIMES, count_readout, data, dim_veil, headline, morph_window,
                      number_line, pi_of, prime_dots, short_num, stage, staircase, window_view)
 from mathvid import theme
+from mathvid.emphasis import Indicate, Wiggle  # calm: colour only, no zoom
 from mathvid.synced import SyncedScene
 
 RISE = 0.35  # x-distance over which a step rises (the step visibly grows)
@@ -123,9 +124,7 @@ class Ch1Staircase(SyncedScene):
         name[0].set_color(theme.PRIME)
         name.move_to(UP * theme.TITLE_Y)
         lab = MathTex(r"\pi(x)", font_size=44, color=theme.PRIME).next_to(ax.c2p(40, 12), UP, buff=0.25)
-        self.remove(stroke)
-        self.add(exact)
-        self.at("pi", FadeOut(counter, shift=UP * 0.15), Write(lab), run_time=0.8)
+        self.at("pi", FadeOut(counter, shift=UP * 0.15), Write(lab), FadeOut(stroke), FadeIn(exact), run_time=0.8)
         self.at("meaning", FadeIn(name, shift=DOWN * 0.15), run_time=0.7)
         self.at("worry", Indicate(lab, color=theme.TEXT), run_time=0.8)
         self.at("picture", Indicate(exact, color=theme.HIGHLIGHT, scale_factor=1.0), run_time=1.0)
@@ -184,7 +183,7 @@ class Ch1Irregular(SyncedScene):
         slot = Integer(19, font_size=44)
         VGroup(slot, cnt_lab).arrange(RIGHT, buff=0.2, aligned_edge=DOWN).move_to(UP * theme.TITLE_Y)
         cnt.add_updater(lambda m: m.align_to(slot, RIGHT).align_to(slot, DOWN))
-        self.at("nineteen", FadeIn(cnt), FadeIn(cnt_lab), run_time=0.2)
+        self.at("nineteen", FadeIn(cnt), FadeIn(cnt_lab), run_time=0.45)
         for i, g in enumerate(gap):
             self.play(FadeIn(g), cnt.animate.set_value(i + 1), run_time=0.09)
         self.fill("question", cnt_lab, color=theme.HIGHLIGHT, m=0.4)
@@ -219,7 +218,7 @@ class Ch1Infinite(SyncedScene):
         self.bring_to_front(q)
         self.at("never", Transform(q, ans), veil.animate.set_fill(opacity=0.93), run_time=0.7)
         badge = Text("THEOREM", font_size=28, color=theme.CURVE_2).next_to(q, DOWN, buff=0.25)
-        self.at("theorem", FadeIn(badge, scale=1.3), run_time=0.5)
+        self.at("theorem", FadeIn(badge), run_time=0.5)
         who = Text("Euclid, about 300 BC", font_size=22, color=theme.MUTED).next_to(badge, DOWN, buff=0.1)
         # "more than two thousand years ago": a time line stretches back to Euclid.
         span = Line(RIGHT * 3.0, LEFT * 3.0, color=theme.TEXT, stroke_width=3).next_to(who, DOWN, buff=0.45)
@@ -410,7 +409,7 @@ class Ch1Question(SyncedScene):
         pnt_lead = Line(pnt.get_bottom() + DOWN * 0.08, p_curve, buff=0.08,
                         color=theme.CURVE, stroke_width=1.5).set_stroke(opacity=0.75)
         pnt = VGroup(pnt, pnt_lead)
-        self.at("first", FadeIn(tick, scale=1.4), FadeIn(pnt, shift=DOWN * 0.1), run_time=0.8)
+        self.at("first", FadeIn(tick), FadeIn(pnt, shift=DOWN * 0.1), run_time=0.8)
         self.fill("second", pnt[0], color=theme.CURVE)
         rh = Text("the Riemann hypothesis", font_size=26, color=theme.HIGHLIGHT)
         # Below-right of the arrow, under the curve, with a leader to the arrow.

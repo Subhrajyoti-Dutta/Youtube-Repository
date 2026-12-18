@@ -208,6 +208,22 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 - Built once for every video (`mathvid/chapter_title.py`); spec in
   `shared/style/VISUAL_STYLE.md`. Turn off per video with `[titles] enabled = false`.
 
+## Calm motion (owner, 2026-12-18)
+
+- No zoom-in/zoom-out "pop" emphasis anywhere: no growing, shrinking,
+  wiggling or bouncing to point at something. Emphasis is a soft colour glow,
+  an underline or a box drawing in; nothing leaves its place. Scenes import
+  `Indicate` from `mathvid.emphasis` (colour only); QA fails on any pop.
+- Nothing snaps: brightness changes fade, equations glide, markers move in one
+  continuous, monotone motion. QA fails on a big change in a single frame.
+- When the story jumps to an idea (smooth waves make a step), give a short
+  intuition first: no deep mathematics, just why we are doing it.
+- Recap thumbnails are centred in their boxes with equal padding, captions
+  readable (two rows of four rather than one long row).
+- Outro: the round channel logo on the left (YouTube's subscribe element),
+  two end-screen video slots on the right, sized like YouTube's elements.
+  Logo file in `Logo/` (not in git).
+
 ## Between chapters (owner, 2026-12-18)
 
 - Each chapter ends on a natural question or idea that makes the next chapter
@@ -219,7 +235,8 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 ## Pronunciation (owner, 2026-12-18)
 
 - Names of people are said the way they are said in their language
-  (Lebesgue, Riemann, Hadamard, de la Vallée Poussin, Alpöge, ...). Add every
+  (Lebesgue, Riemann, Hadamard, de la Vallée Poussin, Alpöge, ...).
+  Dirichlet: the soft French-style "dee-ree-SHLAY", never the hard "KLAY". Add every
   new name to `shared/style/pronunciation.toml`.
 
 ## Working with the owner
