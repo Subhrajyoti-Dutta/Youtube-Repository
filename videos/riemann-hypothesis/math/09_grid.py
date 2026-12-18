@@ -18,7 +18,7 @@ import mpmath as mp
 OUT = Path(__file__).resolve().parent.parent / "data" / "grid.json"
 mp.mp.dps = 20
 
-W_RE, W_IM = (-2.0, 4.0), (-2.5, 2.5)    # the output window
+W_RE, W_IM = (-4.5, 6.5), (-2.5, 2.5)    # the output window: same size as the input, centred on the picture (owner: symmetric)
 S_RE, S_IM = (-7.0, 4.0), (-2.5, 2.5)    # the input window
 N = 260                                   # samples per line
 H = [-2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0]

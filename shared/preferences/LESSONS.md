@@ -174,3 +174,11 @@ Rules:
   line at once (fade it in).
 - A colour glow must change brightness, not only hue, or the picture reads
   as frozen (yellow to orange is invisible on a phone).
+
+## Two animations on one object (2026-12-18)
+
+`self.play(x.animate.set_opacity(1), Indicate(x))` leaves x dim: both start
+from the same state and the last one wins. Light it first, glow after. QA now
+lists any text that is on screen for a while and never reaches full brightness.
+The render cache must hash every library file scenes use (emphasis.py was
+missing, so unchanged scenes kept the old look).

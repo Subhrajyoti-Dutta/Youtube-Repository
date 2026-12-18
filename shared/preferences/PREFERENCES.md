@@ -224,6 +224,20 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
   two end-screen video slots on the right, sized like YouTube's elements.
   Logo file in `Logo/` (not in git).
 
+## Headings and layout (owner, 2026-12-18, second round)
+
+- Every heading is in title case: headlines, chapter cards, recap captions,
+  the outro (Chicago style: small words such as a, of, the, and, from stay
+  lowercase unless first or last). `headline()` applies it; a test checks
+  every heading in the code. Body labels stay in sentence case.
+- Side-by-side pictures (input/output) are mirror images: same size, same
+  height, the arrow centred between them, every curve inside its panel.
+- No grow-in or shrink-in fades either: things fade in where they belong.
+- When something is added to a curve (a wave to a line), show it travelling
+  there and merging, never just fading out.
+- Anything dimmed for staging is lit to full brightness when the narration
+  gets to it (QA: "Text that never lit up").
+
 ## Between chapters (owner, 2026-12-18)
 
 - Each chapter ends on a natural question or idea that makes the next chapter

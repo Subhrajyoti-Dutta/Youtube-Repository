@@ -85,7 +85,7 @@ class Ch7Evidence(Ch7Scene):
         self.wait_until(0.2)
         self.play(FadeIn(sz), run_time=max(0.4, self.cue("know") - self.now - 0.05))
         # "So, is it true? Here is what we know."
-        head = headline("What we know", size=38)
+        head = headline("What We Know", size=38)
         self.at("know", FadeIn(head, shift=DOWN * 0.1), each(sz[3], theme.ZERO, 1.6, 0.05), run_time=1.0)
         cs = evidence_cards()
         # "We know there are infinitely many zeros on the line... Hardy."
@@ -147,13 +147,13 @@ class Ch7NotProof(Ch7Scene):
 
     def construct(self):
         cs = evidence_cards()
-        head0 = headline("What we know", size=38)
+        head0 = headline("What We Know", size=38)
         self.add(cs, head0)
         self.record_anchor("evidence_cards", evidence_cards(), "start")
         self.wait_until(0.3)
         self.play(each(VGroup(*[c[2] for c in cs]), None, 1.1, 0.3), run_time=1.6)
         # "But a check, however large, is not a proof."
-        head = headline("a check is not a proof", size=38)
+        head = headline("A Check Is Not a Proof", size=38)
         self.at("notproof", *swap(head0, head), FadeOut(cs, shift=DOWN * 0.2), run_time=1.0)
         # "There are infinitely many zeros, and three trillion is nothing compared to infinity."
         y = -0.2
@@ -210,13 +210,13 @@ class Ch7NotProof(Ch7Scene):
         cross = Dot([5.75, far, 0], radius=0.11, color=theme.ZERO)
         cl = Text("crosses zero somewhere far beyond", font_size=20, color=theme.ZERO).move_to([4.2, far - 0.95, 0])
         self.at("fails", Create(ill), run_time=2.2)
-        self.play(FadeIn(cross, scale=0.4), FadeIn(cl), run_time=0.8)
+        self.play(FadeIn(cross), FadeIn(cl), run_time=0.8)
         self.fill("conjecture", cross, color=theme.ZERO, scale=1.5)
         # "So the Riemann hypothesis remains a conjecture."
         ch = conjecture_head()
         self.at("conjecture", FadeOut(VGroup(ax, zero, tr, tl, brk, zero2, ill, lw, badge, cross, cl, warn)),
                 FadeIn(ch[0], shift=UP * 0.1), run_time=0.9)
-        self.play(FadeIn(ch[1], scale=0.8), run_time=0.6)
+        self.play(FadeIn(ch[1]), run_time=0.6)
         # "A very well-supported one, but still a conjecture."
         sup = Text("very well supported", font_size=24, color=theme.CURVE_2).next_to(ch, DOWN, buff=0.35)
         self.at("supported", FadeIn(sup, shift=UP * 0.1), run_time=0.8)
@@ -258,14 +258,14 @@ class Ch7WhyCare(Ch7Scene):
         self.add(ch)
         self.record_anchor("conjecture_head", conjecture_head(), "start")
         self.wait_until(0.2)
-        head = headline("Why does it matter?", size=38)
+        head = headline("Why Does It Matter?", size=38)
         self.play(FadeOut(ch, shift=UP * 0.2), FadeIn(head, shift=DOWN * 0.1), run_time=1.0)
         # "Hundreds of results in mathematics..."
         w = wall()
-        self.at("hundreds", LaggedStart(*[FadeIn(c, scale=0.8) for c in w], lag_ratio=0.06), run_time=2.0)
+        self.at("hundreds", LaggedStart(*[FadeIn(c) for c in w], lag_ratio=0.06), run_time=2.0)
         self.fill("assume", w, scale=1.0)
         # "...begin with the words, assume the Riemann hypothesis."
-        q = headline("“Assume the Riemann hypothesis…”", size=36, color=theme.CRITICAL_LINE)
+        q = headline("“Assume the Riemann Hypothesis…”", size=36, color=theme.CRITICAL_LINE)
         self.at("assume", *swap(head, q), each(VGroup(*[c[1] for c in w]), theme.CRITICAL_LINE, 1.3, 0.04),
                 run_time=1.6)
         self.fill("true", q, color=theme.CRITICAL_LINE, scale=1.03)
@@ -274,13 +274,13 @@ class Ch7WhyCare(Ch7Scene):
         for c in w:
             flips += [c[0].animate.set_stroke(theme.CURVE_2, width=2.5),
                       Transform(c[1], Text("THEOREM", font_size=14, color=theme.CURVE_2).move_to(c[1]))]
-        h2 = headline("if it is true: all theorems at once", size=36, color=theme.CURVE_2)
+        h2 = headline("If It Is True: All Theorems at Once", size=36, color=theme.CURVE_2)
         badge = Text("illustration", font_size=18, color=theme.MUTED).move_to([0, -2.6, 0])
         self.at("true", *swap(q, h2), *flips, FadeIn(badge), run_time=1.2)
         self.play(each(w, theme.CURVE_2, 1.08, 0.03), run_time=2.0)
         self.fill("structure", h2, color=theme.CURVE_2, scale=1.03)
         # "...the primes contain no hidden structure beyond what we already see."
-        h3 = headline("no hidden structure in the primes", size=36)
+        h3 = headline("No Hidden Structure in the Primes", size=36)
         ax, line = prime_line()
         line.move_to(DOWN * 0.3).set_opacity(0.0)
         self.at("structure", *swap(h2, h3), w.animate.set_opacity(0.25), FadeOut(badge), run_time=1.2)
@@ -299,7 +299,7 @@ NOV_X, DEC_X = -3.6, 3.6
 def news_card(title, lines, x):
     box = RoundedRectangle(corner_radius=0.1, width=4.6, height=1.5, color=theme.MUTED, stroke_width=1.5)
     t = Text(title, font_size=24, color=theme.TEXT)
-    body = VGroup(*[l if not isinstance(l, str) else Text(l, font_size=18, color=theme.MUTED) for l in lines])
+    body = VGroup(*[l if not isinstance(l, str) else Text(l, font_size=18, color=theme.TEXT) for l in lines])
     body.arrange(DOWN, buff=0.08, aligned_edge=LEFT)
     txt = VGroup(t, body).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
     txt.move_to(box).align_to(box, LEFT).shift(RIGHT * 0.25)
@@ -354,11 +354,12 @@ class Ch7News(Ch7Scene):
 
     def construct(self):
         w = wall_end()
-        h3 = headline("no hidden structure in the primes", size=36)
+        h3 = headline("No Hidden Structure in the Primes", size=36)
         self.add(w, h3)
         self.record_anchor("wall_end", wall_end(), "start")
         head = headline("News from 2026", size=36)
-        tag = Text("claim status, not a theorem", font_size=18, color=theme.HIGHLIGHT).next_to(head, RIGHT, buff=0.35)
+        # Under the title, centred (owner: it crowded the title on its right).
+        tag = Text("claim status, not a theorem", font_size=20, color=theme.HIGHLIGHT).next_to(head, DOWN, buff=0.14)
         line = Line([-6.3, TL_Y, 0], [6.3, TL_Y, 0], color=theme.MUTED, stroke_width=2)
         ticks = VGroup(*[Line([x, TL_Y - 0.1, 0], [x, TL_Y + 0.1, 0], color=theme.MUTED, stroke_width=2) for x in (NOV_X, DEC_X)])
         nov = Text("Nov 2026", font_size=20, color=theme.TEXT).next_to(ticks[0], UP, buff=0.08)
@@ -390,7 +391,10 @@ class Ch7News(Ch7Scene):
         c2 = news_card("OpenAI", ["claimed proof", "Dedekind zeta functions"], DEC_X)
         self.at("dec", Create(ticks[1]), FadeIn(dec, shift=DOWN * 0.1), FadeIn(c2), run_time=0.9)
         self.fill("dedekind", c2, scale=1.03)
-        self.at("dedekind", tree[3].animate.set_opacity(1.0), Indicate(tree[3], color=theme.TEXT, scale_factor=1.08), run_time=1.0)
+        # Lit to full brightness (an Indicate on the same object in the same
+        # play used to win and leave it dim), then a glow.
+        self.at("dedekind", tree[3].animate.set_opacity(1.0), run_time=0.8)
+        self.play(Indicate(tree[3][0], color=theme.CRITICAL_LINE), run_time=0.8)
         self.fill("checks", tree[3], scale=1.04)
         # "The computer checks passed."
         ck1 = check_mark().scale(1.3).move_to(c1[0].get_corner(UR) + DL * 0.3)
@@ -405,19 +409,19 @@ class Ch7News(Ch7Scene):
             rows.add(VGroup(a, b).arrange(RIGHT, buff=0.4))
         rows.arrange(DOWN, buff=0.25, aligned_edge=LEFT).move_to([0, -1.45, 0])
         self.at("understands", FadeOut(tree), FadeIn(rows[0][0], shift=UP * 0.1), run_time=0.6)
-        self.play(FadeIn(rows[0][1], scale=0.8), run_time=0.4)
+        self.play(FadeIn(rows[0][1]), run_time=0.4)
         for i, c in ((1, "peer"), (2, "prize")):
             self.fill(c, rows[i - 1][1], color=theme.ZERO, scale=1.06)
             self.at(c, FadeIn(rows[i][0], shift=UP * 0.1), run_time=0.5)
-            self.play(FadeIn(rows[i][1], scale=0.8), run_time=0.35)
+            self.play(FadeIn(rows[i][1]), run_time=0.35)
         self.fill("claimed", rows, scale=1.02)
         # "For now the honest label is: claimed, machine-checked, not yet understood."
         labs = status_labels()
-        self.at("claimed", FadeOut(rows), FadeIn(labs[0], scale=0.8), run_time=0.6)
+        self.at("claimed", FadeOut(rows), FadeIn(labs[0]), run_time=0.6)
         self.fill("machine", labs[0], color=theme.HIGHLIGHT, scale=1.06)
-        self.at("machine", FadeIn(labs[1], scale=0.8), run_time=0.6)
+        self.at("machine", FadeIn(labs[1]), run_time=0.6)
         self.fill("notyet", labs[1], color=theme.CURVE_2, scale=1.06)
-        self.at("notyet", FadeIn(labs[2], scale=0.8), run_time=0.6)
+        self.at("notyet", FadeIn(labs[2]), run_time=0.6)
         self.play(FadeOut(VGroup(line, ticks, nov, dec, c1, c2, ck1, ck2, lb, tag)),
                   run_time=min(0.8, max(0.3, self.remaining() - 0.5)))
         self.play(each(labs, None, 1.08, 0.3), run_time=max(0.3, self.remaining() - 0.05))
@@ -427,8 +431,8 @@ class Ch7News(Ch7Scene):
 
 # --- ch7_recap ---------------------------------------------------------------------------
 PANEL_W, PANEL_H, STEP = 4.4, 2.8, 5.4
-CAPTIONS = ["wild up close", "Gauss's curve: a theorem", "how far they wander", "Euler's zeta",
-            "Riemann's map", "zeros are notes", "all on the line?", "as even as coin flips"]
+CAPTIONS = ["Wild Up Close", "Gauss's Curve: A Theorem", "How Far They Wander", "Euler's Zeta",
+            "Riemann's Map", "Zeros Are Notes", "All on the Line?", "As Even as Coin Flips"]
 
 
 def _ink_box(m):
@@ -497,7 +501,7 @@ def recap_row():
     """ch7_recap -> ch7_close: the whole story, zoomed out, with its name."""
     row = panels()
     grid_row(row)
-    return Group(row, headline("The Riemann hypothesis", size=40, color=theme.CRITICAL_LINE))
+    return Group(row, headline("The Riemann Hypothesis", size=40, color=theme.CRITICAL_LINE))
 
 
 class Ch7Recap(Ch7Scene):
@@ -509,7 +513,7 @@ class Ch7Recap(Ch7Scene):
         self.add(ne)
         self.record_anchor("news_end", news_end(), "start")
         row = panels()
-        head = headline("the whole picture", size=38)
+        head = headline("The Whole Picture", size=38)
         # Neighbours stay visible at the sides, dimmed.
         side = VGroup(*[Rectangle(width=4.8, height=8.2, stroke_width=0, fill_color=theme.BACKGROUND,
                                   fill_opacity=0.72).move_to([sgn * (PANEL_W / 2 + 0.25 + 2.4), 0, 0])
@@ -562,11 +566,11 @@ class Ch7Close(Ch7Scene):
         self.at("sentence", FadeOut(rr), run_time=0.8)
         self.play(FadeIn(paper, shift=UP * 0.1), FadeIn(year), run_time=0.8)
         self.play(FadeIn(glow), run_time=0.6)
-        unp = headline("167 years unsolved. Until, maybe, now?", size=34, color=theme.HIGHLIGHT)
+        unp = headline("167 Years Unsolved. Until, Maybe, Now?", size=34, color=theme.HIGHLIGHT)
         self.play(FadeIn(unp, shift=DOWN * 0.1), Indicate(glow, color=theme.HIGHLIGHT, scale_factor=1.3), run_time=1.2)
         self.fill("begun", glow, unp, color=theme.HIGHLIGHT)
         # "... and the work of understanding it has only just begun."
-        work = headline("the work of understanding it has just begun", size=32)
+        work = headline("The Work of Understanding It Has Just Begun", size=32)
         self.at("begun", *swap(unp, work), run_time=0.9)
         self.fill("maybe", work, glow, color=theme.HIGHLIGHT)
         unp = work
@@ -578,7 +582,7 @@ class Ch7Close(Ch7Scene):
         self.play(FadeIn(axis), run_time=0.4)
         # The same irregular rhythm as in the intro: the primes pop up wherever they like.
         for d, dt in zip(dots[:6], [0.15, 0.3, 0.12, 0.35, 0.2, 0.15]):
-            self.play(FadeIn(d, scale=0.3), run_time=dt)
-        self.play(LaggedStart(*[FadeIn(d, scale=0.3) for d in dots[6:]], lag_ratio=0.3), run_time=0.8)
+            self.play(FadeIn(d), run_time=dt)
+        self.play(LaggedStart(*[FadeIn(d) for d in dots[6:]], lag_ratio=0.3), run_time=0.8)
         self.play(each(dots, theme.PRIME, 1.3, 0.1), run_time=max(0.2, self.remaining() - 0.05))
         self.finish()

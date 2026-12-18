@@ -452,7 +452,7 @@ class Ch4Squares(Ch4Scene):
         # "For years, nobody could tell what that number was."
         q = Text("?", font_size=56, color=theme.HIGHLIGHT).next_to(tlab, RIGHT, buff=0.15)
         what = Text("what number is this?", font_size=30, color=theme.TEXT).move_to(UP * 1.6)
-        self.at("nobody", FadeIn(q, scale=0.6), FadeIn(what, shift=UP * 0.1), run_time=0.6)
+        self.at("nobody", FadeIn(q), FadeIn(what, shift=UP * 0.1), run_time=0.6)
         self.fill("year", q, color=theme.HIGHLIGHT, scale=1.25)
         # "Then, in 1734, Euler found it."
         card = euler_card(height=1.5, name_size=26, date_size=18).move_to([-5.0, 0.55, 0])
@@ -509,7 +509,7 @@ class Ch4Dial(Ch4Scene):
         bars = always_redraw(lambda: dial_bars(s.get_value()))
         live = always_redraw(lambda: dial_readout(s.get_value()))
         # The exponent 2 lifts off and becomes the dial.
-        self.at("dial", ReplacementTransform(fs, fd), FadeIn(track), FadeIn(knob, scale=0.6),
+        self.at("dial", ReplacementTransform(fs, fd), FadeIn(track), FadeIn(knob),
                 FadeOut(rd), FadeIn(live), FadeIn(bars, shift=UP * 0.2), run_time=1.0)
         self.fill("s", knob, color=ACCENT, scale=1.1)
         self.at("s", *[Indicate(fd[k][-1], color=ACCENT, scale_factor=1.6) for k in (2, 4, 6)],
@@ -571,7 +571,7 @@ class Ch4Product(Ch4Scene):
         lhs.arrange(RIGHT, buff=0.18)
         q = Text("?", font_size=48, color=theme.HIGHLIGHT)
         VGroup(lhs, q).arrange(RIGHT, buff=0.3).move_to(UP * 1.2)
-        self.at("second", FadeIn(lhs, shift=DOWN * 0.1), FadeIn(q, scale=0.6), run_time=0.7)
+        self.at("second", FadeIn(lhs, shift=DOWN * 0.1), FadeIn(q), run_time=0.7)
         self.fill("primes", q, color=theme.HIGHLIGHT, scale=1.25)
         # "one that only uses primes."
         chips, cap = prime_chips()
@@ -670,7 +670,7 @@ class Ch4Why(Ch4Scene):
         srow, prow, r, tg, mk, primes = start
         # "Why on earth would that happen?"
         q = Text("why?", font_size=40, color=theme.HIGHLIGHT).move_to(DOWN * 0.3)
-        self.at("why", FadeOut(VGroup(r, tg, mk, primes)), FadeIn(q, scale=0.7), run_time=0.8)
+        self.at("why", FadeOut(VGroup(r, tg, mk, primes)), FadeIn(q), run_time=0.8)
         self.fill("secretly", q, color=theme.HIGHLIGHT, scale=1.15)
         # "Each of these prime fractions secretly contains a whole sum of its own."
         u2 = MathTex(r"= 1 + \frac{1}{2^2} + \frac{1}{4^2} + \frac{1}{8^2} + \cdots", font_size=36,
@@ -704,7 +704,7 @@ class Ch4Why(Ch4Scene):
         self.at("multiply", FadeOut(VGroup(l2, l3)), FadeIn(VGroup(times, grid)),
                 LaggedStart(*[FadeIn(h, shift=DOWN * 0.1) for h in [*head_c, *head_r]], lag_ratio=0.1),
                 run_time=1.0)
-        self.play(LaggedStart(*[FadeIn(c, scale=0.7) for c in cells], lag_ratio=0.08), FadeIn(note),
+        self.play(LaggedStart(*[FadeIn(c) for c in cells], lag_ratio=0.08), FadeIn(note),
                   run_time=1.0)
         self.fill("combination", cells, color=theme.TEXT, scale=1.05)
         # "every combination of primes": 4 x 3 = 12.
@@ -748,7 +748,7 @@ class Ch4Why(Ch4Scene):
         self.fill("same", prow, color=theme.TEXT, scale=1.02)
         end = why_end()
         self.at("same", ReplacementTransform(srow, end[0]), ReplacementTransform(prow, end[2]),
-                FadeIn(end[1], scale=0.6), run_time=1.0)
+                FadeIn(end[1]), run_time=1.0)
         self.play(Indicate(end[1], color=theme.TEXT, scale_factor=1.3), run_time=max(0.3, self.remaining()))
         self.record_anchor("why_end", why_end(), "end")
         self.finish()
@@ -829,7 +829,7 @@ class Ch4Bridge(Ch4Scene):
         self.fill("understand", z, color=ACCENT, scale=1.08)
         # "If we understand the zeta function well enough, we learn about the primes."
         bead = Dot(a, radius=0.1, color=theme.TEXT)
-        self.at("understand", FadeIn(bead, scale=0.5), run_time=0.3)
+        self.at("understand", FadeIn(bead), run_time=0.3)
         self.play(MoveAlongPath(bead, arc.copy()), run_time=self.cue("learn") - self.now - 0.05)
         self.at("learn", FadeOut(bead, scale=0.5), LaggedStart(*[Indicate(x, color=theme.PRIME, scale_factor=1.15)
                                                                 for x in pc], lag_ratio=0.08), run_time=1.6)

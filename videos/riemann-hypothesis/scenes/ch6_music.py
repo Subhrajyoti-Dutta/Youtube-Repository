@@ -125,7 +125,44 @@ def lane_wave(ax, i):
 
 
 def counter(k):
-    return headline(f"zeros used: {k}", size=34)
+    """'Zeros Used: k' with the number as its own piece, so only the number
+    changes (morphing the whole line garbled the digit)."""
+    lab = headline("Zeros Used:", size=34)
+    n = MathTex(str(k), font_size=40, color=theme.TEXT)
+    g = VGroup(lab, n).arrange(RIGHT, buff=0.2, aligned_edge=DOWN)
+    return g.move_to(UP * theme.TITLE_Y)
+
+
+def recount(cnt, k):
+    """Animations that change the counter to k: the old number rises out, the
+    new one rises in, the label slides to stay centred. Call settle() after."""
+    new = counter(k)
+    return [cnt[0].animate.move_to(new[0]), FadeOut(cnt[1], shift=UP * 0.2),
+            FadeIn(new[1], shift=UP * 0.2)], new
+
+
+def merge(scene, wave, curve, target, extra=()):
+    """The wave travels up and merges into the curve: a copy of it morphs into
+    the new curve while the curve bends into the same shape (owner: "a proper
+    merging", not a fade). Follow with unghost() to fade the copy out."""
+    ghost = wave.copy()
+    scene._ghost = ghost
+    return [Transform(ghost, target.copy()), Transform(curve, target), *extra]
+
+
+def unghost(scene):
+    """The copy now lies exactly on the curve: fade it out gently (removing it
+    at once would drop the doubled brightness in one frame)."""
+    g = scene._ghost
+    scene._ghost = None
+    return [FadeOut(g)]
+
+
+def settle(scene, cnt, new):
+    """After recount: the group holds the new number."""
+    scene.remove(cnt[1])
+    cnt.remove(cnt[1])
+    cnt.add(new[1])
 
 
 def wave_stage():
@@ -188,7 +225,7 @@ class Ch6Formula(Ch6Scene):
         stage = wave_stage()
         kb, ax, psi, ticks = stage
         pi = stair(ax, "pi")
-        head = headline("the zeros build the prime staircase", size=34)
+        head = headline("The Zeros Build the Prime Staircase", size=34)
         t0 = self.now
         # A clean crossfade (owner, 2026-12-18: the squashing morph looked broken):
         # the old picture leaves completely, then the new stage arrives.
@@ -199,12 +236,12 @@ class Ch6Formula(Ch6Scene):
         self.at("exactly", Indicate(head, color=theme.TEXT, scale_factor=1.06), run_time=1.0)
         self.fill("different", pi, color=theme.PRIME, scale=1.0)
         # "We'll use a slightly different version of the staircase..."
-        head2 = headline("a cleaner version: same steps, new heights", size=34)
+        head2 = headline("A Cleaner Version: Same Steps, New Heights", size=34)
         self.at("different", *swap(head, head2), run_time=0.8)
         self.play(Transform(pi, psi), run_time=1.8)
         self.fill("primes", pi, color=theme.PRIME, scale=1.0)
         # "...but the steps are still at the primes,"
-        self.at("primes", LaggedStart(*[FadeIn(t, scale=0.5) for t in ticks], lag_ratio=0.15), run_time=1.6)
+        self.at("primes", LaggedStart(*[FadeIn(t) for t in ticks], lag_ratio=0.15), run_time=1.6)
         self.play(each(ticks, theme.PRIME, 1.6), run_time=1.0)
         self.fill("four", pi, color=theme.PRIME, scale=1.0)
         # "...plus a few small extra steps at prime powers, like four, eight, and nine."
@@ -224,7 +261,7 @@ class Ch6Formula(Ch6Scene):
 
 
 def formula_extras(ax):
-    head = headline("a cleaner version: same steps, new heights", size=34)
+    head = headline("A Cleaner Version: Same Steps, New Heights", size=34)
     rings = VGroup()
     for n in (4, 8, 9):
         r = VGroup(Circle(radius=0.2, color=theme.HIGHLIGHT, stroke_width=3).move_to(step_mid(ax, n)),
@@ -289,7 +326,7 @@ class Ch6Chord(Ch6Scene):
         self.add(stage, head, rings)
         self.record_anchor("wave_stage", wave_stage(), "start")
         # "But how can smooth waves ever make sharp steps?"
-        q = headline("smooth waves, sharp steps?", size=36)
+        q = headline("Smooth Waves, Sharp Steps?", size=36)
         axes = ch_axes()
         self.play(FadeOut(VGroup(stage, rings)), *swap(head, q), run_time=0.9)
         self.at("sharp", FadeIn(axes[0]), Create(axes[2]), FadeIn(axes[3]), run_time=1.0)
@@ -319,7 +356,7 @@ class Ch6Chord(Ch6Scene):
                   run_time=max(0.5, self.cue("chord") - self.now - 0.05))
         live.clear_updaters()
         # "It's like a chord on a piano: a few pure notes, played together."
-        h2 = headline("a chord: pure notes, played together", size=34)
+        h2 = headline("A Chord: Pure Notes, Played Together", size=34)
         self.at("chord", *swap(q, h2), run_time=0.8)
         notes = VGroup(*[ch_wave(k) for k in range(3)])
         for i, w in enumerate(notes):
@@ -328,7 +365,7 @@ class Ch6Chord(Ch6Scene):
                   run_time=max(0.4, min(1.8, self.cue("each") - self.now - 0.05)))
         self.fill("each", live, color=theme.TEXT)
         # "Each zero gives one wave, and together they build the steps of the primes."
-        h3 = headline("each zero gives one wave", size=34)
+        h3 = headline("Each Zero Gives One Wave", size=34)
         self.at("each", *swap(h2, h3), run_time=0.8)
         self.fill("together", live, notes, color=theme.TEXT)
         self.at("together", FadeOut(VGroup(live, notes, axes)), FadeOut(h3), run_time=0.8)
@@ -397,17 +434,19 @@ class Ch6FirstWave(Ch6Scene):
         self.at("wave", Create(ln), Create(wv), FadeIn(tag), run_time=0.9)
         # "Its height above the center line sets how fast the wave wiggles."
         hl = Text("height of the zero → how fast it wiggles", font_size=22, color=theme.TEXT)
-        hl.move_to([2.6, -0.5, 0])
+        hl.move_to([2.0, -3.15, 0])      # in clear space under the lane, not on the curves
         self.at("height", FadeIn(hl, shift=UP * 0.1), run_time=0.8)
         self.play(Indicate(wv, color=theme.TEXT, scale_factor=1.0), Indicate(zl, color=theme.ZERO, scale_factor=1.15),
                   run_time=1.4)
         self.fill("add", wv, color=WAVE, scale=1.0)
         # "Let's add that wave to the smooth line."
         c1 = approx(ax, 1)
-        ghost = wv.copy()
-        self.at("add", FadeOut(hl), ghost.animate.move_to(c.get_center()).set_opacity(0),
-                Transform(c, c1), Transform(cnt, counter(1)), run_time=1.6)
-        self.remove(ghost)
+        # The wave itself travels up and merges into the line: a copy of it
+        # morphs into the new curve while the line bends into the same shape.
+        ra, new = recount(cnt, 1)
+        self.at("add", FadeOut(hl), *merge(self, wv, c, c1, ra), run_time=1.2)
+        settle(self, cnt, new)
+        self.play(*unghost(self), run_time=0.4)
         self.fill("look", c, color=WAVE, scale=1.0)
         # "Look. The curve starts to bend toward the steps."
         self.at("look", Indicate(c, color=theme.HIGHLIGHT, scale_factor=1.0), run_time=1.2)
@@ -436,18 +475,30 @@ class Ch6MoreWaves(Ch6Scene):
         more = Text("+ more above", font_size=18, color=theme.MUTED).next_to(kb, UP, buff=0.05)
         more.shift(RIGHT * 0.5)
         steps = [("second", 2, [1], 2), ("third", 3, [2], 3), ("fifth", 5, [3, 4], 5)]
+        nxt = {"second": "third", "third": "fifth", "fifth": "ten"}
         for cue, k, idx, w in steps:
-            self.at(cue, Transform(c, approx(ax, k)), Transform(cnt, counter(k)), Transform(wv, lane_wave(ax, w)),
-                    FadeOut(zl) if k == 2 else Indicate(cnt, scale_factor=1.0),
-                    *[Indicate(dots[i], color=theme.ZERO, scale_factor=2.0) for i in idx], run_time=0.8)
+            # The new wave appears in the lane, then travels up into the curve.
+            f = min(1.0, (self.cue(nxt[cue]) - self.cue(cue) - 0.08) / 1.45)
+            self.at(cue, Transform(wv, lane_wave(ax, w)), *([FadeOut(zl)] if k == 2 else []),
+                    *[Indicate(dots[i], color=theme.ZERO) for i in idx], run_time=0.45 * f)
+            ra, new = recount(cnt, k)
+            self.play(*merge(self, wv, c, approx(ax, k), ra), run_time=0.7 * f)
+            settle(self, cnt, new)
+            self.play(*unghost(self), run_time=0.3 * f)
         # "Ten waves. Twenty. One hundred."
-        self.at("ten", Transform(c, approx(ax, 10)), Transform(cnt, counter(10)), FadeOut(VGroup(ln, wv, tag)),
+        ra, new = recount(cnt, 10)
+        self.at("ten", Transform(c, approx(ax, 10)), *ra, FadeOut(VGroup(ln, wv, tag)),
                 LaggedStart(*[Indicate(dots[i], color=theme.ZERO, scale_factor=2.0) for i in range(5, 10)],
                             lag_ratio=0.15), run_time=1.0)
-        self.at("twenty", Transform(c, approx(ax, 20)), Transform(cnt, counter(20)), FadeIn(more),
+        settle(self, cnt, new)
+        ra, new = recount(cnt, 20)
+        self.at("twenty", Transform(c, approx(ax, 20)), *ra, FadeIn(more),
                 LaggedStart(*[Indicate(dots[i], color=theme.ZERO, scale_factor=2.0) for i in range(10, len(dots))],
                             lag_ratio=0.15), run_time=0.85)
-        self.at("hundred", Transform(c, approx(ax, 50)), Transform(cnt, counter(100)), run_time=0.8)
+        settle(self, cnt, new)
+        ra, new = recount(cnt, 100)
+        self.at("hundred", Transform(c, approx(ax, 50)), *ra, run_time=0.8)
+        settle(self, cnt, new)
         self.play(Transform(c, approx(ax, 100)), each(dots, theme.ZERO, 1.6, 0.04), run_time=1.0)
         self.fill("hugs", c, color=WAVE, scale=1.0)
         # "With every zero, the curve hugs the staircase more closely."
@@ -483,7 +534,7 @@ class Ch6Music(Ch6Scene):
         # The zeros become keys.
         self.play(ReplacementTransform(kb[3], ks), run_time=1.0)
         # "This is what people mean by the music of the primes."
-        head = headline("the music of the primes", size=36, color=theme.CRITICAL_LINE)
+        head = headline("The Music of the Primes", size=36, color=theme.CRITICAL_LINE)
         self.at("music", *swap(cnt, head), run_time=0.8)
         self.play(LaggedStart(*[Indicate(k, color=theme.TEXT, scale_factor=1.3) for k in ks], lag_ratio=0.08),
                   run_time=1.6)
@@ -573,7 +624,7 @@ class Ch6Loudness(Ch6Scene):
         wp = wave_plot(100)
         (kb, ax0, psi, ticks), c, cnt = wp
         ks = keys(kb)
-        head = headline("the music of the primes", size=36, color=theme.CRITICAL_LINE)
+        head = headline("The Music of the Primes", size=36, color=theme.CRITICAL_LINE)
         pitch, loud = music_labels(kb)
         y = ks[3].get_y()
         da = DoubleArrow([KEY_X, y + 0.18, 0], [KEY_X + KEY_W / 2, y + 0.18, 0], buff=0, color=theme.HIGHLIGHT,
@@ -604,7 +655,7 @@ class Ch6Loudness(Ch6Scene):
         ghost.move_to([KEY_X + (MU["rogue_beta"] - 0.5) * KEY_W, gy, 0])
         badge = Text("HYPOTHETICAL", font_size=18, color=theme.HIGHLIGHT).next_to(ghost, DOWN, buff=0.2)
         badge.set_x(KEY_X)
-        self.at("rogue", FadeOut(cl), FadeIn(ghost, scale=0.4), FadeIn(badge), run_time=0.8)
+        self.at("rogue", FadeOut(cl), FadeIn(ghost), FadeIn(badge), run_time=0.8)
         self.play(Indicate(ghost, color=theme.ZERO, scale_factor=1.8), run_time=1.0)
         self.fill("faster", ghost, badge, color=theme.HIGHLIGHT, scale=1.15)
         # "Its wave would grow like x to the power zero point seven..."
@@ -618,7 +669,7 @@ class Ch6Loudness(Ch6Scene):
         self.at("drown", Create(oth), on.animate.set_stroke(opacity=0.6), run_time=1.2)
         self.play(Indicate(rg, color=theme.ZERO, scale_factor=1.0), run_time=1.2)
         # "The primes would bunch up and thin out in big, lopsided waves,"
-        head2 = headline("primes would bunch up and thin out", size=34)
+        head2 = headline("Primes Would Bunch Up and Thin Out", size=34)
         even = np.linspace(-4.0, 0.6, 16)
         cl_x = np.concatenate([np.linspace(-4.0, -3.2, 6), np.linspace(-1.4, -0.9, 5), np.linspace(0.2, 0.6, 5)])
         from manim import Dot
@@ -629,7 +680,7 @@ class Ch6Loudness(Ch6Scene):
         self.play(Transform(row, row2), run_time=1.6)
         self.fill("error", row, color=theme.PRIME, scale=1.2)
         # "...and the error in Gauss's guess would be far bigger than a square root."
-        head3 = headline("the error: far bigger than a square root", size=34, color=theme.ZERO)
+        head3 = headline("The Error: Far Bigger than a Square Root", size=34, color=theme.ZERO)
         self.at("error", *swap(head2, head3), run_time=0.8)
         self.play(Indicate(rg, color=theme.ZERO, scale_factor=1.0), run_time=1.0)
         self.play(FadeOut(VGroup(rg, rl, ghost, badge, row, im, head3)), on.animate.set_stroke(opacity=1.0),
@@ -677,7 +728,7 @@ class Ch6Equivalence(Ch6Scene):
         self.motion_window("two_sides", t0, self.now)
         self.fill("same", sz[3], eb[0][2], scale=1.02)
         # "So the two forms of the Riemann hypothesis are really the same statement"
-        head = headline("one statement, seen from two sides", size=34)
+        head = headline("One Statement, Seen from Two Sides", size=34)
         self.at("same", FadeIn(head, shift=DOWN * 0.1), run_time=0.8)
         self.fill("zeros", head, scale=1.03)
         # "All the zeros on the line means all the notes have the same loudness."
@@ -704,7 +755,7 @@ class Ch6Equivalence(Ch6Scene):
         self.play(FadeIn(br[1], shift=DOWN * 0.1), run_time=0.5)
         self.fill("true", br, color=theme.CRITICAL_LINE)
         # "Which leaves only one question. Is it actually true?"
-        qh = headline("Is it actually true?", size=38, color=theme.HIGHLIGHT)
+        qh = headline("Is It Actually True?", size=38, color=theme.HIGHLIGHT)
         qh.move_to(br[1])
         self.at("true", FadeOut(br[1], shift=UP * 0.1), FadeIn(qh, shift=UP * 0.1), run_time=0.7)
         self.play(Indicate(qh, color=theme.HIGHLIGHT, scale_factor=1.08), run_time=max(0.3, self.remaining() - 0.75))

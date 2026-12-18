@@ -50,7 +50,7 @@ class SyncedScene(MovingCameraScene):
         self.total_frames = round(entry["duration"] * self.fps)
         self.frame_no = 0
         self._log = {"scene": sid, "fps": self.fps, "cues": [], "motion": [],
-                     "anchors": {}, "camera": {}, "overlaps": [], "pops": []}
+                     "anchors": {}, "camera": {}, "overlaps": [], "pops": [], "dim": []}
 
     # --- clock ---------------------------------------------------------------
     @property
@@ -85,6 +85,8 @@ class SyncedScene(MovingCameraScene):
         super().play(*anims, run_time=(n - 0.5) / self.fps, **kw)
         self.frame_no += n
         self._check_overlaps()
+        from . import dimcheck
+        dimcheck.track(self, self.now)
 
     def _check_overlaps(self) -> None:
         """After every animation: no text on top of text or under an arrow (QA reads the log)."""
@@ -180,6 +182,9 @@ class SyncedScene(MovingCameraScene):
                             f" frames longer than its narration")
         if self.total_frames:
             self.wait((self.total_frames - self.frame_no) / self.fps)
+        from . import dimcheck
+        dimcheck.track(self, self.now)
+        self._log["dim"] = dimcheck.report(self)
 
     # --- captions ----------------------------------------------------------------
     def caption(self, text: str, cue: str | None = None, *extra, run_time: float = 0.5,

@@ -93,7 +93,7 @@ class Ch2Gauss(SyncedScene):
         # "a teenager named Carl Friedrich Gauss": his portrait, centered first,
         # then it steps into the left column to make room for his work.
         card = gauss_card().move_to(UP * (theme.MAIN_Y - 0.2))
-        age = Text("1792: about 15 years old", font_size=34, color=theme.HIGHLIGHT)
+        age = Text("1792: About 15 Years Old", font_size=34, color=theme.HIGHLIGHT)
         name = age.move_to(UP * theme.TITLE_Y)
         self.at("gauss", FadeIn(card, shift=UP * 0.15), *swap(year, name), run_time=0.8)
         self.play(card.animate.scale(0.85).move_to([-theme.COLUMN_X, theme.MAIN_Y - 0.15, 0]),
@@ -150,7 +150,7 @@ class Ch2Gauss(SyncedScene):
         # "in blocks of a thousand ... by hand": the table, one row per block,
         # each count rolling up as if tallied by hand.
         counts = block_counts()
-        title = headline("primes in each block of 1,000", size=36)
+        title = headline("Primes in Each Block of 1,000", size=36)
         rows = VGroup()
         for i, c in enumerate(counts):
             lab = Text(f"{1000 * i:,} to {1000 * (i + 1):,}", font_size=24, color=theme.MUTED)
@@ -298,7 +298,7 @@ class Ch2Digits(SyncedScene):
         self.at("rarer", LaggedStart(*[Indicate(VGroup(th, p), color=theme.HIGHLIGHT, scale_factor=1.12)
                                        for th, p in zip(three, plus)], lag_ratio=0.35), run_time=1.8)
         # "The chance ... depends on how many digits it has."
-        rule = headline("the chance of a prime depends on the number of digits", size=32)
+        rule = headline("The Chance of a Prime Depends on the Number of Digits", size=32)
         self.at("depends", FadeIn(rule, shift=DOWN * 0.1), run_time=0.7)
         self.play(LaggedStart(*[Indicate(d, color=theme.HIGHLIGHT, scale_factor=1.1) for d in digits],
                               lag_ratio=0.3), run_time=1.6)
@@ -317,7 +317,7 @@ class Ch2Digits(SyncedScene):
         arcs = VGroup(*[h[0] for h in hops])
         self.at("guessed", FadeOut(VGroup(grids, digits, arcs, three, caps, plus, logw)),
                 run_time=0.8)
-        guess = headline("Gauss's guess", color=theme.CURVE, size=36)
+        guess = headline("Gauss's Guess", color=theme.CURVE, size=36)
         self.play(FadeIn(guess, shift=DOWN * 0.1), run_time=0.6)
         self.at("chance", Write(lhs), run_time=1.6)
         self.at("formula", Write(rhs), run_time=1.0)
@@ -376,7 +376,7 @@ class Ch2Density(SyncedScene):
                           for d, dot in zip(dens, dots)])
         t0 = self.cue("actual")
         self.mark_cues(["near", "computer"])
-        self.at("actual", LaggedStart(*[LaggedStart(Create(g), FadeIn(d, scale=0.4), lag_ratio=0.6)
+        self.at("actual", LaggedStart(*[LaggedStart(Create(g), FadeIn(d), lag_ratio=0.6)
                                         for g, d in zip(guides, dots)], lag_ratio=0.55),
                 run_time=self.cue("computer") + 0.6 - t0)
         self.motion_window("measured_dots", t0, self.now)
@@ -448,7 +448,7 @@ class Ch2Area(SyncedScene):
         self.motion_window("density_to_linear", t0, self.now)
         # "the chance of a prime at every point": a probe glides along the curve.
         probe = Dot(dcurve.get_start(), radius=0.08, color=theme.HIGHLIGHT)
-        self.at("point", FadeIn(probe, scale=0.5), run_time=0.3)
+        self.at("point", FadeIn(probe), run_time=0.3)
         self.play(MoveAlongPath(probe, dcurve.copy()), rate_func=linear,
                   run_time=self.cue("howmany") - self.now)
         # "estimate how many primes there are up to x": the right-hand graph.
@@ -494,16 +494,16 @@ class Ch2Area(SyncedScene):
         for m in (fill, tr, walk):
             m.clear_updaters()
         a_lab = Text("area", font_size=26, color=theme.TEXT).move_to(lin.c2p(380_000, 0.03))
-        self.at("area", FadeIn(a_lab, scale=0.8), FadeOut(walk),
+        self.at("area", FadeIn(a_lab), FadeOut(walk),
                 fill.animate.set_fill(opacity=0.55), run_time=0.8)
         self.play(fill.animate.set_fill(opacity=0.35), run_time=0.8)
         # "That area is Gauss's estimate for the staircase."
-        eq = headline("area on the left  =  height on the right", size=32)
+        eq = headline("Area on the Left  =  Height on the Right", size=32)
         self.at("estimate", FadeIn(eq, shift=DOWN * 0.1), Indicate(tr, color=theme.HIGHLIGHT,
                                                                     scale_factor=1.0), run_time=1.2)
         self.play(Indicate(a_lab, color=theme.HIGHLIGHT), run_time=1.0)
         # "It has a name, the logarithmic integral ... think of it as Gauss's curve."
-        name = VGroup(Text("Gauss's curve", font_size=40, color=theme.CURVE),
+        name = VGroup(Text("Gauss's Curve", font_size=40, color=theme.CURVE),
                       Text("(the logarithmic integral)", font_size=24, color=theme.MUTED)
                       ).arrange(DOWN, buff=0.1).move_to(UP * theme.TITLE_Y)
         self.at("name", *swap(eq, name), run_time=0.7)
@@ -662,8 +662,8 @@ class Ch2Pnt(SyncedScene):
         # "For a hundred years, this was only an observation": a bead rides the curve.
         bead = Dot(v[2].get_start(), radius=0.08, color=theme.HIGHLIGHT)
         self.wait_until(0.4)
-        self.play(FadeIn(bead, scale=0.5), run_time=0.3)
-        obs = headline("for 100 years: only an observation", color=theme.MUTED, size=34)
+        self.play(FadeIn(bead), run_time=0.3)
+        obs = headline("For 100 Years: Only an Observation", color=theme.MUTED, size=34)
         self.play(MoveAlongPath(bead, v[2].copy()), rate_func=linear,
                   run_time=self.cue("observation") - self.now)
         self.at("observation", FadeIn(obs, shift=DOWN * 0.1), FadeOut(bead), run_time=0.6)
@@ -723,7 +723,7 @@ class Ch2Pnt(SyncedScene):
         self.play(Indicate(paper[1], color=theme.HIGHLIGHT, scale_factor=1.6), run_time=0.9)
         self.fill("wrong", paper, cap, color=theme.HIGHLIGHT, scale=1.08)
         # "But right in percentage terms can still mean wrong by a lot. So how wrong is the guess?"
-        qq = headline("right in percent ... but how wrong?", size=34)
+        qq = headline("Right in Percent ... but How Wrong?", size=34)
         self.at("wrong", FadeOut(VGroup(paper, cap)), *swap(pnt, qq), run_time=0.9)
         t = self.remaining() - 0.7
         if t > 0.25:

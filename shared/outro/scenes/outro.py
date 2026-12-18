@@ -51,7 +51,7 @@ class Outro(SyncedScene):
 
     def construct(self):
         ring, inner = logo_slot()
-        thanks = Text("Thanks for watching", font_size=36, color=theme.TEXT).move_to([LEFT_X, 2.3, 0])
+        thanks = Text("Thanks for Watching", font_size=36, color=theme.TEXT).move_to([LEFT_X, 2.3, 0])
         sub_t = Text("Subscribe", font_size=30, color=theme.TEXT).next_to(ring, DOWN, buff=0.35)
         slots = VGroup(*[RoundedRectangle(corner_radius=0.12, width=SLOT_W, height=SLOT_H,
                                           color=theme.MUTED, stroke_width=theme.THIN_STROKE)

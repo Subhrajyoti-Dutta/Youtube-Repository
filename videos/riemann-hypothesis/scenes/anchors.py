@@ -86,8 +86,9 @@ def euler_card(**kw):
 
 
 def headline(text, color=None, size=40):
-    """The one headline slot: centered at the top of the frame."""
-    return Text(text, font_size=size, color=color or theme.TEXT).move_to(UP * theme.TITLE_Y)
+    """The one headline slot: centered at the top of the frame. Always title case."""
+    from mathvid.titlecase import title_case
+    return Text(title_case(text), font_size=size, color=color or theme.TEXT).move_to(UP * theme.TITLE_Y)
 
 
 def prime_dot(ax, p, r=0.075):

@@ -198,6 +198,23 @@ def main(path: str, quality: str = "draft") -> bool:
     if not n_pop:
         rep.append("- none")
 
+    # 1e. Staged text left dim (owner, 2026-12-18): fail when the narration names it.
+    rep += ["", "## Text that never lit up", ""]
+    n_dim, n_lines = 0, 0
+    import re as _re
+    for s in tl["scenes"]:
+        said = " ".join(w[0] for w in s.get("words", [])).lower()
+        for d in (logs.get(s["id"]) or {}).get("dim", []):
+            words = _re.findall(r"[a-zA-Z]{4,}", d["text"].lower())
+            named = any(w in said for w in words)
+            n_dim += named
+            n_lines += 1
+            rep.append(f"- {'FAIL' if named else 'WARN'} {s['id']} {d['start']:.1f}-{d['end']:.1f}s: "
+                       f"{d['text'][:50]!r} never brighter than {d['max']:.0%}")
+    fails += n_dim
+    if not n_lines:
+        rep.append("- none")
+
     # 1c. Voice: no sentence read in a different accent, pitch or speed.
     rep += ["", "## Voice consistency (audio/voice_report.md)", ""]
     vr = video.build / "audio" / "voice_report.md"

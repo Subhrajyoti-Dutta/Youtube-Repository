@@ -253,16 +253,16 @@ class Ch3Error(SyncedScene):
         # A bead rides the two (nearly identical) lines out to 100 million.
         bead = Dot(cv.get_start(), radius=0.08, color=theme.HIGHLIGHT)
         self.wait_until(0.2)
-        self.play(FadeIn(bead, scale=0.5), run_time=0.2)
+        self.play(FadeIn(bead), run_time=0.2)
         self.play(MoveAlongPath(bead, cv.copy()), rate_func=linear,
                   run_time=self.cue("percent") - self.now - 0.05)
         # "So Gauss's curve is right in percentage terms."
-        ok = headline("right in percentage terms  ✓", color=theme.CURVE_2, size=34)
+        ok = headline("Right in Percentage Terms  ✓", color=theme.CURVE_2, size=34)
         self.at("percent", FadeIn(ok, shift=DOWN * 0.1), FadeOut(bead), Indicate(cv, color=theme.TEXT,
                                                                   scale_factor=1.0), run_time=1.2)
         self.play(Indicate(ok, color=theme.CURVE_2, scale_factor=1.05), run_time=1.0)
         # "the size of the mistake itself": at this scale the two lines look like one.
-        q = headline("but how big is the mistake itself?", size=34)
+        q = headline("But How Big Is the Mistake Itself?", size=34)
         ring = Circle(radius=0.32, color=theme.HIGHLIGHT, stroke_width=3).move_to(ax.c2p(X_HI, PI[-1]))
         self.at("size", *swap(ok, q), run_time=0.7)
         self.play(Create(ring), run_time=0.7)
@@ -380,9 +380,9 @@ class Ch3Wiggles(SyncedScene):
         self.at("grows", FadeOut(inset), run_time=0.4)
         self.play(Create(env), rate_func=linear, run_time=1.6)
         # "But how fast does it grow?"
-        q = headline("how fast does it grow?", size=34)
+        q = headline("How Fast Does It Grow?", size=34)
         mark = Text("?", font_size=64, color=theme.HIGHLIGHT).move_to([6.45, ax.c2p(X_HI, -700)[1], 0])
-        self.at("fast", *swap(head, q), FadeIn(mark, scale=0.6), run_time=0.7)
+        self.at("fast", *swap(head, q), FadeIn(mark), run_time=0.7)
         # The swing at 25, 50 and 100 million, read off as arrows.
         arrows = VGroup()
         for x in (25_000_000, 50_000_000, 100_000_000):
@@ -564,12 +564,12 @@ class Ch3Sqrt(SyncedScene):
         self.play(ReplacementTransform(corner[0], ev), FadeOut(corner[1:]), run_time=1.2)
         self.play(Indicate(ev[2], color=theme.TEXT, scale_factor=1.0), run_time=1.0)
         # "The Riemann hypothesis, the statement worth a million dollars"
-        h1 = headline("the Riemann hypothesis says:", color=theme.CRITICAL_LINE, size=36)
+        h1 = headline("The Riemann Hypothesis Says:", color=theme.CRITICAL_LINE, size=36)
         prize = Text("$1,000,000", font_size=28, color=theme.PRIME)
         prize.next_to(h1, RIGHT, buff=0.4)
-        self.at("worth", FadeIn(h1, shift=DOWN * 0.1), FadeIn(prize, scale=0.8), run_time=0.6)
+        self.at("worth", FadeIn(h1, shift=DOWN * 0.1), FadeIn(prize), run_time=0.6)
         bead = Dot(ev[2].get_start(), radius=0.08, color=theme.TEXT)
-        self.play(FadeIn(bead, scale=0.5), run_time=0.3)
+        self.play(FadeIn(bead), run_time=0.3)
         self.play(MoveAlongPath(bead, ev[2].copy()), rate_func=linear,
                   run_time=self.cue("grows") - self.now - 0.35)
         # The bead leaves before the view widens (it used to drift across the zoom).
@@ -660,22 +660,22 @@ class Ch3Meaning(SyncedScene):
         coins_row = VGroup(*[coin(str(f), r=0.15) for f in faces]).arrange(RIGHT, buff=0.12)
         coins_row.move_to([LEFT_COL[0], -2.3, 0])
         self.at("notrandom", FadeIn(s_l), FadeIn(s_r), LaggedStart(
-            *[FadeIn(cc, scale=0.6) for cc in coins_row], lag_ratio=0.15), run_time=1.1)
+            *[FadeIn(cc) for cc in coins_row], lag_ratio=0.15), run_time=1.1)
         # "They are completely determined.": the primes up to 60, always the same.
         nl = Line([RIGHT_COL[0] - 2.8, -2.45, 0], [RIGHT_COL[0] + 2.8, -2.45, 0], color=theme.MUTED,
                   stroke_width=theme.THIN_STROKE)
         ps = [p for p in PRIMES if p <= 60]
         px = lambda v: nl.get_start()[0] + 5.6 * v / 60  # noqa: E731
         dots = VGroup(*[Dot([px(p), -2.45, 0], radius=0.06, color=theme.PRIME) for p in ps])
-        h1 = headline("every prime is completely determined", size=34)
+        h1 = headline("Every Prime Is Completely Determined", size=34)
         self.at("determined", FadeIn(h1, shift=DOWN * 0.1), Create(nl), run_time=0.6)
-        self.play(LaggedStart(*[FadeIn(d, scale=0.4) for d in dots], lag_ratio=0.2), run_time=2.2)
+        self.play(LaggedStart(*[FadeIn(d) for d in dots], lag_ratio=0.2), run_time=2.2)
         self.play(Indicate(dots, color=theme.PRIME, scale_factor=1.3), run_time=0.9)
         # "...they stray from Gauss's prediction no more than random coin flips stray."
-        h2 = headline("they stray from Gauss's curve...", size=34)
+        h2 = headline("They Stray from Gauss's Curve...", size=34)
         self.at("stray", *swap(h1, h2), Indicate(eb[0][2], color=theme.TEXT, scale_factor=1.0),
                 run_time=1.2)
-        h3 = headline("...no more than coin flips stray from the middle", size=34)
+        h3 = headline("...No More than Coin Flips Stray from the Middle", size=34)
         self.at("coins", *swap(h2, h3), Indicate(fan[1], color=theme.TEXT, scale_factor=1.0),
                 run_time=1.2)
         self.play(Indicate(fan[2], color=theme.TEXT, scale_factor=1.0),
@@ -695,7 +695,7 @@ class Ch3Meaning(SyncedScene):
         self.at("clumps", *[d.animate.move_to([px(x), -2.45, 0]).set_color(theme.ZERO)
                             for d, x in zip(dots, cx)], run_time=0.9)
         # "The primes are as evenly spread as they could possibly be."
-        h4 = headline("as evenly spread as they could possibly be", size=34)
+        h4 = headline("As Evenly Spread as They Could Possibly Be", size=34)
         self.at("evenly", *swap(h3, h4), FadeOut(bad), FadeOut(bad_lab),
                 *[d.animate.move_to([px(p), -2.45, 0]).set_color(theme.PRIME) for d, p in zip(dots, ps)],
                 run_time=0.9)
@@ -723,7 +723,7 @@ class Ch3Check(SyncedScene):
         ev, bd = eb
         ax, zero, tr = ev
         # "Let's test it."
-        h1 = headline("the test: up to 100 million", size=34)
+        h1 = headline("The Test: Up to 100 Million", size=34)
         self.at("test", FadeIn(h1, shift=DOWN * 0.1), FadeOut(tr), FadeOut(bd), run_time=0.6)
         # "Here's the error"
         self.at("theerror", Create(tr), rate_func=linear, run_time=1.4)
@@ -743,7 +743,7 @@ class Ch3Check(SyncedScene):
             return Text(f"checked up to {int(round(n))} million", font_size=22,
                         color=theme.TEXT).move_to([0, 2.3, 0]).align_to([left_x, 0, 0], LEFT)
         reach = always_redraw(checked)
-        self.at("hundredmillion", FadeIn(bead, scale=0.5), FadeIn(reach), run_time=0.2)
+        self.at("hundredmillion", FadeIn(bead), FadeIn(reach), run_time=0.2)
         self.play(MoveAlongPath(bead, tr.copy()), rate_func=linear, run_time=2.0)
         reach.clear_updaters()
         self.play(FadeIn(ok, shift=UP * 0.1), FadeOut(bead), run_time=0.5)
@@ -753,7 +753,7 @@ class Ch3Check(SyncedScene):
                                  color=theme.TEXT, stroke_width=2)
         badge = VGroup(frame, tag).move_to([-3.9, 1.65, 0])
         nap = Text("not a proof", font_size=22, color=theme.ZERO).next_to(badge, DOWN, buff=0.15)
-        self.at("evidence", FadeIn(badge, scale=0.9), run_time=0.6)
+        self.at("evidence", FadeIn(badge), run_time=0.6)
         self.play(FadeIn(nap, shift=UP * 0.08), run_time=0.6)
         # "Numbers can fool you, and in number theory they famously have."
         warn = VGroup(warning_sign(), Text("numbers can fool you", font_size=22, color=theme.HIGHLIGHT))
@@ -763,7 +763,7 @@ class Ch3Check(SyncedScene):
             self.play(Indicate(warn[0], color=theme.HIGHLIGHT, scale_factor=1.3), run_time=1.0)
         self.play(Indicate(badge, color=theme.TEXT, scale_factor=1.05), run_time=1.0)
         # "So we need to understand why this boundary should hold."
-        h2 = headline("why should the boundary hold?", size=34)
+        h2 = headline("Why Should the Boundary Hold?", size=34)
         self.at("why", *swap(h1, h2), FadeOut(VGroup(badge, nap, warn, ok, reach)), run_time=0.8)
         self.play(Indicate(bd[1], color=theme.TEXT, scale_factor=1.0), run_time=1.4)
         self.play(Indicate(blab, color=theme.CRITICAL_LINE, scale_factor=1.06), run_time=1.0)
@@ -773,7 +773,7 @@ class Ch3Check(SyncedScene):
         veil = dim_veil(0.9)
         zeta = MathTex(r"\zeta", font_size=180, color=theme.CRITICAL_LINE).move_to(UP * 0.7)
         zcap = Text("Riemann's zeta function", font_size=32, color=theme.TEXT).next_to(zeta, DOWN, buff=0.3)
-        self.at("function", FadeIn(veil), FadeOut(h2), FadeOut(blab), FadeIn(zeta, scale=0.6),
+        self.at("function", FadeIn(veil), FadeOut(h2), FadeOut(blab), FadeIn(zeta),
                 run_time=1.0)
         self.play(FadeIn(zcap, shift=UP * 0.1), run_time=0.6)
         self.play(Indicate(zeta, color=theme.HIGHLIGHT), run_time=1.6)

@@ -56,8 +56,8 @@ class IntroPrimes(SyncedScene):
         tiles = VGroup(*[tile(n) for n in range(1, 31)]).arrange_in_grid(3, 10, buff=0.12)
         tiles.move_to(UP * (theme.MAIN_Y - 0.2))
         T = {n: tiles[n - 1] for n in range(1, 31)}
-        title = headline("The prime numbers", theme.PRIME)
-        self.at("here", LaggedStart(*[FadeIn(t, scale=0.8) for t in tiles], lag_ratio=0.03),
+        title = headline("The Prime Numbers", theme.PRIME)
+        self.at("here", LaggedStart(*[FadeIn(t) for t in tiles], lag_ratio=0.03),
                 FadeIn(title, shift=DOWN * 0.15), run_time=0.9)
         for word, p in [("two", 2), ("three", 3), ("five", 5), ("seven", 7), ("eleven", 11),
                         ("thirteen", 13)]:
@@ -110,7 +110,7 @@ class IntroPrimes(SyncedScene):
         bonds = VGroup(*[Line(atoms[i].get_right(), atoms[i + 1].get_left(), color=theme.PRIME,
                               stroke_width=3) for i in range(2)])
         self.at("molecules", Indicate(T[12], color=theme.HIGHLIGHT),
-                LaggedStart(*[FadeIn(a, scale=0.4) for a in atoms], lag_ratio=0.3),
+                LaggedStart(*[FadeIn(a) for a in atoms], lag_ratio=0.3),
                 FadeIn(eq), run_time=1.0)
         self.play(Create(bonds), run_time=0.5)
         mol.add(bonds)
@@ -140,7 +140,7 @@ class IntroPrimes(SyncedScene):
         self.motion_window("tiles_to_line", self.cue("innocent"), self.cue("innocent") + 1.1)
 
         # "where is the next one": a question mark hops from number to number.
-        ask = headline("Where is the next one?")
+        ask = headline("Where Is the Next One?")
         qx = ValueTracker(13.0)
 
         def hop():
@@ -159,7 +159,7 @@ class IntroPrimes(SyncedScene):
         # "pop up wherever they like": an irregular rhythm on purpose.
         self.at("pop", FadeOut(q), FadeOut(ask, shift=UP * 0.15), run_time=0.3)
         for d, dt in zip(new, (0.15, 0.3, 0.12, 0.45, 0.2, 0.15, 0.35)):
-            self.play(FadeIn(d, scale=0.3), run_time=dt)
+            self.play(FadeIn(d), run_time=dt)
         self.hold(10)
         line = VGroup(ax.x_axis, *[line_dots[p] for p in first], *new)
         self.record_anchor("prime_line", line, "end")
@@ -194,7 +194,7 @@ class IntroStakes(SyncedScene):
 
         # The portrait arrives in the center, then takes the left column.
         card = riemann_card().move_to(UP * (theme.MAIN_Y - 0.4))
-        self.at("riemann", FadeIn(card[0], scale=0.94), FadeIn(card[1], shift=UP * 0.1),
+        self.at("riemann", FadeIn(card[0]), FadeIn(card[1], shift=UP * 0.1),
                 run_time=1.0)
         paper, glow, ptitle = paper_column()
         pages, lines = paper
@@ -215,7 +215,7 @@ class IntroStakes(SyncedScene):
                        ).arrange(DOWN, buff=0.12).move_to(card).set_x(0)
         self.play(Circumscribe(lines[5], color=theme.HIGHLIGHT, buff=0.05),
                   run_time=max(0.3, self.cue("likely") - self.now - 0.05))
-        self.at("likely", FadeIn(quote, scale=0.9), run_time=0.7)
+        self.at("likely", FadeIn(quote), run_time=0.7)
         # "set it aside": the paper tilts and dims.
         self.at("aside", VGroup(paper, glow, ptitle).animate.rotate(-0.12).shift(RIGHT * 0.6 + DOWN * 0.5)
                 .fade(0.6), rate_func=rate_functions.ease_in_out_sine, run_time=2.6)
@@ -293,7 +293,7 @@ class IntroPromise(SyncedScene):
         self.play(LaggedStart(*[Indicate(w, color=theme.HIGHLIGHT)
                                 for w in words], lag_ratio=0.3), run_time=2.4)
         # Underneath the vocabulary: the real question.
-        ask = headline("How evenly are the primes spread out?")
+        ask = headline("How Evenly Are the Primes Spread Out?")
         self.at("evenly", LaggedStart(*[FadeOut(w, shift=DOWN * 1.0) for w in words], lag_ratio=0.1),
                 FadeIn(ask, shift=DOWN * 0.15), run_time=1.2)
         ps = [p for p in PRIMES if p <= 40]
@@ -320,7 +320,7 @@ class IntroPromise(SyncedScene):
         wave = always_redraw(lambda: FunctionGraph(
             lambda x: y0 + 0.4 * np.sin(2.0 * x - phase.get_value()), x_range=[x0, x1],
             color=theme.CURVE, stroke_width=theme.STROKE))
-        music = headline("A hidden music")
+        music = headline("A Hidden Music")
         self.at("music", FadeOut(gaps), FadeIn(wave), Transform(ask, music), run_time=0.8)
         phase.add_updater(lambda m, dt: m.increment_value(4.0 * dt))
         self.add(phase)

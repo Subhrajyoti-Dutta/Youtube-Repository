@@ -139,7 +139,7 @@ class Ch1Staircase(SyncedScene):
 
 
 def question_card():
-    return headline("Do primes ever run out?", theme.HIGHLIGHT)
+    return headline("Do Primes Ever Run Out?", theme.HIGHLIGHT)
 
 
 class Ch1Irregular(SyncedScene):
@@ -157,11 +157,11 @@ class Ch1Irregular(SyncedScene):
         self.mark_cues(["upclose"])
         d11, d13 = v[0].c2p(11, v[0].y_range[0]), v[0].c2p(13, v[0].y_range[0])
         br = Brace(Line(d11, d13), UP, color=theme.HIGHLIGHT)
-        self.caption("two steps close together", "pair", Create(br), run_time=0.6)
+        self.caption("Two Steps Close Together", "pair", Create(br), run_time=0.6)
         self.at("eleven", Flash(d11, color=theme.PRIME), run_time=0.5)
         self.play(Flash(d13, color=theme.PRIME), run_time=0.5)
         t0 = self.cue("stretch")
-        self.caption("sometimes a long flat stretch: no primes", "stretch", FadeOut(br), run_time=0.3)
+        self.caption("Sometimes a Long Flat Stretch: No Primes", "stretch", FadeOut(br), run_time=0.3)
         mid = morph_window(self, (8, 16), (0, 1000), run_time=1.4, current=v)
         v = morph_window(self, (0, 1000), (884, 910), run_time=1.6, current=mid)
         self.motion_window("glide_to_gap", t0, self.now)
@@ -187,7 +187,7 @@ class Ch1Irregular(SyncedScene):
         for i, g in enumerate(gap):
             self.play(FadeIn(g), cnt.animate.set_value(i + 1), run_time=0.09)
         self.fill("question", cnt_lab, color=theme.HIGHLIGHT, m=0.4)
-        self.caption("a question for you", "question", FadeOut(gap), FadeOut(cnt), FadeOut(cnt_lab),
+        self.caption("A Question for You", "question", FadeOut(gap), FadeOut(cnt), FadeOut(cnt_lab),
                      FadeOut(names), run_time=0.5)
         t0 = self.cue("further")
         self.mark_cues(["further"])
@@ -229,10 +229,10 @@ class Ch1Infinite(SyncedScene):
         self.at("ago", FadeIn(who), FadeIn(now_lab), run_time=0.5)
         self.play(Create(span), rate_func=rate_functions.ease_in_out_sine, run_time=2.2)
         self.play(FadeIn(then_lab, shift=LEFT * 0.1), run_time=0.4)
-        self.caption("the proof fits in one breath", "breath",
+        self.caption("The Proof Fits in One Breath", "breath",
                      FadeOut(VGroup(span, now_lab, then_lab)), run_time=0.5)
         lst = MathTex("2", ",", "3", ",", "5", font_size=60, color=theme.PRIME).move_to(UP * 0.4)
-        self.caption("take any list of primes", "list", FadeIn(lst, shift=DOWN * 0.2), run_time=0.6)
+        self.caption("Take Any List of Primes", "list", FadeIn(lst, shift=DOWN * 0.2), run_time=0.6)
         prod = MathTex(r"2 \times 3 \times 5", "=", "30", font_size=60).move_to(UP * 0.4)
         prod[0].set_color(theme.PRIME)
         self.at("multiply", FadeTransform(lst, prod), run_time=0.8)
@@ -243,12 +243,12 @@ class Ch1Infinite(SyncedScene):
         lst = plus
         rems = VGroup(*[MathTex(rf"31 \div {p}", r"\;\to\;", r"\text{remainder } 1", font_size=36)
                         for p in (2, 3, 5)]).arrange(DOWN, buff=0.2).next_to(lst, DOWN, buff=0.5)
-        self.caption("divide by any prime on the list: remainder 1", "remainder",
+        self.caption("Divide by Any Prime on the List: Remainder 1", "remainder",
                      LaggedStart(*[FadeIn(r, shift=RIGHT * 0.2) for r in rems], lag_ratio=0.5),
                      run_time=1.6)
         self.at("anyprime", LaggedStart(*[Indicate(r[2], color=theme.HIGHLIGHT) for r in rems],
                                          lag_ratio=0.4), run_time=1.2)
-        self.caption("so 31's prime building blocks are not on the list", "blocks",
+        self.caption("So 31's Prime Building Blocks Are Not on the List", "blocks",
                      Circumscribe(lst[-1], color=theme.HIGHLIGHT), run_time=1.0)
         new = MathTex("2", ",", "3", ",", "5", ",", "31", font_size=60, color=theme.PRIME).move_to(UP * 0.4)
         self.at("missing", FadeOut(rems), FadeTransform(lst, new), run_time=0.9)
@@ -383,8 +383,8 @@ class Ch1Question(SyncedScene):
         curve.set_points_smoothly([ax.c2p(x, y) for x, y in zip(g["x"][::50], g["li"][::50]) if x >= 2])
         dashed = DashedVMobject(curve, num_dashes=40).set_stroke(opacity=0.9)
         # Two questions, one centered block above the graph.
-        q1 = Text("1.  What is this smooth curve?", font_size=30, color=theme.CURVE)
-        q2 = Text("2.  How far does the staircase stray from it?", font_size=30,
+        q1 = Text("1.  What Is This Smooth Curve?", font_size=30, color=theme.CURVE)
+        q2 = Text("2.  How Far Does the Staircase Stray from It?", font_size=30,
                   color=theme.HIGHLIGHT)
         qs = VGroup(q1, q2).arrange(DOWN, aligned_edge=LEFT, buff=0.18)
         qs.move_to(UP * (theme.TITLE_Y - 0.15))

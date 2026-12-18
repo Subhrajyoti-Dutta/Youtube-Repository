@@ -6,7 +6,7 @@ Status words the narrator must say are in the text: "proved", "nobody could
 prove (for 167 years)", "checked by computer", "claimed, machine-checked, not yet understood".
 -->
 
-# chapter: The question worth a million dollars
+# chapter: The Question Worth a Million Dollars
 ## scene: intro_primes
 [[here]]Here are the [[primes]]prime numbers. [[two]]Two, [[three]]three, [[five]]five, [[seven]]seven, [[eleven]]eleven, [[thirteen]]thirteen. Numbers that [[split]]can't be split into smaller whole numbers [[multiplied]]multiplied together. Every other whole number is [[built]]built out of them, the way [[molecules]]molecules are built out of atoms.
 
@@ -22,7 +22,7 @@ Here is what I find [[wonderful]]wonderful about it. Underneath all the [[scary]
 
 Let's [[start]]start the way mathematicians always start. By [[counting]]counting. [[pause 3.5]]
 
-# chapter: Counting primes
+# chapter: Counting Primes
 ## scene: ch1_staircase
 Let's [[walk]]walk along the number line and keep a [[running]]running count of how many primes we have passed. At [[one]]one, we've seen none. At [[two]]two, our count [[stepsup]]steps up to one. At [[three]]three, two. [[four]]Four is not prime, so the count [[flat]]stays flat. [[five]]Five, three primes. [[seven]]Seven, four.
 
@@ -44,7 +44,7 @@ And as we zoom out, [[surprising]]something surprising happens. The messy stairc
 ## scene: ch1_question
 So now we have [[two]]two questions. What is that [[curve]]smooth curve? And how far does the real staircase [[stray]]stray from it? The [[first]]first question was answered more than a century ago. The [[second]]second question is [[rh]]the Riemann hypothesis. [[pause 3.5]]
 
-# chapter: Gauss's guess
+# chapter: Gauss's Guess
 ## scene: ch2_gauss
 Around the year 1792, a teenager named [[gauss]]Carl Friedrich Gauss was doing something that sounds [[boring]]incredibly boring. He was [[counting]]counting primes, in [[blocks]]blocks of a thousand numbers at a time, by hand, from tables. He [[pattern]]noticed a pattern.
 
@@ -72,7 +72,7 @@ For a hundred years, this was only an [[observation]]observation. Then, in [[yea
 
 And here is a [[twist]]twist we'll come back to. [[both]]Both proofs relied on [[riemann]]the ideas from Riemann's paper. But right in percentage terms can still mean [[wrong]]wrong by a lot. So how wrong is the guess, really? [[pause 3.5]]
 
-# chapter: How wrong is the guess?
+# chapter: How Wrong Is the Guess?
 ## scene: ch3_error
 So Gauss's curve is right in [[percent]]percentage terms. But mathematicians want more. They want to know [[size]]the size of the mistake itself. Let's take [[take]]the real staircase, [[subtract]]subtract Gauss's curve, and look only at [[left]]what's left over. That leftover is [[error]]the error.
 
@@ -97,7 +97,7 @@ Think about what that means. The primes are [[notrandom]]not random. They are [[
 ## scene: ch3_check
 Let's [[test]]test it. Here's [[theerror]]the error, and here is [[boundary]]the boundary the Riemann hypothesis predicts. Up to [[hundredmillion]]a hundred million, the error stays inside. That is [[evidence]]numerical evidence, not a proof. Numbers can [[fool]]fool you, and in number theory they famously have. So we need to understand [[why]]why this boundary should hold. To find out, we need to meet [[function]]Riemann's strange function. And to meet it, we need to start with a much older idea, from the mathematician [[euler]]Leonhard Euler. [[pause 3.5]]
 
-# chapter: Euler's bridge
+# chapter: Euler's Bridge
 ## scene: ch4_sums
 Let's add up some fractions. [[one]]One, plus [[half]]a half, plus [[third]]a third, plus [[quarter]]a quarter, and so on [[forever]]forever. Does this sum [[settle]]settle down to some number, or does it [[grow]]grow forever?
 
@@ -124,7 +124,7 @@ This is [[bridge]]the bridge. On one side, [[whole]]all the whole numbers, which
 
 Euler only ever turned the dial to [[line]]ordinary numbers on a line. Riemann's big idea was to let the dial go [[new]]somewhere new. [[pause 3.5]]
 
-# chapter: Riemann's map
+# chapter: Riemann's Map
 ## scene: ch5_plane
 Here is the one new ingredient we need. Normally, numbers [[line]]live on a line. But by Riemann's time, mathematicians had learned to use numbers that live on a [[plane]]flat plane, like points on a map. You can go [[rightleft]]right and left, as usual, but you can also go [[updown]]up and down. These are called [[complex]]complex numbers. For this video, all you need to know is that you can [[add]]add and multiply points on this map, and everything works out [[consistent]]consistently.
 
@@ -156,7 +156,7 @@ And now I can tell you the Riemann hypothesis in its original form. It says that
 
 [[whole]]That's it. That's the whole statement. But I promised you it was about [[primes]]primes, and about [[roots]]square roots. So what do these points on a map have to do with the [[staircase]]staircase of primes? This is the [[beautiful]]most beautiful part. [[pause 3.5]]
 
-# chapter: The music of the primes
+# chapter: The Music of the Primes
 ## scene: ch6_formula
 Riemann discovered something astonishing. The [[zeros]]zeros of the zeta function can be used to [[build]]build the prime staircase. [[exactly]]Exactly. We'll use a slightly [[different]]different version of the staircase, one that makes the formula cleaner, but the steps are still [[primes]]at the primes, plus a few small extra steps at prime powers, like [[four]]four, [[eight]]eight, and [[nine]]nine.
 
@@ -183,7 +183,7 @@ But imagine a single [[rogue]]rogue zero, sitting off the line, at say zero poin
 ## scene: ch6_equivalence
 So the two forms of the Riemann hypothesis are really the [[same]]same statement, seen from two sides. All the [[zeros]]zeros on the line means all the notes have the [[loudness]]same loudness. And all the same loudness means the primes [[stray]]stray from Gauss's curve no more than coin flips do. One is a statement about a [[map]]map. The other is a statement about [[counting]]counting. Riemann's formula is the [[bridge]]bridge between them. Which leaves only one question. Is it [[true]]actually true? [[pause 3.5]]
 
-# chapter: The complete picture
+# chapter: The Complete Picture
 ## scene: ch7_evidence
 Here is what [[know]]we know.
 

@@ -35,7 +35,7 @@ ENCODER = ["--video-codec", "libx264", "--pixel-format", "yuv444p",
            "--encoder-option", "qp=0", "--encoder-option", "preset=ultrafast",
            "--encoder-option", "threads=2", "--max-inflight-encoders", "2"]
 # Library files a scene's pixels depend on (render/assemble/music do not).
-SCENE_LIBS = ["synced.py", "theme.py", "anchors.py", "components.py", "media.py", "emphasis.py", "overlap.py"]
+SCENE_LIBS = ["synced.py", "theme.py", "anchors.py", "components.py", "media.py", "emphasis.py", "overlap.py", "dimcheck.py", "titlecase.py"]
 
 
 def discover(video: Video) -> dict[str, tuple[Path, str]]:

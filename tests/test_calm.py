@@ -18,7 +18,7 @@ def test_scenes_use_calm_emphasis():
         assert "ScaleInPlace" not in s and "FocusOn" not in s, f
         if re.search(r"\b(Indicate|Wiggle)\(", s):
             assert "from mathvid.emphasis import" in s, f"{f.name} uses manim's zooming Indicate"
-        assert not re.search(r"FadeIn\([^()]*scale=(1\.[1-9]|[2-9])", s), f
+        assert not re.search(r"FadeIn\([^()]*scale=", s), f   # no grow-in or shrink-in either
 
 
 def test_calm_indicate_never_scales():
