@@ -2,8 +2,8 @@
 The Riemann Hypothesis: pop-science script, draft 1.
 Target: about 28 minutes plus the shared outro (~4,000 words at ~145 words/min).
 Animation cues ([[name]]) are added at the storyboard stage.
-Status words the narrator must say are in the text: "proved", "nobody has
-proved", "checked by computer", "a cartoon".
+Status words the narrator must say are in the text: "proved", "nobody could
+prove (for 167 years)", "checked by computer", "claimed, machine-checked, not yet understood".
 -->
 
 # chapter: The question worth a million dollars
@@ -15,7 +15,7 @@ They [[simple]]look simple. And yet, if I ask you a very [[innocent]]innocent qu
 ## scene: intro_stakes
 In [[year]]1859, a German mathematician named [[riemann]]Bernhard Riemann wrote an [[paper]]eight page paper about counting primes. Buried in the middle of it was [[sentence]]a single sentence. He said a certain statement was [[likely]]"very likely" true, and that he had [[aside]]set it aside after a few quick attempts to prove it.
 
-[[later]]More than a hundred and sixty years later, [[unproved]]nobody has proved it. [[pause 3.0]] It is called [[rh]]the Riemann hypothesis. There is a [[prize]]one million dollar prize for solving it, and many mathematicians consider it [[important]]the most important open problem in all of mathematics.
+[[later]]For more than a hundred and sixty years, [[unproved]]nobody could prove it. [[pause 3.0]] It is called [[rh]]the Riemann hypothesis. There is a [[prize]]one million dollar prize for solving it, and many mathematicians consider it [[important]]the most important open problem in all of mathematics. [[until]]Until, maybe, now. Stay to the end, and I'll tell you [[news]]what happened in 2026.
 
 ## scene: intro_promise
 Here is what I find [[wonderful]]wonderful about it. Underneath all the [[scary]]scary vocabulary, the Riemann hypothesis is a statement about [[evenly]]how evenly the primes are spread out. It says that the primes, [[wild]]as wild as they look, are hiding a kind of [[music]]music. And by the end of this video, you will be able to [[see]]see that music, and [[understand]]understand exactly what the hypothesis claims, without needing anything beyond [[school]]school math.
@@ -70,7 +70,7 @@ Let's put Gauss's curve next to [[together]]the real staircase. Up to a [[millio
 ## scene: ch2_pnt
 For a hundred years, this was only an [[observation]]observation. Then, in [[year]]1896, two mathematicians, [[hadamard]]Jacques Hadamard and [[poussin]]Charles de la Vallée Poussin, [[proved]]independently proved that Gauss was right. As you go [[further]]further out, the [[percent]]percentage error of Gauss's curve shrinks towards zero. This is a [[theorem]]theorem now, called the prime number theorem. [[pause 1.0]]
 
-And here is a [[twist]]twist we'll come back to. [[both]]Both proofs relied on [[riemann]]the ideas from Riemann's paper. [[pause 3.5]]
+And here is a [[twist]]twist we'll come back to. [[both]]Both proofs relied on [[riemann]]the ideas from Riemann's paper. But right in percentage terms can still mean [[wrong]]wrong by a lot. So how wrong is the guess, really? [[pause 3.5]]
 
 # chapter: How wrong is the guess?
 ## scene: ch3_error
@@ -131,20 +131,20 @@ Here is the one new ingredient we need. Normally, numbers [[line]]live on a line
 ## scene: ch5_colors
 So Riemann asked: what happens if we set the [[dial]]dial s to a point on the map, instead of a point on the line?
 
-Every point we [[feed]]feed in gives back another point. That's [[hard]]hard to draw, so here's a trick. We'll [[color]]color each input point by where its output lands. Each [[direction]]direction gets its own color, and the [[brightness]]brightness shows how far away from the center it lands.
+Every point we [[feed]]feed in gives back another point. That's [[hard]]hard to show in one picture, so here's a trick. We draw a [[grid]]grid of lines on the input map, and let the zeta function [[carry]]carry every line to where its outputs land. The straight grid [[bends]]bends into a new shape, and that shape is the picture of the function.
 
 ## scene: ch5_wall
-On the [[right]]right-hand part of the map, the sum settles down, and we get a smooth, calm picture. But as we [[left]]move left towards the vertical line [[one]]through one, the sum [[stops]]stops settling down. Past that line, [[broken]]Euler's sum simply doesn't work. It's like the map [[runs_out]]runs out.
+On the [[right]]right-hand part of the map, the sum settles down, and the grid lands on smooth, calm curves. But as we [[left]]move left towards the vertical line [[one]]through one, the sum [[stops]]stops settling down, and the lines fly off. Past that line, [[broken]]Euler's sum simply doesn't work. It's like the map [[runs_out]]runs out.
 
 ## scene: ch5_continue
 But here is something special about functions like this one. Their picture is so [[rigid]]rigid that if you know it on any [[small]]small region, there is only [[one]]one smooth way to continue it. It's a bit like seeing [[circle]]part of a perfect circle. You know exactly [[rest]]where the rest of it goes.
 
-Riemann found that [[unique]]unique continuation, and with it, the zeta function is defined on the [[whole]]whole map, except for [[pole]]one single point. The new part is [[notsum]]not given by Euler's sum anymore. This picture is a [[cartoon]]cartoon of the idea. The real thing needs careful mathematics, but the result is a [[theorem]]theorem.
+Riemann found that [[unique]]unique continuation. The lines carry on smoothly past the wall, and the zeta function is defined on the [[whole]]whole map, except for [[pole]]one single point. The new part is [[notsum]]not given by Euler's sum anymore. The real proof needs [[careful]]careful mathematics, but the result is a [[theorem]]theorem.
 
 ## scene: ch5_zeros
-Now, on this full map, we look for very special places: the points where the zeta function gives [[zero]]exactly zero. On our colored map, those are the points where [[meet]]every color meets.
+Now, on this full map, we look for very special places: the points where the zeta function gives [[zero]]exactly zero. Those are the inputs that land [[meet]]right on the center of the output map.
 
-There are some [[easy]]easy ones, on the left, at [[two]]negative two, [[four]]negative four, [[six]]negative six, and so on. Those are called the [[trivial]]trivial zeros, and they're well understood.
+Riemann also found a [[mirror]]remarkable rule, a kind of mirror. It ties the value of zeta at any point s to its value at [[reflect]]one minus s, the point reflected through one half. [[formula]]Here it is. You don't need every piece. Look at [[sine]]this sine. A sine wave crosses zero again and again, and this one is zero at [[two]]negative two, [[four]]negative four, [[six]]negative six, and so on. So at those points, the whole right side is [[vanish]]zero, and so is zeta. On the positive side, [[cancel]]another piece blows up exactly where the sine is zero, and the two cancel out. The zeros on the left are called the [[trivial]]trivial zeros, and they're well understood.
 
 ## scene: ch5_strip
 But the interesting zeros all live in a [[band]]narrow band, between zero and one. And here is the strange thing. Every single one we've ever found sits [[line]]exactly on the center line of that band, the vertical line through [[half]]one half.
@@ -178,24 +178,27 @@ And now everything clicks together. A zero sitting [[online]]on the center line,
 But imagine a single [[rogue]]rogue zero, sitting off the line, at say zero point seven. Its wave would grow like [[faster]]x to the power zero point seven, much faster than a square root. As we go [[further]]further out, that one note would [[drown]]drown out all the others. The primes would [[bunch]]bunch up and thin out in big, lopsided waves, and the [[error]]error in Gauss's guess would be far bigger than a square root.
 
 ## scene: ch6_equivalence
-So the two forms of the Riemann hypothesis are really the [[same]]same statement, seen from two sides. All the [[zeros]]zeros on the line means all the notes have the [[loudness]]same loudness. And all the same loudness means the primes [[stray]]stray from Gauss's curve no more than coin flips do. One is a statement about a [[map]]map. The other is a statement about [[counting]]counting. Riemann's formula is the [[bridge]]bridge between them. [[pause 3.5]]
+So the two forms of the Riemann hypothesis are really the [[same]]same statement, seen from two sides. All the [[zeros]]zeros on the line means all the notes have the [[loudness]]same loudness. And all the same loudness means the primes [[stray]]stray from Gauss's curve no more than coin flips do. One is a statement about a [[map]]map. The other is a statement about [[counting]]counting. Riemann's formula is the [[bridge]]bridge between them. Which leaves only one question. Is it [[true]]actually true? [[pause 3.5]]
 
 # chapter: The complete picture
 ## scene: ch7_evidence
-So, is it true? Here is what [[know]]we know.
+Here is what [[know]]we know.
 
-We know there are [[hardy]]infinitely many zeros on the line. That was proved in 1914 by G H Hardy. We know that [[fortyone]]more than forty one percent of all the zeros are on the line. That's also proved. And [[trillion]]computers have checked every zero up to a height of three trillion, rigorously. That's [[twelve]]more than twelve trillion zeros, and every single one is [[online]]exactly on the line.
+We know there are [[hardy]]infinitely many zeros on the line. That was proved in 1914 by G H Hardy. We know that [[fortyone]]more than forty one percent of all the zeros are on the line. That was proved much later, in 2020. And [[trillion]]computers have checked every zero up to a height of three trillion, rigorously. That's [[twelve]]more than twelve trillion zeros, and every single one is [[online]]exactly on the line.
 
 ## scene: ch7_not_proof
 But a check, however large, is [[notproof]]not a proof. There are [[infinite]]infinitely many zeros, and three trillion is nothing compared to infinity. Number theory has been [[fooled]]fooled before. For a long time, every check suggested that Gauss's curve [[over]]always overestimates the number of primes. In 1914, [[littlewood]]John Littlewood proved that this [[fails]]eventually fails, at numbers far beyond anything anyone has checked.
 
-So the Riemann hypothesis remains a [[conjecture]]conjecture. A very [[supported]]well-supported one, but still a conjecture.
+So for a century and a half, the Riemann hypothesis remained a [[conjecture]]conjecture. A very [[supported]]well-supported one, but still a conjecture.
 
 ## scene: ch7_why_care
 Why does it matter? [[hundreds]]Hundreds of results in mathematics begin with the words, [[assume]]assume the Riemann hypothesis. If it's [[true]]true, they all become theorems at once. Proving it would also tell us, in a precise way, that the primes contain [[structure]]no hidden structure beyond what we already see.
+
+## scene: ch7_news
+In [[nov]]November 2026, mathematician [[alpoge]]Levent Alpöge, working with Anthropic's AI [[claude]]Claude, posted a proof of the Riemann hypothesis and of its [[cousin]]cousin for Dirichlet L-functions. It's written in [[lean]]Lean, a language computers check line by line. In [[dec]]December, OpenAI posted a claimed proof of the version for [[dedekind]]Dedekind zeta functions. The computer [[checks]]checks passed. But [[understands]]no one fully understands these proofs yet, they haven't been [[peer]]peer reviewed, and the [[prize]]prize hasn't been awarded. For now the honest label is: [[claimed]]claimed, [[machine]]machine-checked, [[notyet]]not yet understood.
 
 ## scene: ch7_recap
 Let's put the [[whole]]whole picture together. The primes look [[wild]]wild up close. From [[far]]far away, they follow Gauss's smooth curve, and that's a theorem. The real question is how far they [[wander]]wander from it. [[euler]]Euler's zeta function links the primes to all the whole numbers. Riemann extended it to the [[map]]whole map, and found that its zeros are [[notes]]notes that build the primes. If every zero sits on the [[line]]center line, every note grows at the same gentle rate, and the primes are as [[even]]evenly spread as coin flips. [[rh]]That's the Riemann hypothesis.
 
 ## scene: ch7_close
-A [[sentence]]single sentence, written in 1859, that nobody has managed to prove. [[maybe]]Maybe someone watching this will be the one who finally does.
+A [[sentence]]single sentence, written in 1859, that nobody could prove for a hundred and sixty seven years. Now a proof may finally exist, and the work of understanding it has [[begun]]only just begun. [[maybe]]Maybe someone watching this will be one of the people who finally explains why it's true.

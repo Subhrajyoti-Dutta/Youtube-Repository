@@ -119,3 +119,34 @@ Rules:
   FadeIn of a mobject whose opacity was set to 0 stays invisible.
 - A "breathing" pulse must change pixels: same colour at scale 1.0 is a still
   frame to the viewer and to QA. Use a small scale (1.06) or another colour.
+
+## A sentence in a different accent (2026-12-18)
+
+What happened: the Multilingual voice decided "No hidden conspiracy, no secret
+bias, no surprising clumps" was not English and read it with a thick accent.
+Nothing in our checks listened to the voice.
+
+Rules:
+- English-only voice (`en-US-AndrewNeural`).
+- Narration writes a voice report; QA fails when pitch, range, speed or voice
+  colour jump together in one sentence.
+
+## Overlaps the owner found before I did (2026-12-18)
+
+What happened: "21.300" sat on top of the "never stops" label, a circle was
+not centred on π²/6, ζ(s) was plain text, primes vanished mid-product, and
+the chapter 5 colour patches flickered. My frame review missed them.
+
+Rules:
+- An automatic overlap check runs after every animation of every scene and
+  fails QA; it is not a substitute for looking, but it catches what tired eyes
+  miss.
+- Things the narration still talks about stay on screen.
+- Prefer calm line drawings over colour maps; a picture that changes every
+  frame (patches swapping places) reads as flicker.
+
+## A fact that drifted (2026-12-18)
+
+What happened: chapter 7 credited the 41% result to the wrong source. Every
+named result now carries its authors and year on screen, checked against
+research/claims.md.

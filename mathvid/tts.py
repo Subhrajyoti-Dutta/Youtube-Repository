@@ -17,7 +17,7 @@ import numpy as np
 
 from . import audio
 
-DEFAULT_VOICE = "en-US-AndrewMultilingualNeural"
+DEFAULT_VOICE = "en-US-AndrewNeural"
 DEFAULT_RATE = "-4%"
 
 

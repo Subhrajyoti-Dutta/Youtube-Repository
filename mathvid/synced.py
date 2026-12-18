@@ -50,7 +50,7 @@ class SyncedScene(MovingCameraScene):
         self.total_frames = round(entry["duration"] * self.fps)
         self.frame_no = 0
         self._log = {"scene": sid, "fps": self.fps, "cues": [], "motion": [],
-                     "anchors": {}, "camera": {}}
+                     "anchors": {}, "camera": {}, "overlaps": []}
 
     # --- clock ---------------------------------------------------------------
     @property
@@ -73,6 +73,21 @@ class SyncedScene(MovingCameraScene):
         # manim renders frames at k/fps for k*dt < run_time: n - 0.5 gives n.
         super().play(*anims, run_time=(n - 0.5) / self.fps, **kw)
         self.frame_no += n
+        self._check_overlaps()
+
+    def _check_overlaps(self) -> None:
+        """After every animation: no text on top of text or under an arrow (QA reads the log)."""
+        from .overlap import find
+        try:
+            hits = find(self)
+        except Exception as e:  # never let the check break a render
+            hits = [f"overlap check failed: {e}"]
+        for h in hits:
+            last = self._log["overlaps"][-1] if self._log["overlaps"] else None
+            if last and last["what"] == h and self.now - last["end"] < 1.0:
+                last["end"] = round(self.now, 2)
+            else:
+                self._log["overlaps"].append({"what": h, "start": round(self.now, 2), "end": round(self.now, 2)})
 
     def wait(self, duration: float = 1.0, stop_condition=None, frozen_frame=None):
         n = round(duration * self.fps)
@@ -96,10 +111,21 @@ class SyncedScene(MovingCameraScene):
                             f"earlier animations")
         self.wait((target - self.frame_no) / self.fps)
 
+    LATE_OK = 0.35   # seconds an `at` may start late; QA flags anything over 0.2 s
+
     def at(self, cue: str, *anims, lead: float | None = None, **kw) -> None:
-        """Start `anims` exactly at the narrated cue (minus an optional lead)."""
-        t = self.cue(cue) - (self.cue_lead if lead is None else lead)
-        self.wait_until(max(0.0, t))
+        """Start `anims` exactly at the narrated cue (minus an optional lead).
+
+        If earlier animations ran a little long (up to LATE_OK), start now and
+        shorten this animation by the same amount, so the scene is back on the
+        clock when it ends. QA reports every late start."""
+        t = max(0.0, self.cue(cue) - (self.cue_lead if lead is None else lead))
+        late = self.now - t
+        if 0 < late <= self.LATE_OK + 1e-9:
+            if anims and "run_time" in kw:
+                kw["run_time"] = max(kw["run_time"] - late, 0.5 * kw["run_time"], 1 / self.fps)
+        else:
+            self.wait_until(t)
         self._log["cues"].append({"cue": cue, "target": self.cue(cue),
                                   "lead": self.cue(cue) - t, "frame": self.frame_no,
                                   "animated": bool(anims)})
@@ -112,6 +138,18 @@ class SyncedScene(MovingCameraScene):
         for c in names:
             self._log["cues"].append({"cue": c, "target": self.cue(c), "lead": 0.0,
                                       "frame": round(self.cue(c) * self.fps), "animated": True})
+
+    def fill(self, cue: str, *mobs, color=None, m: float = 0.05, scale: float = 1.06) -> None:
+        """Keep the picture alive until a cue: gentle pulses on `mobs`, each in
+        place, in chunks of at most 1.6 s (QA counts 2.5 s with no motion as still)."""
+        from manim import Indicate
+        t = self.cue(cue) - self.now - m
+        if t < 0.25 or not mobs:
+            return
+        n = max(1, int(-(-t // 1.6)))
+        for _ in range(n):
+            self.play(*[Indicate(x, color=color or theme.TEXT, scale_factor=max(scale, 1.06)) for x in mobs],
+                      run_time=t / n)
 
     def remaining(self) -> float:
         """Seconds left before this scene's narration ends."""

@@ -185,7 +185,14 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
   (`theme.TITLE_Y`). Counters and readouts live in that slot too, never in a
   random corner. Nothing in the subtitle band.
 - Labels attach to the thing they name (a curve's name next to the curve).
-- Nothing overlaps anything else, ever (insets go into empty space).
+- Nothing overlaps anything else, ever (insets go into empty space). Checked
+  automatically after every animation (`mathvid/overlap.py`); QA fails on any
+  overlap of text, formulas, numbers or arrows (owner, 2026-12-18).
+- All mathematics is LaTeX (MathTex/Tex): every formula, every ζ(s), π²/6,
+  numbers in readouts, tables and axis labels. Plain words stay Text.
+- No bright colour maps. For complex functions use a calm 3Blue1Brown-style
+  grid transformation: thin lines in a muted palette, input plane on the
+  left, output plane on the right (owner, 2026-12-18).
 - Numbers that count up stay centered while they change.
 - Motion is smooth and continuous: a walker never stops and starts at each
   number; a zoom does not stop halfway and restart.
@@ -200,6 +207,20 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
   No narration and no subtitles over it; it is the chapter's musical breath.
 - Built once for every video (`mathvid/chapter_title.py`); spec in
   `shared/style/VISUAL_STYLE.md`. Turn off per video with `[titles] enabled = false`.
+
+## Between chapters (owner, 2026-12-18)
+
+- Each chapter ends on a natural question or idea that makes the next chapter
+  necessary. Never announce the next chapter; let the story ask for it.
+- A real pause around every title card: about 1.4 s after the last word,
+  the card, then about 1 s before the next chapter's first word (about 6 s
+  word to word).
+
+## Pronunciation (owner, 2026-12-18)
+
+- Names of people are said the way they are said in their language
+  (Lebesgue, Riemann, Hadamard, de la Vallée Poussin, Alpöge, ...). Add every
+  new name to `shared/style/pronunciation.toml`.
 
 ## Working with the owner
 

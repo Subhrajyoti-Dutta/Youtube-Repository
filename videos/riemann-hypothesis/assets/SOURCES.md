@@ -18,3 +18,14 @@ Pending: Leonhard Euler.png (portrait of Leonhard Euler, to be supplied by
 the owner). Until it is in `Potraits/`, his name card is shown without a
 picture (scenes/anchors.py, `euler_card`); once it is there, move this line
 into the list above with the file name in backticks.
+
+## 2026 news (chapter 7, "News from 2026")
+
+- Riemann hypothesis, Wikipedia: https://en.wikipedia.org/wiki/Riemann_hypothesis
+- Extended Riemann hypothesis, Wikipedia: https://en.wikipedia.org/wiki/Extended_Riemann_hypothesis
+- On the Wire, daily update 13 December 2026 (OpenAI's Lean proof for Dedekind
+  zeta functions): https://onthewire.ai/article/daily-update-13-december-2026-openai-posts-a-lean-proof-it-says-establishes-the-
+
+Shown as a claim, not a theorem: Alpöge with Claude (20 November 2026, RH and
+GRH for Dirichlet L-functions, Lean); OpenAI (12 December 2026, ERH for
+Dedekind zeta functions, Lean). Not peer reviewed, no prize awarded.

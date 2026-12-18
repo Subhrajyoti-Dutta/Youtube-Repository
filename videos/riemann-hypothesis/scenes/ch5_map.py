@@ -1,44 +1,35 @@
 """Chapter 5: Riemann's map.
 
-The map is drawn at one unit per unit: the input s = a + b i sits at
-P(a, b) = (a + 1, b - 0.15). It spans Re -7..5 and Im -2.45..2.45, so it fills
-the frame between the headline slot and the subtitle band. Every colored
-picture is computed by math/07_map.py (real values of the zeta function, or of
-Euler's sum cut off after N terms); the scenes only place them.
+The owner asked (2026-12-18) for a calm grid picture instead of a coloured map:
+a grid of lines in the input plane s (left panel) is carried by zeta to its
+image in the output plane (right panel). Every line is computed by
+math/09_grid.py with mpmath; the scenes only place the points.
 
 Scenes and the states they hand on:
   ch5_plane     -> map_axes()      the empty map: grid, two axes, numbers
-  ch5_colors    -> colors_end()    right part colored (Re > 1.2), the legend
-  ch5_wall      -> wall_end()      Euler's sum up to the wall at 1
-  ch5_continue  -> full_map()      the whole map (plus the THEOREM headline)
-  ch5_zeros     -> zeros_end()     the map with the trivial zeros
-  ch5_strip     -> strip_top()     high up the strip, zeros on the line
+  ch5_colors    -> colors_end()    two panels, the grid right of 1 and its picture
+  ch5_wall      -> wall_end()      the wall at 1, left of it shaded
+  ch5_continue  -> full_map()      the continued grid on the whole map
+  ch5_zeros     -> zeros_end()     the mirror formula and the trivial zeros
+  ch5_strip     -> strip_top()     the center line climbed to 40, and its picture
   ch5_statement                    the strip (left) and the staircase (right)
 """
-from pathlib import Path
-
 import numpy as np
-from manim import (DL, DOWN, DR, LEFT, PI, RIGHT, UL, UP, UR, Arrow, BackgroundRectangle, Circle, Create,
-                   CurvedArrow, DashedLine, DashedVMobject, Dot, FadeIn, FadeOut, GrowArrow,
-                   GrowFromCenter, Group, ImageMobject, Indicate, LaggedStart, Line, MathTex,
-                   MoveAlongPath, Rectangle, ReplacementTransform, RoundedRectangle, Square, Text, ValueTracker, VGroup,
-                   VMobject, always_redraw, linear, smooth, there_and_back)
-from manim.utils.color import rgb_to_color
+from manim import (DL, DOWN, DR, LEFT, ORIGIN, PI, RIGHT, UL, UP, UR, Arc, Arrow, Circle, Create,
+                   CurvedArrow, DashedLine, DashedVMobject, Dot, FadeIn, FadeOut, Flash, GrowArrow,
+                   GrowFromCenter, Indicate, LaggedStart, Line, MathTex, Rectangle, Square,
+                   SurroundingRectangle, Text, Transform, TransformFromCopy, ValueTracker, VGroup,
+                   VMobject, always_redraw, smooth)
 
 from anchors import data, headline, window_view
 from mathvid import theme
 from mathvid.synced import SyncedScene
 
-DATA = Path(__file__).resolve().parent.parent / "data"
-M = data("map")
 GAMMAS = data("zeros")["zeros_imag"]
 MAP_Y0 = -0.15
-RE0, RE1 = M["full"]["re"]
-IM0, IM1 = M["full"]["im"]
+RE0, RE1 = -7.0, 5.0        # the big map of ch5_plane
+IM0, IM1 = -2.45, 2.45
 ACCENT = theme.CRITICAL_LINE           # the dial s (as in chapter 4)
-LEGEND_C = np.array([5.55, 1.45, 0])   # the output plane, top right
-LEGEND_W = 1.5
-EULER_SUM = r"1 + \frac{1}{2^s} + \frac{1}{3^s} + \frac{1}{4^s} + \cdots"
 
 
 def P(re, im=0.0):
@@ -51,35 +42,6 @@ def swap(old, new):
             FadeIn(new, shift=UP * 0.2, rate_func=lambda t: smooth(max(0.0, 2 * t - 1)))]
 
 
-def backed(m, opacity=0.8):
-    """A label that stays readable on top of the colored map."""
-    return VGroup(BackgroundRectangle(m, color=theme.BACKGROUND, fill_opacity=opacity, buff=0.1), m)
-
-
-def image(name, re, im):
-    img = ImageMobject(str(DATA / name))
-    img.stretch_to_fit_width(re[1] - re[0])
-    img.stretch_to_fit_height(im[1] - im[0])
-    img.move_to((P(re[0], im[0]) + P(re[1], im[1])) / 2)
-    return img
-
-
-def map_image():
-    return image("map_full.png", M["full"]["re"], M["full"]["im"])
-
-
-def sum_image(n):
-    return image(f"map_sum_{n}.png", M["sums"]["re"], M["sums"]["im"])
-
-
-def cover(edge, left=RE0):
-    """Dark paint over the map from `left` to the vertical line Re = edge."""
-    x0, x1 = P(left)[0] - 0.05, P(edge)[0]
-    r = Rectangle(width=max(x1 - x0, 1e-3), height=IM1 - IM0 + 0.06, stroke_width=0,
-                  fill_color=theme.BACKGROUND, fill_opacity=1)
-    return r.move_to([(x0 + x1) / 2, P(0, 0)[1], 0])
-
-
 # --- the map's axes -----------------------------------------------------------------
 def real_axis():
     line = Line(P(RE0), P(RE1), color=theme.MUTED, stroke_width=theme.THIN_STROKE)
@@ -88,7 +50,7 @@ def real_axis():
                      for v in vals])
     labels = VGroup()
     for v in vals:
-        t = Text(str(v).replace("-", "−"), font_size=18, color=theme.TEXT)
+        t = MathTex(str(v), font_size=24, color=theme.TEXT)
         t.move_to(P(v, -0.3))
         t.set_stroke(theme.BACKGROUND, width=4, background=True)
         labels.add(t)
@@ -110,130 +72,6 @@ def map_axes():
     return VGroup(grid(), imag_axis(), real_axis())
 
 
-# --- the legend: the output plane, colored the same way ------------------------------
-def legend(colored=True):
-    w = LEGEND_W
-    frame = RoundedRectangle(corner_radius=0.08, width=w, height=w, color=theme.MUTED,
-                             stroke_width=1.5, fill_color=theme.BACKGROUND, fill_opacity=1)
-    cross = VGroup(Line(LEFT * w / 2, RIGHT * w / 2), Line(DOWN * w / 2, UP * w / 2))
-    cross.set_stroke(theme.MUTED, 1)
-    title = Text("output", font_size=18, color=theme.MUTED).next_to(frame, DOWN, buff=0.08)
-    title.set_stroke(theme.BACKGROUND, 4, background=True)
-    g = Group(frame)
-    if colored:
-        wheel = ImageMobject(str(DATA / "map_wheel.png"))
-        wheel.stretch_to_fit_width(w - 0.06).stretch_to_fit_height(w - 0.06)
-        g.add(wheel)
-    g.add(cross, title)
-    g.move_to(LEGEND_C).shift(DOWN * title.height / 2)
-    return g
-
-
-def legend_point(w):
-    """Where the output value w sits inside the legend (which spans -3..3)."""
-    c = LEGEND_C
-    k = (LEGEND_W - 0.06) / 6.0
-    return np.array([c[0] + k * np.clip(w[0], -3, 3), c[1] + k * np.clip(w[1], -3, 3), 0])
-
-
-def colors_end():
-    """ch5_colors -> ch5_wall: the right part colored, the legend."""
-    return Group(map_image(), cover(1.2), map_axes(), legend())
-
-
-def wall_line():
-    return Line(P(1, IM0), P(1, IM1), color=theme.HIGHLIGHT, stroke_width=5)
-
-
-def wall_label():
-    t = Text("Euler's sum breaks down here", font_size=24, color=theme.HIGHLIGHT)
-    t.next_to(P(1, -1.75), LEFT, buff=0.25)
-    return t
-
-
-def wall_end():
-    """ch5_wall -> ch5_continue: Euler's sum, cut at the wall through 1."""
-    return Group(sum_image(160), cover(1.0), map_axes(), legend(), wall_line(), wall_label())
-
-
-def full_map():
-    """ch5_continue -> ch5_zeros: the whole map."""
-    return Group(map_image(), map_axes(), legend())
-
-
-def theorem_head():
-    a = Text("the full map:", font_size=34, color=theme.TEXT)
-    b = Text("THEOREM", font_size=30, color=theme.CURVE_2)
-    return VGroup(a, b).arrange(RIGHT, buff=0.3).move_to(UP * theme.TITLE_Y)
-
-
-def trivial_dots():
-    return VGroup(*[Dot(P(t), radius=0.1, color=theme.ZERO) for t in M["trivial_zeros"]])
-
-
-def trivial_label():
-    t = Text("trivial zeros: well understood", font_size=24, color=theme.ZERO)
-    return backed(t.move_to(P(-4, -1.05)))
-
-
-def zeros_end():
-    """ch5_zeros -> ch5_strip."""
-    return Group(full_map(), trivial_dots(), trivial_label())
-
-
-# --- the strip ------------------------------------------------------------------------
-TOP_V = 58.0       # the height ch5_strip climbs to
-
-
-def veils(opacity=0.8):
-    l = Rectangle(width=P(0)[0] + 7.2, height=8.2, stroke_width=0, fill_color=theme.BACKGROUND,
-                  fill_opacity=opacity)
-    l.move_to([(-7.2 + P(0)[0]) / 2, 0, 0])
-    r = Rectangle(width=7.2 - P(1)[0], height=8.2, stroke_width=0, fill_color=theme.BACKGROUND,
-                  fill_opacity=opacity)
-    r.move_to([(7.2 + P(1)[0]) / 2, 0, 0])
-    return VGroup(l, r)
-
-
-def edge_covers():
-    """Keep the tall picture inside the map's rectangle while it moves."""
-    top = Rectangle(width=14.6, height=2.0, stroke_width=0, fill_color=theme.BACKGROUND, fill_opacity=1)
-    top.move_to([0, P(0, IM1)[1] + 1.0, 0])
-    bot = Rectangle(width=14.6, height=2.0, stroke_width=0, fill_color=theme.BACKGROUND, fill_opacity=1)
-    bot.move_to([0, P(0, IM0)[1] - 1.0, 0])
-    return VGroup(top, bot)
-
-
-def band_edges():
-    return VGroup(*[DashedLine(P(x, IM0), P(x, IM1), color=ACCENT, stroke_width=2, dash_length=0.12)
-                    for x in (0, 1)])
-
-
-def strip_picture(v):
-    """The tall picture (Re -2..3, Im up to 66), shifted so height v is centered."""
-    img = image("map_strip.png", M["strip"]["re"], M["strip"]["im"])
-    return img.shift(DOWN * v)
-
-
-def strip_marks(v):
-    """What rides along with the tall picture: the center line, the zeros,
-    the height ruler and the first three heights."""
-    line = Line(P(0.5, IM0), P(0.5, M["strip"]["im"][1]), color=ACCENT, stroke_width=3)
-    dots = VGroup(*[Dot(P(0.5, g), radius=0.09, color=theme.ZERO) for g in M["zeros_on_strip"]])
-    ruler = VGroup()
-    for h in range(10, 70, 10):
-        ruler.add(VGroup(Line(P(-0.18, h), P(-0.02, h), color=theme.MUTED, stroke_width=2),
-                         Text(str(h), font_size=20, color=theme.MUTED).next_to(P(-0.18, h), LEFT, buff=0.1)))
-    labels = VGroup(*[Text(f"{g:.2f}", font_size=24, color=theme.ZERO).next_to(P(1.05, g), RIGHT, buff=0.1)
-                      for g in GAMMAS[:3]])
-    return VGroup(line, dots, ruler, labels).shift(DOWN * v)
-
-
-def strip_top():
-    """ch5_strip -> ch5_statement: high up the strip."""
-    return Group(strip_picture(TOP_V), veils(0.93), band_edges(), strip_marks(TOP_V), edge_covers())
-
-
 def strip_zeros(width=1.0, x=0.0, y0=-2.45, y1=2.25, h_max=62.0, ruler=True, zeros=None):
     """The schematic strip: band 0..1 (width `width`), the center line, the
     zeros as red dots, heights 0..h_max squeezed into y0..y1."""
@@ -249,7 +87,7 @@ def strip_zeros(width=1.0, x=0.0, y0=-2.45, y1=2.25, h_max=62.0, ruler=True, zer
     if ruler:
         r = VGroup()
         for h in range(0, int(h_max) + 1, 20):
-            r.add(Text(str(h), font_size=18, color=theme.MUTED).move_to([x - width / 2 - 0.35, y0 + h * sy, 0]))
+            r.add(MathTex(str(h), font_size=22, color=theme.MUTED).move_to([x - width / 2 - 0.35, y0 + h * sy, 0]))
         g.add(r)
     return g
 
@@ -295,6 +133,555 @@ class Ch5Scene(SyncedScene):
             self.play(*[each(x, color, max(scale, 1.4)) if _scattered(x) else
                         Indicate(x, color=color or theme.TEXT, scale_factor=scale) for x in mobs],
                       run_time=t / n)
+
+
+# --- the two panels: input (left) and output (right) ------------------------------------
+G = data("grid")
+K_IN, X_IN = 0.6, -2.5          # input panel: s = a + bi sits at (X_IN + K_IN a, PY + K_IN b)
+K_OUT, X_OUT = 0.75, 3.15       # output panel: w at (X_OUT + K_OUT Re w, PY + K_OUT Im w)
+PY = MAP_Y0
+SRE, SIM = G["window_in"]["re"], G["window_in"]["im"]
+WRE, WIM = G["window_out"]["re"], G["window_out"]["im"]
+V_COL, H_COL = theme.CURVE, theme.CURVE_2   # vertical / horizontal grid lines (muted, thin)
+LINE_W, LINE_OP = 1.8, 0.75
+LABEL_Y = 2.05
+
+
+def PIN(re, im=0.0):
+    return np.array([X_IN + K_IN * re, PY + K_IN * im, 0.0])
+
+
+def POUT(re, im=0.0):
+    return np.array([X_OUT + K_OUT * re, PY + K_OUT * im, 0.0])
+
+
+def num(v, size=22):
+    return MathTex(str(v), font_size=size, color=theme.MUTED)
+
+
+def in_axes():
+    gr = VGroup(*[Line(PIN(x, SIM[0]), PIN(x, SIM[1])) for x in range(int(SRE[0]), int(SRE[1]) + 1)],
+                *[Line(PIN(SRE[0], y), PIN(SRE[1], y)) for y in (-2, -1, 0, 1, 2)]).set_stroke(theme.GRID, 1)
+    ax = Line(PIN(SRE[0]), PIN(SRE[1]), color=theme.MUTED, stroke_width=1.5)
+    ay = Line(PIN(0, SIM[0]), PIN(0, SIM[1]), color=theme.MUTED, stroke_width=1.5)
+    labs = VGroup(*[num(v).move_to(PIN(v, -0.45)) for v in (-6, -4, -2, 0, 2, 4)])
+    labs[3].shift(LEFT * 0.14)
+    title = VGroup(Text("input", font_size=22, color=theme.MUTED),
+                   MathTex("s", font_size=32, color=ACCENT)).arrange(RIGHT, buff=0.12)
+    title.move_to([PIN(-1.5)[0], LABEL_Y, 0])
+    return VGroup(gr, ax, ay, labs, title)
+
+
+def out_axes():
+    gr = VGroup(*[Line(POUT(x, WIM[0]), POUT(x, WIM[1])) for x in range(int(WRE[0]), int(WRE[1]) + 1)],
+                *[Line(POUT(WRE[0], y), POUT(WRE[1], y)) for y in (-2, -1, 0, 1, 2)]).set_stroke(theme.GRID, 1)
+    ax = Line(POUT(WRE[0]), POUT(WRE[1]), color=theme.MUTED, stroke_width=1.5)
+    ay = Line(POUT(0, WIM[0]), POUT(0, WIM[1]), color=theme.MUTED, stroke_width=1.5)
+    labs = VGroup(*[num(v).move_to(POUT(v, -0.4)) for v in (-2, 0, 2, 4)])
+    labs[1].shift(LEFT * 0.14)
+    title = VGroup(Text("output", font_size=22, color=theme.MUTED),
+                   MathTex(r"\zeta(s)", font_size=32, color=theme.TEXT)).arrange(RIGHT, buff=0.12)
+    title.move_to([POUT(1)[0], LABEL_Y, 0])
+    return VGroup(gr, ax, ay, labs, title)
+
+
+def panel_arrow():
+    a = CurvedArrow(np.array([0.05, 0.75, 0]), np.array([1.5, 0.75, 0]), angle=-PI / 4,
+                    color=theme.MUTED, stroke_width=2.5)
+    lab = MathTex(r"\zeta", font_size=34, color=theme.TEXT).next_to(a, UP, buff=0.05)
+    return VGroup(a, lab)
+
+
+def panels():
+    return VGroup(in_axes(), out_axes(), panel_arrow())
+
+
+def path(pts, f, col, w=LINE_W, op=LINE_OP):
+    m = VMobject(stroke_color=col, stroke_width=w, stroke_opacity=op)
+    m.set_points_as_corners([f(a, b) for a, b in pts])
+    return m
+
+
+def clipped(pieces, pad=0.05):
+    """Cut every piece where its image leaves the output window (both the input
+    and the output side, so piece i still matches piece i)."""
+    out = []
+    for p in pieces:
+        run_s, run_w = [], []
+        for a, b in zip(p["s"], p["w"]):
+            if WRE[0] - pad <= b[0] <= WRE[1] + pad and WIM[0] - pad <= b[1] <= WIM[1] + pad:
+                run_s.append(a)
+                run_w.append(b)
+            else:
+                if len(run_s) > 2:
+                    out.append({"s": run_s, "w": run_w})
+                run_s, run_w = [], []
+        if len(run_s) > 2:
+            out.append({"s": run_s, "w": run_w})
+    return out
+
+
+def lines(key):
+    """(input pieces, output pieces) of a grid: same order, so piece i of one
+    morphs into piece i of the other."""
+    ins, outs = VGroup(), VGroup()
+    for ln in G[key]:
+        col = V_COL if ln["kind"] == "v" else H_COL
+        for p in clipped(ln["pieces"]):
+            ins.add(path(p["s"], PIN, col))
+            outs.add(path(p["w"], POUT, col))
+    return ins, outs
+
+
+def carry(ins, outs, lag=0.03):
+    """Every input line travels to where zeta sends it."""
+    return LaggedStart(*[TransformFromCopy(i, o) for i, o in zip(ins, outs)], lag_ratio=lag)
+
+
+def colors_end():
+    """ch5_colors -> ch5_wall: both panels, the grid right of the wall and its picture."""
+    a_in, a_out = lines("grid_a")
+    return VGroup(panels(), a_in, a_out)
+
+
+def wall_line():
+    return DashedLine(PIN(1, SIM[0]), PIN(1, SIM[1]), dash_length=0.1, color=theme.HIGHLIGHT, stroke_width=2.5)
+
+
+def wall_label():
+    return Text("the wall", font_size=22, color=theme.HIGHLIGHT).next_to(PIN(1, SIM[0]), DOWN, buff=0.45)
+
+
+def shade():
+    """Left of the wall: where Euler's sum gives nothing."""
+    x0, x1 = PIN(SRE[0])[0], PIN(1)[0]
+    r = Rectangle(width=x1 - x0, height=PIN(0, SIM[1])[1] - PIN(0, SIM[0])[1], stroke_width=0,
+                  fill_color=theme.BACKGROUND, fill_opacity=0.75)
+    return r.move_to([(x0 + x1) / 2, PY, 0])
+
+
+def wall_end():
+    """ch5_wall -> ch5_continue."""
+    return VGroup(colors_end(), shade(), wall_line(), wall_label())
+
+
+def pole_mark():
+    d = Dot(PIN(1, 0), radius=0.07, color=theme.TEXT)
+    ring = Circle(radius=0.16, color=theme.TEXT, stroke_width=2).move_to(d)
+    return VGroup(d, ring)
+
+
+def full_map():
+    """ch5_continue -> ch5_zeros: the whole grid and its picture; s = 1 is the one missing point."""
+    a_in, a_out = lines("grid_a")
+    b_in, b_out = lines("grid_b")
+    return VGroup(panels(), b_in, b_out, a_in, a_out, pole_mark())
+
+
+def theorem_head():
+    return headline("THEOREM: one smooth way to continue", size=32, color=theme.CURVE_2)
+
+
+MIRROR = r"\zeta(s)", "=", r"2^s\,\pi^{s-1}", r"\sin\!\left(\frac{\pi s}{2}\right)", r"\Gamma(1-s)", r"\zeta(1-s)"
+
+
+def mirror_formula():
+    f = MathTex(*MIRROR, font_size=38)
+    f[0].set_color(ACCENT)
+    f[5].set_color(ACCENT)
+    f[3].set_color(theme.HIGHLIGHT)
+    f[2].set_color(theme.MUTED)
+    f[4].set_color(theme.MUTED)
+    return f.move_to(UP * theme.TITLE_Y)
+
+
+def trivial_dots():
+    return VGroup(*[Dot(PIN(v), radius=0.08, color=theme.ZERO) for v in (-2, -4, -6)])
+
+
+def trivial_label():
+    return Text("trivial zeros", font_size=22, color=theme.ZERO).move_to([PIN(-4)[0], PIN(0, SIM[0])[1] - 0.45, 0])
+
+
+def origin_mark():
+    return VGroup(Dot(POUT(0), radius=0.08, color=theme.ZERO),
+                  Circle(radius=0.2, color=theme.ZERO, stroke_width=2).move_to(POUT(0)))
+
+
+def zeros_end():
+    """ch5_zeros -> ch5_strip: dim picture, the mirror formula, the trivial zeros."""
+    fm = full_map()
+    for m in fm[1:5]:
+        m.set_stroke(opacity=0.18)
+    return VGroup(fm, mirror_formula(), trivial_dots(), trivial_label(), origin_mark())
+
+
+# --- the climb up the center line (ch5_strip) ---------------------------------------------
+CRIT_T = np.array(G["crit"]["t"])
+CRIT_W = np.array(G["crit"]["w"])
+CLIMB_X, CLIMB_Y0, CLIMB_Y1, CLIMB_H = -3.4, -2.3, 2.1, 42.0
+TOP_T = 40.0
+
+
+def climb_y(t):
+    return CLIMB_Y0 + t * (CLIMB_Y1 - CLIMB_Y0) / CLIMB_H
+
+
+def climb_strip():
+    return strip_zeros(width=0.7, x=CLIMB_X, y0=CLIMB_Y0, y1=CLIMB_Y1, h_max=CLIMB_H, zeros=[100.0])
+
+
+def crit_curve(t_max):
+    k = max(2, int(np.searchsorted(CRIT_T, t_max)))
+    m = VMobject(stroke_color=ACCENT, stroke_width=2.2)
+    m.set_points_as_corners([POUT(a, b) for a, b in CRIT_W[:k]])
+    return m
+
+
+def climb_dots(t_max):
+    return VGroup(*[Dot([CLIMB_X, climb_y(g), 0], radius=0.07, color=theme.ZERO) for g in GAMMAS if g <= t_max])
+
+
+def climb_labels():
+    return VGroup(*[MathTex(f"{g:.2f}", font_size=26, color=theme.ZERO).next_to([CLIMB_X + 0.45, climb_y(g), 0], RIGHT, buff=0.1)
+                    for g in GAMMAS[:3]])
+
+
+def strip_top():
+    """ch5_strip -> ch5_statement: the center line climbed to 40, and its picture."""
+    return VGroup(climb_strip(), climb_dots(TOP_T), climb_labels(), out_axes(), crit_curve(TOP_T), origin_mark())
+
+
+# --- ch5_colors -----------------------------------------------------------------------------
+def gap(scene, a, b):
+    return scene.cue(b) - scene.cue(a)
+
+
+class Ch5Colors(Ch5Scene):
+    scene_id = "ch5_colors"
+
+    def construct(self):
+        ma = map_axes()
+        self.add(ma)
+        self.record_anchor("map_axes", map_axes(), "start")
+        ia, oa, arr = panels()
+        # "So Riemann asked: what happens if we set the dial s to a point on the map?"
+        head = headline("Feed in a point. Get back a point.", size=34)
+        self.fill("dial", ma[0], color=theme.MUTED, scale=1.0)
+        self.at("dial", ma.animate.scale(K_IN, about_point=ORIGIN).shift([X_IN - K_IN, PY - K_IN * PY, 0]),
+                run_time=1.2)
+        self.play(FadeOut(ma), FadeIn(ia), FadeIn(oa, shift=LEFT * 0.3), Create(arr[0]), FadeIn(arr[1]),
+                  FadeIn(head, shift=DOWN * 0.1), run_time=1.0)
+        self.fill("feed", arr, scale=1.04)
+        # "Every point we feed in gives back another point."
+        feed = VGroup()
+        anims = []
+        for f in G["feed"]:
+            d = Dot(PIN(*f["s"]), radius=0.08, color=ACCENT)
+            o = Dot(POUT(*f["w"]), radius=0.08, color=theme.TEXT)
+            feed.add(VGroup(d, o))
+        self.at("feed", LaggedStart(*[FadeIn(p[0], scale=0.4) for p in feed], lag_ratio=0.3), run_time=0.8)
+        self.play(LaggedStart(*[TransformFromCopy(p[0], p[1], path_arc=-PI / 5) for p in feed], lag_ratio=0.3),
+                  run_time=min(1.4, self.cue("hard") - self.now - 0.1))
+        self.fill("hard", *[p[1] for p in feed], scale=1.4)
+        # "That's hard to show in one picture": a cloud of points, each flying to its output.
+        a_in, a_out = lines("grid_a")
+        cloud_in, cloud_out = VGroup(), VGroup()
+        for ln in G["grid_a"]:
+            for p in ln["pieces"]:
+                for k in range(8, len(p["s"]), 40):
+                    cloud_in.add(Dot(PIN(*p["s"][k]), radius=0.045, color=ACCENT))
+                    cloud_out.add(Dot(POUT(*p["w"][k]), radius=0.045, color=theme.TEXT))
+        self.at("hard", FadeOut(feed), LaggedStart(*[FadeIn(d, scale=0.4) for d in cloud_in], lag_ratio=0.01),
+                run_time=0.9)
+        self.play(LaggedStart(*[TransformFromCopy(a, b) for a, b in zip(cloud_in, cloud_out)], lag_ratio=0.01),
+                  run_time=min(1.5, self.cue("grid") - self.now - 0.1))
+        self.fill("grid", cloud_out, scale=1.4)
+        # "We draw a grid of lines on the input map ..."
+        head2 = headline("Draw a grid. Carry every line.", size=34)
+        self.at("grid", FadeOut(VGroup(cloud_in, cloud_out)), *swap(head, head2),
+                LaggedStart(*[Create(m) for m in a_in], lag_ratio=0.05), run_time=min(1.6, gap(self, "grid", "carry") - 0.1))
+        self.fill("carry", a_in, scale=1.0)
+        # "... and let the zeta function carry every line to where its outputs land."
+        self.at("carry", carry(a_in, a_out), run_time=min(3.0, gap(self, "carry", "bends") - 0.1))
+        self.fill("bends", a_out, scale=1.0)
+        # "The straight grid bends into a new shape: the picture of the function."
+        head3 = headline("The bent grid is the picture of the function", size=32)
+        self.at("bends", *swap(head2, head3), each(a_out, None, 1.03, 0.02), run_time=1.6)
+        self.play(Indicate(a_out, color=theme.TEXT, scale_factor=1.0), run_time=max(0.3, self.remaining() - 0.75))
+        self.play(FadeOut(head3), run_time=max(0.2, self.remaining() - 0.05))
+        self.record_anchor("colors_end", colors_end(), "end")
+        self.finish()
+
+
+# --- ch5_wall --------------------------------------------------------------------------------
+class Ch5Wall(Ch5Scene):
+    scene_id = "ch5_wall"
+
+    def construct(self):
+        ce = colors_end()
+        self.add(ce)
+        self.record_anchor("colors_end", colors_end(), "start")
+        pan, a_in, a_out = ce
+        # "On the right-hand part of the map, the sum settles down ..."
+        head = headline("Right of 1: Euler's sum settles down", size=32)
+        self.at("right", FadeIn(head, shift=DOWN * 0.1), each(a_out, None, 1.03, 0.02), run_time=1.4)
+        self.fill("left", a_out, scale=1.0)
+        # "But as we move left towards the vertical line through one ..."
+        self.at("left", a_in.animate.set_stroke(opacity=0.25), a_out.animate.set_stroke(opacity=0.25), run_time=0.5)
+        steps = G["wall"]
+        cur_in = VGroup(*[path(p["s"], PIN, ACCENT, 3, 1) for p in clipped(steps[0]["pieces"])])
+        cur_out = VGroup(*[path(p["w"], POUT, ACCENT, 3, 1) for p in clipped(steps[0]["pieces"])])
+        self.play(Create(cur_in), TransformFromCopy(cur_in, cur_out), run_time=0.8)
+        def step_to(st, rt):
+            nin = VGroup(*[path(p["s"], PIN, ACCENT, 3, 1) for p in clipped(st["pieces"])])
+            nout = VGroup(*[path(p["w"], POUT, ACCENT, 3, 1) for p in clipped(st["pieces"])])
+            self.play(Transform(cur_in, nin), Transform(cur_out, nout), run_time=rt)
+
+        first, second = steps[1:4], steps[4:]
+        per = max(0.25, (self.cue("one") - self.now - 0.05) / len(first))
+        for st in first:
+            step_to(st, per)
+        # "... the vertical line through one"
+        wl, wlab = wall_line(), wall_label()
+        self.at("one", Create(wl), FadeIn(wlab), run_time=0.5)
+        per = max(0.25, (self.cue("stops") - self.now - 0.05) / len(second))
+        for st in second:
+            step_to(st, per)
+        # "... the sum stops settling down, and the lines fly off."
+        head2 = headline("At 1, the lines fly off", size=32)
+        self.at("stops", *swap(head, head2), Indicate(cur_out, color=theme.HIGHLIGHT, scale_factor=1.0), run_time=1.0)
+        self.fill("broken", cur_out, color=theme.HIGHLIGHT, scale=1.0)
+        # "Past that line, Euler's sum simply doesn't work." Left of the wall: the sum cut
+        # after 5, 20, 80, 320 terms never settles.
+        sums = G["sums"]["lines"]
+        ns = G["sums"]["ns"]
+        s_in = path([[G["sums"]["re"], y] for y in np.linspace(SIM[0], SIM[1], 40)], PIN, theme.ZERO, 3, 1)
+        s_out = VGroup(*[path(p["w"], POUT, theme.ZERO, 2.5, 1) for p in clipped(sums[0]["pieces"])])
+        cnt = Text(f"terms: {ns[0]}", font_size=22, color=theme.ZERO).move_to([POUT(1)[0], PIN(0, SIM[0])[1] - 0.45 - 0.1, 0])
+        head3 = headline("Left of 1: Euler's sum never settles", size=32)
+        self.at("broken", FadeOut(VGroup(cur_in, cur_out)), *swap(head2, head3), Create(s_in),
+                TransformFromCopy(s_in, s_out), FadeIn(cnt), run_time=0.7)
+        per = max(0.3, (self.cue("runs_out") - 0.05 - self.now) / (len(ns) - 1))
+        for n, ln in zip(ns[1:], sums[1:]):
+            new = VGroup(*[path(p["w"], POUT, theme.ZERO, 2.5, 1) for p in clipped(ln["pieces"])])
+            ncnt = Text(f"terms: {n}", font_size=22, color=theme.ZERO).move_to(cnt)
+            self.play(Transform(s_out, new), Transform(cnt, ncnt), run_time=per)
+        # "It's like the map runs out."
+        sh = shade()
+        q = Text("?", font_size=64, color=theme.MUTED).move_to(PIN(-3, 0.9))
+        self.at("runs_out", FadeOut(VGroup(s_in, s_out, cnt)), FadeIn(sh), FadeIn(q, scale=0.6),
+                a_in.animate.set_stroke(opacity=LINE_OP), a_out.animate.set_stroke(opacity=LINE_OP), run_time=max(0.4, min(0.9, self.remaining() - 0.4)))
+        self.play(FadeOut(head3), FadeOut(q), run_time=max(0.3, self.remaining() - 0.05))
+        self.record_anchor("wall_end", wall_end(), "end")
+        self.finish()
+
+
+# --- ch5_continue ------------------------------------------------------------------------------
+class Ch5Continue(Ch5Scene):
+    scene_id = "ch5_continue"
+
+    def construct(self):
+        we = wall_end()
+        self.add(we)
+        self.record_anchor("wall_end", wall_end(), "start")
+        (pan, a_in, a_out), sh, wl, wlab = we
+        self.fill("rigid", a_out, scale=1.0)
+        # "Their picture is so rigid ..."
+        head = headline("Rigid: a small piece fixes the rest", size=32)
+        self.at("rigid", FadeIn(head, shift=DOWN * 0.1), run_time=0.7)
+        self.fill("small", a_out, scale=1.0)
+        patch = Square(side_length=0.6 * K_IN * 2, color=theme.HIGHLIGHT, stroke_width=2.5).move_to(PIN(2.2, 0.8))
+        self.at("small", Create(patch), run_time=0.7)
+        self.fill("one", patch, color=theme.HIGHLIGHT, scale=1.08)
+        self.at("one", Indicate(patch, color=theme.HIGHLIGHT, scale_factor=1.2), run_time=0.9)
+        self.fill("circle", patch, color=theme.HIGHLIGHT, scale=1.08)
+        # "It's a bit like seeing part of a perfect circle."
+        c0 = PIN(-3.5, 0.2)
+        arc = Arc(radius=0.75, start_angle=-PI / 6, angle=PI / 2, color=theme.TEXT, stroke_width=3).move_arc_center_to(c0)
+        self.at("circle", FadeOut(patch), Create(arc), run_time=0.9)
+        self.fill("rest", arc, scale=1.06)
+        rest = DashedVMobject(Circle(radius=0.75, color=theme.TEXT, stroke_width=2).move_to(c0), num_dashes=30)
+        self.at("rest", Create(rest), run_time=1.2)
+        self.fill("unique", arc, rest, scale=1.04)
+        # "Riemann found that unique continuation. The lines carry on smoothly past the wall."
+        b_in, b_out = lines("grid_b")
+        head2 = headline("Riemann's continuation", size=34)
+        self.at("unique", FadeOut(VGroup(arc, rest, sh)), *swap(head, head2),
+                LaggedStart(*[Create(m) for m in b_in], lag_ratio=0.04), run_time=min(1.6, gap(self, "unique", "whole") - 0.1))
+        self.bring_to_front(a_in)
+        self.play(carry(b_in, b_out), run_time=max(0.5, min(3.0, self.cue("whole") - self.now - 0.1)))
+        # "... defined on the whole map, except for one single point."
+        self.at("whole", each(b_out, None, 1.03, 0.02), FadeOut(wl), FadeOut(wlab), run_time=1.0)
+        self.fill("pole", b_out, scale=1.0)
+        pm = pole_mark()
+        pl = MathTex("s = 1", font_size=28, color=theme.TEXT).next_to(pm, UP, buff=0.12).shift(RIGHT * 0.3)
+        pl.add_background_rectangle(color=theme.BACKGROUND, opacity=0.85, buff=0.05)
+        self.at("pole", FadeIn(pm, scale=0.5), FadeIn(pl), run_time=0.7)
+        self.play(Indicate(pm, color=theme.TEXT, scale_factor=1.4), run_time=min(1.0, max(0.3, self.cue("notsum") - self.now - 0.1)))
+        self.fill("notsum", pm, scale=1.3)
+        # "The new part is not given by Euler's sum anymore."
+        ns = Text("not Euler's sum", font_size=24, color=theme.TEXT).move_to(PIN(-3.5, 1.9))
+        ns.add_background_rectangle(color=theme.BACKGROUND, opacity=0.85, buff=0.08)
+        self.at("notsum", FadeOut(pl), FadeIn(ns, shift=DOWN * 0.1), run_time=0.7)
+        self.fill("careful", b_in, scale=1.0)
+        # "The real proof needs careful mathematics, but the result is a theorem."
+        self.at("careful", FadeOut(ns), Indicate(head2, color=theme.TEXT, scale_factor=1.04), run_time=0.9)
+        self.fill("theorem", head2, scale=1.03)
+        th = theorem_head()
+        self.at("theorem", *swap(head2, th), run_time=0.9)
+        self.play(Indicate(th, color=theme.CURVE_2, scale_factor=1.04), run_time=max(0.3, self.remaining() - 0.05))
+        self.record_anchor("full_map", full_map(), "end")
+        self.finish()
+
+
+# --- ch5_zeros --------------------------------------------------------------------------------------
+class Ch5Zeros(Ch5Scene):
+    scene_id = "ch5_zeros"
+
+    def construct(self):
+        fm, th = full_map(), theorem_head()
+        self.add(fm, th)
+        self.record_anchor("full_map", full_map(), "start")
+        pan, b_in, b_out, a_in, a_out, pm = fm
+        grids = VGroup(b_in, b_out, a_in, a_out)
+        # "...the points where the zeta function gives exactly zero."
+        om = origin_mark()
+        z = MathTex("0", font_size=28, color=theme.ZERO).next_to(om, UL, buff=0.02)
+        self.fill("zero", grids, scale=1.0)
+        self.at("zero", FadeOut(th), grids.animate.set_stroke(opacity=0.3), FadeIn(om, scale=0.5), FadeIn(z), run_time=0.9)
+        self.fill("meet", om, color=theme.ZERO, scale=1.2)
+        # "Those are the inputs that land right on the center of the output map."
+        td = trivial_dots()
+        self.at("meet", LaggedStart(*[FadeIn(d, scale=0.4) for d in td], lag_ratio=0.2), run_time=0.7)
+        fly = td.copy()
+        self.play(LaggedStart(*[d.animate(path_arc=-PI / 4).move_to(POUT(0)) for d in fly], lag_ratio=0.2),
+                  run_time=min(1.4, max(0.4, self.cue("mirror") - self.now - 0.1)))
+        self.remove(fly)
+        self.fill("mirror", om, td, color=theme.ZERO, scale=1.2)
+        # "Riemann also found a remarkable rule, a kind of mirror."
+        mline = DashedLine(PIN(0.5, SIM[0]), PIN(0.5, SIM[1]), dash_length=0.08, color=ACCENT, stroke_width=2.5)
+        half = MathTex(r"\tfrac12", font_size=28, color=ACCENT).next_to(PIN(0.5, SIM[1]), UP, buff=0.06)
+        head = headline("A mirror rule", size=34)
+        self.at("mirror", grids.animate.set_stroke(opacity=0.15), FadeOut(td), Create(mline), FadeIn(half),
+                FadeIn(head, shift=DOWN * 0.1), run_time=1.0)
+        self.fill("reflect", mline, color=ACCENT, scale=1.0)
+        # "It ties zeta at s to zeta at one minus s, the point reflected through one half."
+        s0, s1 = PIN(-2.5, 1.0), PIN(3.5, -1.0)
+        ds, dm = Dot(s0, radius=0.08, color=ACCENT), Dot(s1, radius=0.08, color=ACCENT)
+        ls = MathTex("s", font_size=30, color=ACCENT).next_to(ds, UL, buff=0.05)
+        lm = MathTex("1-s", font_size=30, color=ACCENT).next_to(dm, DR, buff=0.05)
+        self.at("reflect", FadeIn(ds, scale=0.4), FadeIn(ls), run_time=0.5)
+        self.play(TransformFromCopy(ds, dm, path_arc=PI / 2), FadeIn(lm), run_time=min(1.2, max(0.4, self.cue("formula") - self.now - 0.1)))
+        self.fill("formula", ds, dm, color=ACCENT, scale=1.3)
+        # "Here it is."
+        f = mirror_formula()
+        self.at("formula", FadeOut(head, shift=UP * 0.2), FadeIn(f, shift=DOWN * 0.1), run_time=1.0)
+        self.play(Indicate(f[0], color=ACCENT, scale_factor=1.1), Indicate(f[5], color=ACCENT, scale_factor=1.1),
+                  run_time=min(1.2, max(0.3, self.cue("sine") - self.now - 0.1)))
+        self.fill("sine", f, scale=1.02)
+        # "Look at this sine."
+        box = SurroundingRectangle(f[3], buff=0.08, color=theme.HIGHLIGHT, stroke_width=2.5)
+        xs = np.linspace(SRE[0], SRE[1], 400)
+        wave = VMobject(stroke_color=theme.HIGHLIGHT, stroke_width=2.5)
+        wave.set_points_smoothly([PIN(x, 0.9 * np.sin(PI * x / 2)) for x in xs])
+        self.at("sine", Create(box), FadeOut(VGroup(ds, dm, ls, lm)), f[2].animate.set_opacity(0.35),
+                f[4].animate.set_opacity(0.35), run_time=0.7)
+        self.play(Create(wave), run_time=min(2.0, max(0.4, self.cue("two") - self.now - 0.1)))
+        self.fill("two", box, wave, color=theme.HIGHLIGHT, scale=1.06)
+        td = trivial_dots()
+        # "... zero at negative two, negative four, negative six"
+        for i, c in enumerate(("two", "four", "six")):
+            self.at(c, GrowFromCenter(td[i]), Flash(td[i].get_center(), color=theme.ZERO, line_length=0.15,
+                                                    flash_radius=0.2),
+                    run_time=min(0.6, max(0.25, gap(self, c, ("four", "six", "vanish")[i]) - 0.05)))
+        self.fill("vanish", *td, color=theme.ZERO, scale=1.4)
+        # "So at those points, the whole right side is zero, and so is zeta."
+        imp = MathTex(r"\sin = 0", r"\;\Rightarrow\;", r"\zeta(s) = 0", font_size=32)
+        imp[0].set_color(theme.HIGHLIGHT)
+        imp[2].set_color(ACCENT)
+        imp.move_to([PIN(-1.5)[0], PIN(0, SIM[0])[1] - 0.55, 0])
+        self.at("vanish", FadeIn(imp, shift=UP * 0.1), Indicate(f[0], color=theme.ZERO, scale_factor=1.15),
+                run_time=1.2)
+        self.fill("cancel", imp, scale=1.03)
+        # "On the positive side, another piece blows up exactly where the sine is zero."
+        box2 = SurroundingRectangle(f[4], buff=0.08, color=theme.TEXT, stroke_width=2.5)
+        pos = VGroup(*[Circle(radius=0.1, color=theme.TEXT, stroke_width=2).move_to(PIN(v)) for v in (2, 4)])
+        canc = Text("cancel out", font_size=22, color=theme.TEXT).move_to(PIN(3, 1.85))
+        canc.add_background_rectangle(color=theme.BACKGROUND, opacity=0.85, buff=0.05)
+        self.at("cancel", f[4].animate.set_opacity(1.0), Create(box2), FadeIn(pos), FadeIn(canc), FadeOut(imp), run_time=0.9)
+        self.fill("trivial", pos, box2, scale=1.1)
+        # "The zeros on the left are called the trivial zeros, and they're well understood."
+        tl = trivial_label()
+        self.at("trivial", FadeOut(VGroup(box, box2, pos, canc, wave, mline, half)), f[2].animate.set_opacity(1.0),
+                FadeIn(tl, shift=UP * 0.1), each(td, theme.ZERO, 1.6, 0.1), run_time=1.0)
+        self.play(each(td, theme.ZERO, 1.4, 0.15), run_time=max(0.3, self.remaining() - 0.05))
+        self.record_anchor("zeros_end", zeros_end(), "end")
+        self.finish()
+
+
+# --- ch5_strip -------------------------------------------------------------------------------------
+class Ch5Strip(Ch5Scene):
+    scene_id = "ch5_strip"
+
+    def construct(self):
+        ze = zeros_end()
+        self.add(ze)
+        self.record_anchor("zeros_end", zeros_end(), "start")
+        fm, f, td, tl, om = ze
+        pan, b_in, b_out, a_in, a_out, pm = fm
+        ia, oa, arr = pan
+        # "But the interesting zeros all live in a narrow band, between zero and one."
+        band = Rectangle(width=K_IN, height=PIN(0, SIM[1])[1] - PIN(0, SIM[0])[1], stroke_width=0,
+                         fill_color=ACCENT, fill_opacity=0.18).move_to(PIN(0.5, 0))
+        head = headline("the critical strip: between 0 and 1", size=32)
+        self.at("band", FadeOut(VGroup(f, tl, td)), FadeIn(band), FadeIn(head, shift=DOWN * 0.1),
+                VGroup(b_in, b_out, a_in, a_out).animate.set_stroke(opacity=0.1), run_time=1.0)
+        self.fill("line", band, color=ACCENT, scale=1.0)
+        # "Every single one we've ever found sits exactly on the center line"
+        cl = Line(PIN(0.5, SIM[0]), PIN(0.5, SIM[1]), color=ACCENT, stroke_width=3)
+        self.at("line", Create(cl), run_time=0.8)
+        self.fill("half", cl, color=ACCENT, scale=1.0)
+        half = MathTex(r"\tfrac12", font_size=30, color=ACCENT).next_to(cl, UP, buff=0.06)
+        self.at("half", FadeIn(half, shift=DOWN * 0.1), Indicate(cl, color=ACCENT, scale_factor=1.0), run_time=0.6)
+        # Climb the line: on the left the height, on the right where zeta sends it.
+        cs = climb_strip()
+        head2 = headline("climbing the center line", size=32)
+        t0 = self.now
+        self.play(FadeOut(VGroup(ia, arr, b_in, a_in, band, cl, half, pm, b_out, a_out)), *swap(head, head2),
+                  FadeIn(cs), run_time=max(0.4, min(1.0, self.cue("first") - self.now - 0.05)))
+        T = ValueTracker(0.0)
+        walker = always_redraw(lambda: Dot([CLIMB_X, climb_y(T.get_value()), 0], radius=0.09, color=theme.TEXT))
+        curve = always_redraw(lambda: crit_curve(T.get_value()))
+        pen = always_redraw(lambda: Dot(POUT(*CRIT_W[min(len(CRIT_W) - 1, int(np.searchsorted(CRIT_T, T.get_value())))]),
+                                        radius=0.07, color=theme.TEXT))
+        self.add(curve, walker, pen)
+        self.bring_to_front(om)
+        labs = climb_labels()
+        dots = climb_dots(TOP_T)
+
+        def flash(i):
+            return [FadeIn(dots[i], scale=0.4), FadeIn(labs[i], shift=LEFT * 0.1),
+                    Indicate(om, color=theme.ZERO, scale_factor=1.6)]
+
+        # "The first one is about fourteen point one three units up."
+        g = gap(self, "first", "second")
+        self.at("first", T.animate(rate_func=smooth).set_value(GAMMAS[0]), run_time=min(1.8, g - 1.0))
+        self.play(*flash(0), run_time=0.7)
+        # "Then twenty one point zero two. Then twenty five point zero one."
+        for i, c in ((1, "second"), (2, "third")):
+            self.play(T.animate(rate_func=smooth).set_value(GAMMAS[i]), run_time=max(0.3, self.cue(c) - self.now - 0.05))
+            self.at(c, *flash(i), run_time=0.7)
+        self.motion_window("climb", t0, self.now)
+        # "They keep going, forever, climbing the line."
+        self.at("forever", T.animate(rate_func=smooth).set_value(TOP_T), FadeOut(head2),
+                LaggedStart(*[FadeIn(d, scale=0.4) for d in dots[3:]], lag_ratio=0.3),
+                run_time=max(0.5, self.timeline["duration"] - self.cue("forever") - 0.5))
+        for m in (curve, walker, pen):
+            m.clear_updaters()
+        self.play(FadeOut(walker), FadeOut(pen), run_time=max(0.2, self.remaining() - 0.05))
+        self.record_anchor("strip_top", strip_top(), "end")
+        self.finish()
 
 
 # --- ch5_plane --------------------------------------------------------------------------
@@ -355,395 +742,6 @@ class Ch5Plane(Ch5Scene):
         self.finish()
 
 
-# --- ch5_colors --------------------------------------------------------------------------
-class Ch5Colors(Ch5Scene):
-    scene_id = "ch5_colors"
-
-    def construct(self):
-        axes = map_axes()
-        self.add(axes)
-        self.record_anchor("map_axes", map_axes(), "start")
-        feed = M["feed"]
-        s0 = np.array(feed[0]["s"])
-        # The dial s from chapter 4, sitting on the line.
-        knob = VGroup(Dot(P(2), radius=0.12, color=ACCENT),
-                      MathTex("s", font_size=34, color=ACCENT).next_to(P(2), UP, buff=0.15))
-        self.wait_until(0.3)
-        self.play(FadeIn(knob, scale=0.6), Indicate(axes[2][0], color=theme.TEXT, scale_factor=1.0),
-                  run_time=1.2)
-        self.fill("dial", knob, color=ACCENT, scale=1.15)
-        # "...set the dial s to a point on the map, instead of a point on the line?"
-        self.at("dial", knob.animate.move_to(P(*s0) + UP * 0.2), run_time=1.5)
-        self.play(knob.animate(rate_func=there_and_back).shift(RIGHT * 0.6 + DOWN * 0.4), run_time=2.0)
-        self.fill("feed", knob, color=ACCENT, scale=1.15)
-        # "Every point we feed in gives back another point."
-        leg = legend(colored=False)
-        ins = VGroup(*[Dot(P(*f["s"]), radius=0.1, color=ACCENT) for f in feed])
-        outs = VGroup(*[Dot(legend_point(f["w"]), radius=0.06, color=theme.TEXT) for f in feed])
-        arrows = VGroup(*[CurvedArrow(P(*f["s"]) + UR * 0.1, legend_point(f["w"]) + LEFT * 0.08,
-                                      angle=-PI / 4, color=theme.MUTED, stroke_width=2, tip_length=0.15)
-                          for f in feed])
-        self.at("feed", FadeIn(leg), FadeOut(knob[1]), ReplacementTransform(knob[0], ins[0]), run_time=0.7)
-        self.play(Create(arrows[0]), run_time=0.8)
-        self.play(FadeIn(outs[0], scale=0.5), run_time=0.4)
-        self.fill("hard", outs[0], ins[0], scale=1.3)
-        # "That's hard to draw, so here's a trick."
-        self.at("hard", LaggedStart(*[FadeIn(d, scale=0.5) for d in ins[1:]], lag_ratio=0.4), run_time=0.6)
-        self.play(LaggedStart(*[Create(a) for a in arrows[1:]], lag_ratio=0.4),
-                  LaggedStart(*[FadeIn(d, scale=0.5) for d in outs[1:]], lag_ratio=0.4), run_time=1.2)
-        self.play(Indicate(arrows, color=theme.HIGHLIGHT, scale_factor=1.0), run_time=0.4)
-        self.fill("color", arrows, color=theme.HIGHLIGHT, scale=1.0)
-        # "We'll color each input point by where its output lands."
-        legc = legend(colored=True)
-        self.at("color", FadeOut(arrows), FadeIn(legc[1]), run_time=0.8)
-        self.bring_to_front(leg[1], outs)
-        tiles = VGroup(*[Square(0.34, stroke_width=1.5, stroke_color=theme.TEXT,
-                                fill_color=rgb_to_color(np.array(f["rgb"]) / 255), fill_opacity=1)
-                         .move_to(P(*f["s"])) for f in feed])
-        for i in range(3):
-            self.play(Indicate(outs[i], color=theme.TEXT, scale_factor=2.0),
-                      FadeIn(tiles[i], scale=0.5), FadeOut(ins[i]), run_time=0.75)
-        self.fill("direction", tiles, scale=1.1)
-        # "Each direction gets its own color,"
-        c = LEGEND_C
-        k = (LEGEND_W - 0.06) / 6.0
-        ang = ValueTracker(0.0)
-        rad = ValueTracker(2.2)   # never 0: a zero-length hand has no direction
-        hand = always_redraw(lambda: Line(c, c + k * rad.get_value() * np.array(
-            [np.cos(ang.get_value()), np.sin(ang.get_value()), 0]), color=theme.TEXT, stroke_width=3))
-        tip = always_redraw(lambda: Dot(c + k * rad.get_value() * np.array(
-            [np.cos(ang.get_value()), np.sin(ang.get_value()), 0]), radius=0.05, color=theme.TEXT))
-        lab1 = Text("direction → color", font_size=20, color=theme.TEXT)
-        lab2 = Text("distance → brightness", font_size=20, color=theme.TEXT)
-        for lab in (lab1, lab2):
-            lab.next_to(legc[0], LEFT, buff=0.2).set_stroke(theme.BACKGROUND, 4, background=True)
-        self.at("direction", FadeOut(outs), FadeIn(hand), FadeIn(tip), FadeIn(lab1), run_time=0.4)
-        self.play(ang.animate(rate_func=linear).set_value(2 * PI), run_time=self.cue("brightness") - self.now - 0.1)
-        # "...and the brightness shows how far away from the center it lands."
-        rad.set_value(0.05)
-        self.at("brightness", *swap(lab1, lab2), ang.animate.set_value(2 * PI + PI / 5), run_time=0.5)
-        self.play(rad.animate(rate_func=there_and_back).set_value(2.9), run_time=1.3)
-        hand.clear_updaters()
-        tip.clear_updaters()
-        # The coloring sweeps across the right part of the map.
-        img = map_image()
-        e = ValueTracker(RE1)
-        cv = always_redraw(lambda: cover(e.get_value()))
-        self.add(img, cv)
-        self.bring_to_back(cv)
-        self.bring_to_back(img)
-        t0 = self.now
-        self.play(e.animate(rate_func=smooth).set_value(1.2), FadeOut(tiles, rate_func=lambda t: smooth(min(1, 2 * t))),
-                  FadeOut(VGroup(hand, tip, lab2)), run_time=self.timeline["duration"] - self.now - 0.25)
-        self.motion_window("color_sweep", t0, self.now)
-        cv.clear_updaters()
-        self.record_anchor("colors_end", colors_end(), "end")
-        self.finish()
-
-
-# --- ch5_wall ------------------------------------------------------------------------------
-class Ch5Wall(Ch5Scene):
-    scene_id = "ch5_wall"
-
-    def construct(self):
-        img = map_image()
-        sums = [sum_image(n) for n in M["sum_ns"]]
-        for s in sums:
-            s.set_opacity(0)
-        e = ValueTracker(1.2)
-        cv = always_redraw(lambda: cover(e.get_value()))
-        axes, leg = map_axes(), legend()
-        self.add(img, *sums, cv, axes, leg)
-        self.record_anchor("colors_end", colors_end(), "start")
-        # A slider k over the three cut-offs: 0 -> 12 terms, 1 -> 40, 2 -> 160.
-        k = ValueTracker(0.0)
-        shown = ValueTracker(0.0)    # 0: zeta itself, 1: the cut-off sums
-
-        def mix(_):
-            # The lower picture of a pair stays solid and the upper one fades
-            # over it, so a cross-fade never darkens the map.
-            sh, kv = shown.get_value(), k.get_value()
-            base = int(np.clip(np.floor(kv), 0, len(sums) - 1))
-            frac = kv - base
-            for i, s in enumerate(sums):
-                o = 1.0 if i == base else (frac if i == base + 1 else 0.0)
-                s.set_opacity(sh * o if i == base else (sh * o if sh >= 1 else 0.0))
-
-        anchor = VMobject()
-        anchor.add_updater(mix)
-        self.add(anchor)
-        ns = M["sum_ns"]
-        count = always_redraw(lambda: Text(f"the first {ns[int(round(k.get_value()))]} terms", font_size=26,
-                                           color=theme.TEXT).move_to(P(-3.5, 1.65)))
-        head = MathTex(EULER_SUM, font_size=40, color=theme.TEXT).move_to(UP * theme.TITLE_Y)
-        # "On the right-hand part of the map, the sum settles down"
-        self.at("right", FadeIn(head, shift=DOWN * 0.1), shown.animate.set_value(1.0), run_time=1.0)
-        self.add(count)
-        self.play(k.animate.set_value(1.0), run_time=1.6)
-        self.play(k.animate.set_value(2.0), run_time=1.6)
-        calm = Text("more terms, same picture", font_size=24, color=theme.CURVE_2).move_to(P(-3.5, 1.05))
-        self.play(FadeIn(calm, shift=UP * 0.1), Indicate(axes[2], color=theme.TEXT, scale_factor=1.0), run_time=1.0)
-        self.play(k.animate.set_value(0.0), run_time=self.cue("left") - self.now - 0.1)
-        # "But as we move left towards the vertical line through one,"
-        t0 = self.now
-        self.at("left", e.animate.set_value(M["sums"]["re"][0]), FadeOut(calm), k.animate.set_value(1.0),
-                run_time=self.cue("one") - self.cue("left") - 0.1)
-        self.motion_window("towards_the_wall", t0, self.now)
-        wl = wall_line()
-        self.at("one", Create(wl), k.animate.set_value(2.0), run_time=1.0)
-        # "...the sum stops settling down." The strip left of 1 keeps changing.
-        wild = Text("never settles", font_size=26, color=theme.HIGHLIGHT).move_to(P(-2.3, -1.45))
-        warrow = Arrow(wild.get_right(), P(0.55, -1.2), buff=0.1, color=theme.HIGHLIGHT, stroke_width=3,
-                       max_tip_length_to_length_ratio=0.15)
-        self.at("stops", FadeIn(wild), GrowArrow(warrow), k.animate.set_value(0.0), run_time=1.0)
-        self.play(k.animate.set_value(2.0), run_time=1.0)
-        self.play(k.animate.set_value(0.6), run_time=self.cue("broken") - self.now - 0.1)
-        # "Past that line, Euler's sum simply doesn't work."
-        wlab = wall_label()
-        self.at("broken", e.animate.set_value(1.0), k.animate.set_value(2.0), FadeOut(wild), FadeOut(warrow),
-                FadeIn(wlab, shift=RIGHT * 0.1), run_time=1.2)
-        self.play(Indicate(wl, color=theme.HIGHLIGHT, scale_factor=1.0), run_time=1.2)
-        self.fill("runs_out", wlab, color=theme.HIGHLIGHT, scale=1.03)
-        # "It's like the map runs out."
-        count.clear_updaters()
-        self.at("runs_out", FadeOut(head), FadeOut(count), Indicate(wl, color=theme.TEXT, scale_factor=1.0),
-                run_time=max(0.3, self.timeline["duration"] - self.cue("runs_out") - 0.1))
-        anchor.clear_updaters()
-        cv.clear_updaters()
-        self.record_anchor("wall_end", wall_end(), "end")
-        self.finish()
-
-
-# --- ch5_continue ---------------------------------------------------------------------------
-class Ch5Continue(Ch5Scene):
-    scene_id = "ch5_continue"
-
-    def construct(self):
-        img = map_image()
-        sm = sum_image(160)
-        e = ValueTracker(1.0)
-        cv = always_redraw(lambda: cover(e.get_value()))
-        axes, leg, wl, wlab = map_axes(), legend(), wall_line(), wall_label()
-        self.add(img, sm, cv, axes, leg, wl, wlab)
-        self.record_anchor("wall_end", wall_end(), "start")
-        # Quietly swap Euler's sum for zeta itself (the same picture right of the wall).
-        self.wait_until(0.4)
-        self.play(FadeOut(sm), run_time=1.6)
-        self.fill("rigid", wl, color=theme.HIGHLIGHT, scale=1.0)
-        # "Their picture is so rigid that if you know it on any small region,"
-        head = headline("a very rigid picture", size=36)
-        self.at("rigid", FadeIn(head, shift=DOWN * 0.1), run_time=0.8)
-        self.fill("small", head, scale=1.03)
-        sq = Square(0.9, color=theme.TEXT, stroke_width=3).move_to(P(3.0, -1.2))
-        self.at("small", Create(sq), run_time=0.8)
-        self.play(Indicate(sq, color=theme.TEXT, scale_factor=1.1), run_time=1.0)
-        # "...there is only one smooth way to continue it."
-        one = Arrow(sq.get_left(), P(0.4, -1.2), buff=0.05, color=theme.TEXT, stroke_width=4,
-                    max_tip_length_to_length_ratio=0.12)
-        one_l = backed(Text("only one way on", font_size=22, color=theme.TEXT)).next_to(one, UP, buff=0.1)
-        self.at("one", GrowArrow(one), FadeIn(one_l), run_time=1.0)
-        self.fill("circle", one, sq, scale=1.04)
-        # "It's a bit like seeing part of a perfect circle."
-        veil = Rectangle(width=14.6, height=8.2, stroke_width=0, fill_color=theme.BACKGROUND, fill_opacity=0.88)
-        arc_c, arc_r = np.array([0, MAIN_Y_(), 0]), 1.7
-        part = VMobject(color=theme.TEXT, stroke_width=6)
-        th = np.linspace(-0.35, 1.05, 60)
-        part.set_points_smoothly([arc_c + arc_r * np.array([np.cos(t), np.sin(t), 0]) for t in th])
-        rest_pts = np.linspace(1.05, 2 * PI - 0.35, 160)
-        rest = VMobject(color=theme.TEXT, stroke_width=6)
-        rest.set_points_smoothly([arc_c + arc_r * np.array([np.cos(t), np.sin(t), 0]) for t in rest_pts])
-        rest_d = DashedVMobject(rest.copy().set_stroke(theme.MUTED, 4), num_dashes=40)
-        cap = Text("part of a circle", font_size=24, color=theme.MUTED).next_to(arc_c + DOWN * arc_r, DOWN, buff=0.3)
-        self.at("circle", FadeIn(veil), FadeOut(head), FadeOut(sq), FadeOut(one), FadeOut(one_l),
-                run_time=0.7)
-        self.play(Create(part), FadeIn(cap), run_time=1.0)
-        self.fill("rest", part, scale=1.03)
-        # "You know exactly where the rest of it goes."
-        cap2 = Text("you know where the rest goes", font_size=24, color=theme.MUTED).move_to(cap)
-        self.at("rest", Create(rest_d), *swap(cap, cap2), run_time=1.4)
-        self.play(Create(rest), run_time=1.2)
-        self.fill("unique", rest, part, scale=1.02)
-        # "Riemann found that unique continuation": the coloring flows across.
-        head2 = headline("Riemann's continuation", size=36)
-        self.at("unique", FadeOut(veil), FadeOut(VGroup(part, rest, rest_d, cap2)), FadeIn(head2, shift=DOWN * 0.1),
-                run_time=0.6)
-        t0 = self.now
-        self.play(e.animate(rate_func=smooth).set_value(RE0), FadeOut(wl), FadeOut(wlab),
-                  run_time=self.cue("whole") - self.now - 0.05)
-        self.motion_window("continuation_flow", t0, self.now)
-        cv.clear_updaters()
-        self.remove(cv)
-        # "...the zeta function is defined on the whole map,"
-        frame = Rectangle(width=RE1 - RE0, height=IM1 - IM0, color=theme.TEXT, stroke_width=3).move_to(P(-1, 0))
-        self.at("whole", Create(frame), run_time=1.0)
-        self.play(FadeOut(frame), run_time=0.6)
-        # "...except for one single point."
-        ring = Circle(radius=0.28, color=theme.TEXT, stroke_width=4).move_to(P(1))
-        pole = backed(Text("the one exception", font_size=24, color=theme.TEXT)).next_to(ring, UP, buff=0.35)
-        self.at("pole", Create(ring), FadeIn(pole, shift=DOWN * 0.1), run_time=0.8)
-        self.play(Indicate(ring, color=theme.TEXT, scale_factor=1.3), run_time=1.0)
-        # "The new part is not given by Euler's sum anymore."
-        old = DashedLine(P(1, IM0), P(1, IM1), color=theme.HIGHLIGHT, stroke_width=3, dash_length=0.15)
-        newl = backed(Text("new: not Euler's sum", font_size=24, color=theme.TEXT)).move_to(P(-3.5, 1.55))
-        self.at("notsum", FadeOut(ring), FadeOut(pole), Create(old), FadeIn(newl), run_time=1.0)
-        self.play(Indicate(newl, color=theme.TEXT, scale_factor=1.05), run_time=1.2)
-        self.fill("cartoon", newl, scale=1.03)
-        # "This picture is a cartoon of the idea." The flow again, labelled.
-        head3 = headline("the flowing: a cartoon of the idea", size=34, color=theme.HIGHLIGHT)
-        cv2 = always_redraw(lambda: cover(e.get_value()))
-        self.at("cartoon", *swap(head2, head3), FadeOut(old), FadeOut(newl), run_time=0.8)
-        e.set_value(RE0)
-        self.add(cv2)
-        self.bring_to_back(cv2)
-        self.bring_to_back(img)
-        self.play(e.animate.set_value(1.0), run_time=1.2)
-        self.play(e.animate(rate_func=smooth).set_value(RE0), run_time=2.6)
-        cv2.clear_updaters()
-        self.remove(cv2)
-        self.fill("theorem", head3, color=theme.HIGHLIGHT, scale=1.03)
-        # "...but the result is a theorem."
-        head4 = theorem_head()
-        self.at("theorem", *swap(head3, head4), run_time=0.8)
-        self.play(Indicate(head4[1], color=theme.CURVE_2, scale_factor=1.1),
-                  run_time=max(0.3, self.remaining() - 0.05))
-        self.record_anchor("full_map", full_map(), "end")
-        self.finish()
-
-
-def MAIN_Y_():
-    return theme.MAIN_Y
-
-
-# --- ch5_zeros --------------------------------------------------------------------------------
-class Ch5Zeros(Ch5Scene):
-    scene_id = "ch5_zeros"
-
-    def construct(self):
-        fm = full_map()
-        head0 = theorem_head()
-        self.add(fm, head0)
-        self.record_anchor("full_map", full_map(), "start")
-        self.wait_until(0.3)
-        self.play(FadeOut(head0), run_time=0.6)
-        # "...we look for very special places": a magnifier searches the map.
-        ring = Circle(radius=0.38, color=theme.TEXT, stroke_width=4).move_to(P(3, 1.2))
-        self.play(Create(ring), run_time=0.6)
-        path = VMobject()
-        path.set_points_smoothly([P(3, 1.2), P(0.5, -1.4), P(-2.5, 1.3), P(-5.5, -1.0), P(-4, 0)])
-        self.play(MoveAlongPath(ring, path), rate_func=smooth, run_time=self.cue("zero") - self.now - 0.1)
-        # "...the points where the zeta function gives exactly zero."
-        head = headline("where the output is exactly 0", size=36)
-        self.at("zero", FadeIn(head, shift=DOWN * 0.1), Indicate(ring, color=theme.TEXT, scale_factor=1.2),
-                run_time=1.0)
-        self.fill("meet", ring, scale=1.1)
-        # "...those are the points where every color meets." A close-up.
-        z = M["zoom"]
-        zw = 2.4
-        zoom = ImageMobject(str(DATA / "map_zoom.png"))
-        zoom.stretch_to_fit_width(zw).stretch_to_fit_height(zw).move_to([0.2, 0.95, 0])
-        zframe = Rectangle(width=zw, height=zw, color=theme.TEXT, stroke_width=2).move_to(zoom)
-        links = VGroup(Line(ring.get_top(), zframe.get_corner(UL)), Line(ring.get_right(), zframe.get_corner(DL)))
-        links.set_stroke(theme.TEXT, 1.5)
-        zc = Circle(radius=0.12, color=theme.TEXT, stroke_width=3).move_to(zoom)
-        zl = backed(Text("close-up: every color meets at a zero", font_size=24, color=theme.TEXT)).next_to(zframe, DOWN, buff=0.2)
-        self.at("meet", FadeIn(Group(zoom, zframe)), Create(links), run_time=0.8)
-        self.play(Create(zc), FadeIn(zl), run_time=0.7)
-        self.fill("easy", zc, scale=1.3)
-        # "There are some easy ones, on the left, at negative two, four, six"
-        head2 = headline("the easy ones", size=36)
-        self.at("easy", FadeOut(Group(zoom, zframe, links, zc, zl, ring)), *swap(head, head2), run_time=0.8)
-        dots = trivial_dots()
-        self.fill("two", head2, scale=1.03)
-        for cue, d in zip(("two", "four", "six"), dots):
-            self.at(cue, GrowFromCenter(d), run_time=0.5)
-            self.play(Indicate(d, color=theme.ZERO, scale_factor=1.6), run_time=0.4)
-        self.fill("trivial", dots, color=theme.ZERO, scale=1.3)
-        # "Those are called the trivial zeros, and they're well understood."
-        lab = trivial_label()
-        self.at("trivial", FadeOut(head2), FadeIn(lab, shift=UP * 0.1), run_time=0.8)
-        self.play(each(dots, theme.ZERO, 1.6, 0.2), run_time=max(0.3, self.remaining() - 0.1))
-        self.record_anchor("zeros_end", zeros_end(), "end")
-        self.finish()
-
-
-# --- ch5_strip --------------------------------------------------------------------------------
-class Ch5Strip(Ch5Scene):
-    scene_id = "ch5_strip"
-
-    def construct(self):
-        fm = full_map()
-        img, axes, leg = fm
-        dots, lab = trivial_dots(), trivial_label()
-        self.add(fm, dots, lab)
-        self.record_anchor("zeros_end", zeros_end(), "start")
-        self.wait_until(0.3)
-        self.play(FadeOut(lab), FadeOut(leg), run_time=0.8)
-        self.fill("band", dots, color=theme.ZERO, scale=1.2)
-        # "But the interesting zeros all live in a narrow band, between zero and one."
-        vl = veils()
-        be = band_edges()
-        head = headline("a narrow band, from 0 to 1", size=36)
-        self.at("band", FadeIn(vl), Create(be), FadeIn(head, shift=DOWN * 0.1), run_time=1.2)
-        self.bring_to_front(axes[2])
-        self.fill("line", be, color=ACCENT, scale=1.0)
-        # "Every single one we've ever found sits exactly on the center line..."
-        v = ValueTracker(0.0)
-        pic = strip_picture(0)
-        marks = strip_marks(0)
-        line, zdots, ruler, glabels = marks
-        cov = edge_covers()
-        self.add(cov, line)
-        self.bring_to_front(cov, head)
-        self.at("line", Create(line), run_time=1.2)
-        # "...the vertical line through one half." The climb starts. The tall
-        # picture lies under the map (identical where they overlap), so fading
-        # the map out changes nothing on screen; then everything rides down.
-        half = backed(MathTex(r"\tfrac{1}{2}", font_size=36, color=ACCENT)).move_to(P(0.5, -2.05))
-        self.add(pic)
-        self.bring_to_back(pic)
-        self.add(zdots, ruler)
-        self.bring_to_front(cov, head)
-        y_ref = {"y": 0.0}
-
-        def move_all(_):
-            dy = -v.get_value() - y_ref["y"]
-            if abs(dy) > 1e-9:
-                for m in (pic, line, zdots, ruler, glabels, axes, dots):
-                    m.shift(UP * dy)
-                y_ref["y"] = -v.get_value()
-
-        driver = VMobject()
-        driver.add_updater(move_all)
-        self.add(driver)
-        t0 = self.now
-        self.play(FadeOut(img), FadeOut(axes[0]), vl.animate.set_fill(opacity=0.93), run_time=1.0)
-        self.at("half", FadeIn(half), v.animate(rate_func=smooth).set_value(3.0), run_time=1.2)
-        self.play(FadeOut(half), v.animate(rate_func=smooth).set_value(GAMMAS[0]),
-                  run_time=self.cue("first") + 0.5 - self.now)
-        # "The first one is about fourteen point one three units up."
-        for i, cue in enumerate(("first", "second", "third")):
-            if i:
-                self.at(cue, v.animate(rate_func=smooth).set_value(GAMMAS[i]), FadeIn(glabels[i], shift=LEFT * 0.1),
-                        run_time=0.9)
-            else:
-                self.play(FadeIn(glabels[i], shift=LEFT * 0.1), run_time=0.4)
-            self.bring_to_front(cov)
-            self.play(Indicate(zdots[i], color=theme.ZERO, scale_factor=1.8), run_time=0.7)
-            self.bring_to_front(cov)
-            nxt = ("second", "third", "forever")[i]
-            self.play(v.animate(rate_func=linear).set_value(GAMMAS[i] + 1.0),
-                      run_time=self.cue(nxt) - self.now - 0.05)
-        # "They keep going, forever, climbing the line."
-        self.at("forever", FadeOut(head), v.animate(rate_func=smooth).set_value(TOP_V),
-                run_time=self.timeline["duration"] - self.cue("forever") - 0.3)
-        self.motion_window("climb", t0, self.now)
-        driver.clear_updaters()
-        self.remove(axes, dots)
-        self.record_anchor("strip_top", strip_top(), "end")
-        self.finish()
-
-
-# --- ch5_statement --------------------------------------------------------------------------
 class Ch5Statement(Ch5Scene):
     scene_id = "ch5_statement"
 

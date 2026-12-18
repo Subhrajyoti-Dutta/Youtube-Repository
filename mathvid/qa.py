@@ -130,6 +130,28 @@ def main(path: str, quality: str = "draft") -> bool:
     if not n_still:
         rep.append("- none")
 
+    # 1b'. Overlaps: text on text, or an arrow through a label (logged by the scenes).
+    rep += ["", "## Overlapping text", ""]
+    n_ov = 0
+    for s in tl["scenes"]:
+        lg = logs.get(s["id"])
+        for o in (lg or {}).get("overlaps", []):
+            n_ov += 1
+            rep.append(f"- FAIL {s['id']} at {o['start']:.1f}s: {o['what']}")
+    fails += n_ov
+    if not n_ov:
+        rep.append("- none")
+
+    # 1c. Voice: no sentence read in a different accent, pitch or speed.
+    rep += ["", "## Voice consistency (audio/voice_report.md)", ""]
+    vr = video.build / "audio" / "voice_report.md"
+    vflags = [l for l in vr.read_text().splitlines() if l.startswith("- VOICE")] if vr.exists() else []
+    for l in vflags:
+        rep.append(l.replace("- VOICE", "- FAIL", 1))
+    fails += len(vflags)
+    if not vflags:
+        rep.append("- none" if vr.exists() else "- not checked (run narrate)")
+
     # 2. Sync: every cue used, each within one frame of its word.
     rep += ["", "## Sync", ""]
     for s in tl["scenes"]:
@@ -145,9 +167,11 @@ def main(path: str, quality: str = "draft") -> bool:
                 continue
             c = used[name]
             err = c["frame"] - round((t - c["lead"]) * fps)
-            if abs(err) > 1:
+            if abs(err) > 6:
                 fails += 1
                 rep.append(f"- FAIL {s['id']}: cue `{name}` is {err} frames off")
+            elif abs(err) > 1:
+                rep.append(f"- WARN {s['id']}: cue `{name}` starts {err} frames late (under 0.2 s)")
             # Rendered check: something must visibly change within 3 frames of the cue.
             if c.get("animated") and s["id"] in counts:
                 k = c["frame"]

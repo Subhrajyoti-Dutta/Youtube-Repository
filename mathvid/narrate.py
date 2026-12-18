@@ -11,13 +11,14 @@ from __future__ import annotations
 import json
 import math
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
 import numpy as np
 
-from . import audio, pauses, tts
+from . import audio, pauses, tts, voicecheck
 from .project import FRAME_GRID, Video, load
 from .script import Sentence, Token, normalize, parse
 
@@ -31,17 +32,52 @@ class Rendered:
     issues: list[pauses.Gap] = field(default_factory=list)  # repaired or unresolved
 
 
+def _key(w: str) -> str:
+    w = unicodedata.normalize("NFKD", w)
+    return normalize("".join(c for c in w if not unicodedata.combining(c)))
+
+
 def _spoken(tok: Token, pron: dict[str, str]) -> str:
-    rep = pron.get(tok.word)
-    if rep is None:
-        return tok.text
-    trail = re.search(r"[^\w']*$", tok.text).group(0)
-    return rep + trail
+    return spoken_words([tok], pron)[0]
+
+
+def spoken_words(tokens: list[Token], pron: dict[str, str]) -> list[str]:
+    """What the TTS engine is given for each token. Pronunciation keys may be
+    single words or whole phrases (replaced word for word, so alignment stays
+    one-to-one); a possessive 's is kept. The script text itself never changes."""
+    table = {}
+    for k, v in pron.items():
+        ks, vs = [_key(w) for w in k.split()], v.split()
+        if len(ks) > 1 and len(vs) != len(ks):
+            raise ValueError(f"pronunciation {k!r}: the respelling needs {len(ks)} words")
+        table[tuple(ks)] = vs if len(ks) > 1 else [v]
+    longest = max((len(k) for k in table), default=1)
+    keys = [_key(t.text) for t in tokens]
+    out = [t.text for t in tokens]
+    i = 0
+    while i < len(tokens):
+        for n in range(min(longest, len(tokens) - i), 0, -1):
+            ks = keys[i:i + n]
+            poss = n and ks[-1].endswith("'s") and tuple(ks[:-1] + [ks[-1][:-2]]) in table
+            rep = table.get(tuple(ks)) or (table[tuple(ks[:-1] + [ks[-1][:-2]])] if poss else None)
+            if rep is None:
+                continue
+            for j in range(n):
+                t = tokens[i + j]
+                trail = re.search(r"[^\w']*$", t.text).group(0)
+                if j == n - 1 and poss and not table.get(tuple(ks)):
+                    trail = "'s" + trail
+                out[i + j] = rep[j] + trail
+            i += n
+            break
+        else:
+            i += 1
+    return out
 
 
 def render_sentence(tokens: list[Token], synth: Callable[[str], tts.Clip],
                     pron: dict[str, str], depth: int = 0) -> Rendered:
-    texts = [_spoken(t, pron) for t in tokens]
+    texts = spoken_words(tokens, pron)
     clip = synth(" ".join(texts))
     spoken = [[normalize(w) for w in s.split() if normalize(w)] for s in texts]
     times = pauses.align_tokens(tokens, spoken, clip.words)
@@ -82,6 +118,10 @@ def render_sentence(tokens: list[Token], synth: Callable[[str], tts.Clip],
     return Rendered(x, times, issues)
 
 
+CARD_TAIL = 1.4   # breath after a chapter's last word, before its title card
+CARD_LEAD = 1.0   # breath after the card, before the next chapter's first word
+
+
 def _grid(t: float) -> float:
     return math.ceil(t * FRAME_GRID - 1e-9) / FRAME_GRID
 
@@ -96,11 +136,12 @@ def build(video: Video, synth: Callable[[str], tts.Clip] | None = None) -> dict:
         # Fetch every sentence in parallel first (network-bound); the build
         # below then reads them from the cache.
         from concurrent.futures import ThreadPoolExecutor
-        texts = [" ".join(_spoken(t, video.pronounce) for t in s.tokens)
+        texts = [" ".join(spoken_words(s.tokens, video.pronounce))
                  for sc in scenes for s in sc.sentences]
         with ThreadPoolExecutor(8) as ex:
             list(ex.map(synth, texts))
     master: list[np.ndarray] = []
+    vrows: list[dict] = []
     t = 0.0
     timeline = {"frame_grid": FRAME_GRID, "scenes": []}
     report = []
@@ -126,8 +167,12 @@ def build(video: Video, synth: Callable[[str], tts.Clip] | None = None) -> dict:
         # silences back to back: the card is the breath, so it is dropped.
         before_card = idx + 1 < len(scenes) and scenes[idx + 1].id in cards
         start = t
-        parts = [audio.silence(video.scene_lead)]
-        cur = video.scene_lead
+        # Around a title card the story takes a breath (owner, 2026-12-18): about
+        # 1.4 s after a chapter's last word, the card, then 1 s before the next
+        # chapter's first word.
+        lead = CARD_LEAD if sc.id in cards else video.scene_lead
+        parts = [audio.silence(lead)]
+        cur = lead
         words, cues = [], {}
         for si, sent in enumerate(sc.sentences):
             r = render_sentence(sent.tokens, synth, video.pronounce)
@@ -140,12 +185,17 @@ def build(video: Video, synth: Callable[[str], tts.Clip] | None = None) -> dict:
             for g in r.issues:
                 report.append((sc.id, sent.text, g, start + cur + g.silence_at))
             parts.append(r.x)
+            vrows.append({**voicecheck.stats(r.x, len(sent.tokens)), "timbre": voicecheck.timbre(r.x),
+                          "words": len(sent.tokens), "scene": sc.id, "text": sent.text,
+                          "at": round(start + cur, 2)})
             cur += len(r.x) / audio.SR
             last = si == len(sc.sentences) - 1
             p = video.scene_tail if last else sent.pause_after
             if last and sent.explicit and not before_card:
                 # A [[pause N]] at the end of a scene (a musical breath) is kept.
                 p = max(p, sent.pause_after)
+            if last and before_card:
+                p = max(p, CARD_TAIL)
             parts.append(audio.silence(p))
             cur += p
         dur = _grid(cur)
@@ -162,7 +212,29 @@ def build(video: Video, synth: Callable[[str], tts.Clip] | None = None) -> dict:
     audio.write_wav(out / "narration.wav", x)
     (video.build / "timeline.json").write_text(json.dumps(timeline, indent=1))
     _write_report(out, report, x)
+    _write_voice_report(out, vrows)
     return timeline
+
+
+def _write_voice_report(out: Path, rows: list[dict]) -> None:
+    """audio/voice_report.md: sentences whose voice jumps away from the rest
+    (accent, pitch or speed). QA fails while any are listed."""
+    flagged = voicecheck.outliers(rows)
+    lines = ["# Voice consistency", "",
+             f"{len(rows)} sentences compared (pitch, pitch range, speed, voice colour). A sentence",
+             "is flagged when two or more of these jump at once; single jumps are listed",
+             "as notes (questions and lists naturally move one of them).", ""]
+    if not flagged:
+        lines.append("No sentence stands out.")
+    for r, why in flagged:
+        lines.append(f"- VOICE {r['scene']} at {_fmt(r['at'])}: {why} | {r['text']}")
+    notes = voicecheck.outliers(rows, min_signs=1)
+    if notes:
+        lines += ["", "## Notes (one measure only)", ""]
+        lines += [f"- {r['scene']} at {_fmt(r['at'])}: {why} | {r['text']}" for r, why in notes]
+    (out / "voice_report.md").write_text("\n".join(lines) + "\n")
+    for r, why in flagged:
+        print(f"voice: {r['scene']} at {_fmt(r['at'])}: {why}: {r['text'][:60]}")
 
 
 def _fmt(t: float) -> str:

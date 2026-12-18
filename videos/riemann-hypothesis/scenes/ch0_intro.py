@@ -212,6 +212,8 @@ class IntroStakes(SyncedScene):
                             color=theme.HIGHLIGHT),
                        Text("very likely", font_size=24, color=theme.TEXT)
                        ).arrange(DOWN, buff=0.12).move_to(card).set_x(0)
+        self.play(Circumscribe(lines[5], color=theme.HIGHLIGHT, buff=0.05),
+                  run_time=max(0.3, self.cue("likely") - self.now - 0.05))
         self.at("likely", FadeIn(quote, scale=0.9), run_time=0.7)
         # "set it aside": the paper tilts and dims.
         self.at("aside", VGroup(paper, glow, ptitle).animate.rotate(-0.12).shift(RIGHT * 0.6 + DOWN * 0.5)
@@ -229,7 +231,7 @@ class IntroStakes(SyncedScene):
         self.play(yv.animate(rate_func=rate_functions.ease_in_out_sine).set_value(2026),
                   run_time=1.4)
         yr.clear_updaters()
-        stamp = Text("STILL UNPROVED", font_size=40, color=theme.ZERO, weight="BOLD")
+        stamp = Text("UNPROVED FOR 167 YEARS", font_size=32, color=theme.ZERO, weight="BOLD")
         stamp.rotate(0.06).next_to(yr, DOWN, buff=0.45)
         self.at("unproved", FadeIn(stamp, scale=1.5), run_time=0.4)
         # The breath after "nobody has proved it": the stamp pulses twice, slowly.
@@ -256,8 +258,17 @@ class IntroStakes(SyncedScene):
         prize.clear_updaters()
         self.play(Indicate(prize, color=theme.PRIME, scale_factor=1.12), run_time=1.8)
         self.at("important", Indicate(rh, color=theme.HIGHLIGHT, scale_factor=1.05), run_time=1.0)
-        self.hold(1.5, reserve=0.8)
-        self.play(FadeOut(VGroup(yr, rh, prize, clay, stamp)), run_time=0.8)
+        # "Until, maybe, now." The stamp gets a question mark; the year 2026 lights up.
+        q = Text("... until, maybe, now?", font_size=28, color=theme.HIGHLIGHT)
+        dx = (q.width + 0.3) / 2
+        q.next_to(stamp, RIGHT, buff=0.3).shift(LEFT * dx)
+        self.fill("until", stamp, color=theme.ZERO)
+        self.at("until", stamp.animate.shift(LEFT * dx), run_time=0.6)
+        self.play(FadeIn(q, shift=LEFT * 0.2), run_time=0.6)
+        self.fill("news", q, color=theme.HIGHLIGHT)
+        self.at("news", Indicate(yr, color=theme.HIGHLIGHT, scale_factor=1.25), run_time=1.0)
+        self.play(Indicate(q, color=theme.HIGHLIGHT, scale_factor=1.06), run_time=max(0.3, self.remaining() - 0.9))
+        self.play(FadeOut(VGroup(yr, rh, prize, clay, stamp, q)), run_time=0.8)
         self.finish()
 
 
@@ -319,7 +330,7 @@ class IntroPromise(SyncedScene):
         wave.clear_updaters()
         self.at("start", FadeOut(wave), FadeOut(ask), run_time=0.8)
         self.play(LaggedStart(*[Indicate(d, color=theme.PRIME, scale_factor=1.6) for d in line[1]],
-                              lag_ratio=0.3), run_time=2.4)
+                              lag_ratio=0.3), run_time=max(0.6, min(2.4, self.cue("counting") - self.now - 0.05)))
         counter = count_readout(0)
         self.at("counting", FadeIn(counter, shift=DOWN * 0.15), run_time=0.6)
         # The breath before chapter 1: the primes on the line twinkle left to right.

@@ -637,7 +637,7 @@ def error_bars():
         bars.add(b)
         k = int(round(np.log10(e["x"])))
         labs.add(MathTex(f"10^{{{k}}}", font_size=24, color=theme.MUTED).move_to([b.get_x(), -0.25, 0]))
-        vals.add(Text(f"{p:.2g}%", font_size=19, color=theme.HIGHLIGHT).next_to(b, UP, buff=0.08))
+        vals.add(MathTex(f"{p:.2g}\\%", font_size=24, color=theme.HIGHLIGHT).next_to(b, UP, buff=0.08))
     title = Text("error of Gauss's curve", font_size=24, color=theme.TEXT)
     title.next_to(VGroup(bars, vals), UP, buff=0.25)
     # A backing card, so the curve behind never runs through the bars or the title.
@@ -720,6 +720,15 @@ class Ch2Pnt(SyncedScene):
         cap.next_to(paper, RIGHT, buff=0.3)
         self.at("riemann", FadeIn(paper, shift=RIGHT * 0.2), FadeIn(cap), run_time=0.9)
         self.play(Indicate(paper[1], color=theme.HIGHLIGHT, scale_factor=1.6), run_time=0.9)
-        self.play(FadeOut(VGroup(paper, cap, pnt)), run_time=max(0.3, self.remaining()))
+        self.fill("wrong", paper, cap, color=theme.HIGHLIGHT, scale=1.08)
+        # "But right in percentage terms can still mean wrong by a lot. So how wrong is the guess?"
+        qq = headline("right in percent ... but how wrong?", size=34)
+        self.at("wrong", FadeOut(VGroup(paper, cap)), *swap(pnt, qq), run_time=0.9)
+        t = self.remaining() - 0.7
+        if t > 0.25:
+            n = max(1, int(-(-t // 1.6)))
+            for _ in range(n):
+                self.play(Indicate(qq, color=theme.HIGHLIGHT, scale_factor=1.06), run_time=t / n)
+        self.play(FadeOut(qq), run_time=max(0.3, self.remaining() - 0.05))
         self.record_anchor("both_1e8", window_view(0, 100_000_000, li=True), "end")
         self.finish()

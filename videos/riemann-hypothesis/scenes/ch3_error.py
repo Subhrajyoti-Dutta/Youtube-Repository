@@ -9,7 +9,7 @@ and the Riemann-hypothesis boundary sqrt(x) log x / 8 pi, Schoenfeld 1976)
 and data/coins.json (seeded coin-flip walks, math/05_coins.py).
 """
 import numpy as np
-from manim import (DOWN, DR, LEFT, RIGHT, UL, UP, UR, Axes, Circle, ChangeDecimalToValue, Create,
+from manim import (Tex, DOWN, DR, LEFT, RIGHT, UL, UP, UR, Axes, Circle, ChangeDecimalToValue, Create,
                    DashedVMobject, Dot, DoubleArrow, FadeIn, FadeOut, GrowFromCenter, Indicate,
                    Integer, LaggedStart, Line, MathTex, MoveAlongPath, MoveToTarget, Polygon, ReplacementTransform,
                    RoundedRectangle, SurroundingRectangle, Text, Triangle, ValueTracker, VGroup,
@@ -88,8 +88,8 @@ def error_tag(ax):
 
 def error_head():
     """The headline names both curves in their own colours."""
-    return Text("staircase − Gauss's curve", font_size=34, color=theme.TEXT,
-                t2c={"staircase": theme.PRIME, "Gauss's curve": theme.CURVE}).move_to(UP * theme.TITLE_Y)
+    return Tex(r"staircase", r" $-$ ", r"Gauss's curve", font_size=44, color=theme.TEXT,
+               tex_to_color_map={"staircase": theme.PRIME, "Gauss's curve": theme.CURVE}).move_to(UP * theme.TITLE_Y)
 
 
 def error_titled():
@@ -301,7 +301,8 @@ class Ch3Error(SyncedScene):
         self.add(rc, rs)
         self.at("subtract", *swap(q, lab), FadeOut(t_st), FadeOut(t_cv), run_time=0.6)
         t0 = self.now
-        self.play(s.animate(rate_func=smooth).set_value(1.0), run_time=2.2)
+        self.play(s.animate(rate_func=smooth).set_value(1.0),
+                  run_time=max(0.8, min(2.2, self.cue("left") - self.now - 0.05)))
         rs.clear_updaters()
         rc.clear_updaters()
         self.motion_window("subtract_curve", t0, self.now)
@@ -387,7 +388,7 @@ class Ch3Wiggles(SyncedScene):
             m = rm[np.searchsorted(XS, x)]
             a = DoubleArrow(ax.c2p(x, 0), ax.c2p(x, -m), buff=0, color=theme.TEXT, stroke_width=2.5,
                             max_tip_length_to_length_ratio=0.15)
-            t = Text(f"{int(round(m, -1))}", font_size=26, color=theme.TEXT)
+            t = MathTex(f"{int(round(m, -1))}", font_size=32, color=theme.TEXT)
             t.next_to(a, LEFT, buff=0.1)
             # A dark outline keeps the number readable where it crosses the trace.
             t.set_stroke(theme.BACKGROUND, width=8, background=True)

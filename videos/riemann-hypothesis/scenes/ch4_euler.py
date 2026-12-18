@@ -15,7 +15,7 @@ Scenes and the states they hand on (declared in video.toml):
                                  leaves its line for a plane (chapter 5)
 """
 import numpy as np
-from manim import (DOWN, LEFT, PI, RIGHT, UP, ArcBetweenPoints, Arrow, Circle, Create,
+from manim import (Tex, DOWN, LEFT, PI, RIGHT, UP, ArcBetweenPoints, Arrow, Circle, Create,
                    CurvedArrow, DashedLine, Dot, FadeIn, FadeOut, GrowFromCenter, GrowFromEdge,
                    Indicate, LaggedStart, Line, MathTex, MoveAlongPath, Rectangle, ReplacementTransform,
                    RoundedRectangle, SurroundingRectangle, Text, TransformFromCopy, ValueTracker,
@@ -102,7 +102,8 @@ def term_bars(widths, X, y=RY, start=0.0):
 
 def readout(v, label="running total", color=None, pos=READ_POS):
     val = v if isinstance(v, str) else f"{v:.3f}"
-    lab = Text(label, font_size=24, color=theme.MUTED)
+    lab = (MathTex(r"\zeta(s)", font_size=30, color=theme.MUTED) if label == "ζ(s)"
+           else Text(label, font_size=24, color=theme.MUTED))
     num = Text(val, font_size=44, color=color or theme.PRIME)
     return VGroup(lab, num).arrange(DOWN, buff=0.14).move_to(pos)
 
@@ -151,7 +152,7 @@ def dial_track():
     vals = [1, 2, 3, 4]
     ticks = VGroup(*[Line([dial_x(v), y - 0.09, 0], [dial_x(v), y + 0.09, 0], color=theme.MUTED,
                           stroke_width=theme.THIN_STROKE) for v in vals])
-    labs = VGroup(*[Text(str(v), font_size=22, color=theme.MUTED).move_to([dial_x(v), y - 0.36, 0])
+    labs = VGroup(*[MathTex(str(v), font_size=28, color=theme.MUTED).move_to([dial_x(v), y - 0.36, 0])
                     for v in vals])
     cap = Text("the dial", font_size=22, color=theme.MUTED).move_to([(x0 + x1) / 2, y + 1.55, 0])
     return VGroup(line, ticks, labs, cap)
@@ -179,7 +180,7 @@ def dial_bars(s):
         out.add(r)
     base = Line([BARS_X0, BARS_Y, 0], [BARS_X1, BARS_Y, 0], color=theme.MUTED,
                 stroke_width=theme.THIN_STROKE)
-    labs = VGroup(*[Text(str(i), font_size=18, color=theme.MUTED)
+    labs = VGroup(*[MathTex(str(i), font_size=22, color=theme.MUTED)
                     .move_to([BARS_X0 + w * (i - 0.5), BARS_Y - 0.25, 0]) for i in n])
     return VGroup(base, out, labs)
 
@@ -224,14 +225,14 @@ def p_target(r):
     line = DashedLine([x, P_Y - 0.05, 0], [x, P_Y + 1.0, 0], dash_length=0.08,
                       color=theme.CURVE, stroke_width=2.5)
     # The label sits beside the top of the line, clear of the climbing marker's number.
-    lab = Text("1.645", font_size=22, color=theme.CURVE).next_to(line.get_top(), RIGHT, buff=0.1)
+    lab = MathTex("1.645", font_size=28, color=theme.CURVE).next_to(line.get_top(), RIGHT, buff=0.1)
     return VGroup(line, lab)
 
 
 def p_marker(r, v):
     x = r.X(v)
     d = Dot([x, P_Y, 0], radius=0.11, color=theme.PRIME)
-    t = Text(f"{v:.4f}", font_size=24, color=theme.PRIME).move_to([x, P_Y + 0.45, 0])
+    t = MathTex(f"{v:.4f}", font_size=30, color=theme.PRIME).move_to([x, P_Y + 0.45, 0])
     return VGroup(d, t)
 
 
@@ -264,11 +265,20 @@ def top_rows():
     return s, p
 
 
+def prime_chips():
+    """The primes 2 ... 19 and an ellipsis, under the product (they stay on screen)."""
+    chips = VGroup(*[MathTex(str(p), font_size=42, color=theme.PRIME) for p in PR[:8]],
+                   Text("…", font_size=34, color=theme.PRIME)).arrange(RIGHT, buff=0.5)
+    chips.move_to(DOWN * 0.15)
+    cap = Text("the primes", font_size=22, color=theme.MUTED).next_to(chips, DOWN, buff=0.2)
+    return chips, cap
+
+
 def product_end():
     """ch4_product -> ch4_why."""
     s, p = top_rows()
     r = p_ruler()
-    return VGroup(s, p, r, p_target(r), p_marker(r, PV[-1]))
+    return VGroup(s, p, r, p_target(r), p_marker(r, PV[-1]), VGroup(*prime_chips()))
 
 
 def why_end():
@@ -285,9 +295,9 @@ class Ch4Scene(SyncedScene):
         t = self.cue(cue) - self.now - m
         if t < 0.25:
             return
-        n = max(1, int(np.ceil(t / 2.2)))
+        n = max(1, int(np.ceil(t / 1.6)))
         for _ in range(n):
-            self.play(*[Indicate(x, color=color or theme.TEXT, scale_factor=scale) for x in mobs],
+            self.play(*[Indicate(x, color=color or theme.TEXT, scale_factor=max(scale, 1.06)) for x in mobs],
                       run_time=t / n)
 
 
@@ -303,6 +313,7 @@ class Ch4Sums(Ch4Scene):
         widths = [1 / k for k in range(1, 13)]
         bars = term_bars(widths, r0.X)
         rd = readout(1.0)
+        self.fill("one", r0, color=theme.MUTED, m=0.1)
         self.at("one", FadeIn(f[0], shift=DOWN * 0.1), GrowFromEdge(bars[0], LEFT), FadeIn(rd),
                 run_time=0.6)
         for i, cue in enumerate(("half", "third", "quarter")):
@@ -348,7 +359,7 @@ class Ch4Sums(Ch4Scene):
         live_bar = always_redraw(bar)
         live_rd = always_redraw(lambda: readout(harmonic(10 ** L.get_value())))
         live_n = always_redraw(count)
-        q2b = q2.copy().set_color(theme.HIGHLIGHT)
+        q2b = q2.copy().set_color(theme.HIGHLIGHT).move_to([0, 1.4, 0])   # the answer moves to the centre
         self.at("grows", FadeOut(q1, shift=DOWN * 0.1), ReplacementTransform(q2, q2b),
                 FadeOut(bars), FadeIn(live_bar), FadeOut(rd), FadeIn(live_rd), FadeOut(r0),
                 FadeIn(rul), FadeIn(live_n), run_time=0.6)
@@ -363,9 +374,10 @@ class Ch4Sums(Ch4Scene):
                 FadeIn(note, rate_func=lambda t: smooth(min(1.0, 3 * t))),
                 run_time=self.cue("never") - self.cue("slowly") - 0.05)
         # "but it never stops."
-        arrow = Arrow([4.8, RY + 0.8, 0], [6.6, RY + 0.8, 0], buff=0, color=theme.HIGHLIGHT,
-                      stroke_width=4)
-        nev = Text("never stops", font_size=24, color=theme.HIGHLIGHT).next_to(arrow, UP, buff=0.08)
+        # Below the ruler, clear of the running total.
+        arrow = Arrow([3.4, RY - 0.85, 0], [6.6, RY - 0.85, 0], buff=0, color=theme.HIGHLIGHT,
+                      stroke_width=4, max_tip_length_to_length_ratio=0.08)
+        nev = Text("never stops", font_size=24, color=theme.HIGHLIGHT).next_to(arrow, LEFT, buff=0.2)
         self.at("never", L.animate(rate_func=linear).set_value(9.0), FadeOut(note),
                 GrowFromEdge(arrow, LEFT), FadeIn(nev), run_time=2.0)
         self.motion_window("harmonic_billion", t0, self.now)
@@ -419,7 +431,7 @@ class Ch4Squares(Ch4Scene):
         x = r.X(TARGET)
         target = DashedLine([x, RY - 0.05, 0], [x, RY + 1.25, 0], dash_length=0.08,
                             color=theme.CURVE, stroke_width=2.5)
-        tlab = Text("1.645", font_size=26, color=theme.CURVE).next_to(target, UP, buff=0.1)
+        tlab = MathTex("1.645", font_size=34, color=theme.CURVE).next_to(target, UP, buff=0.1)
         rest = Rectangle(width=r.X(TARGET) - r.X(SQ[-1]), height=BAR_H, stroke_width=0,
                          fill_color=theme.PRIME, fill_opacity=0.3)
         rest.move_to([(r.X(TARGET) + r.X(SQ[-1])) / 2, RY + 0.02 + BAR_H / 2, 0])
@@ -431,22 +443,22 @@ class Ch4Squares(Ch4Scene):
         self.fill("nobody", tlab, color=theme.CURVE)
         # "For years, nobody could tell what that number was."
         q = Text("?", font_size=56, color=theme.HIGHLIGHT).next_to(tlab, RIGHT, buff=0.15)
-        what = Text("what number is this?", font_size=30, color=theme.TEXT).move_to(UP * 1.25)
+        what = Text("what number is this?", font_size=30, color=theme.TEXT).move_to(UP * 1.6)
         self.at("nobody", FadeIn(q, scale=0.6), FadeIn(what, shift=UP * 0.1), run_time=0.6)
         self.fill("year", q, color=theme.HIGHLIGHT, scale=1.25)
         # "Then, in 1734, Euler found it."
         card = euler_card(height=1.5, name_size=26, date_size=18).move_to([-5.0, 0.55, 0])
-        found = Text("1734: Euler finds it", font_size=30, color=theme.PRIME).move_to(UP * 1.25)
+        found = Text("1734: Euler finds it", font_size=30, color=theme.PRIME).move_to(UP * 1.6)
         self.at("year", FadeIn(card, shift=RIGHT * 0.2), *swap(what, found), run_time=0.8)
         self.fill("pi", found, color=theme.PRIME)
         # "It's pi squared, divided by six."
         pi6 = MathTex(r"\frac{\pi^2}{6}", font_size=48, color=theme.CURVE).next_to(target, UP, buff=0.12)
         self.at("pi", FadeOut(q, scale=0.6), ReplacementTransform(tlab, pi6), run_time=0.8)
-        eq = MathTex(r"= 1.6449\ldots", font_size=30, color=theme.MUTED).next_to(pi6, RIGHT, buff=0.15)
+        ring = Circle(color=theme.CURVE_2, stroke_width=3).surround(pi6, buffer_factor=1.25)
+        eq = MathTex(r"= 1.6449\ldots", font_size=30, color=theme.MUTED).next_to(ring, RIGHT, buff=0.2)
         self.play(FadeIn(eq, shift=LEFT * 0.1), run_time=0.6)
         self.fill("circles", pi6, color=theme.CURVE, scale=1.08)
         # "Yes, the same pi as in circles": a circle draws itself around pi.
-        ring = Circle(radius=0.42, color=theme.CURVE_2, stroke_width=3).move_to(pi6[0][0])
         self.at("circles", Create(ring), run_time=1.0)
         self.play(ring.animate(rate_func=there_and_back).scale(1.15), run_time=1.2)
         self.fill("nocircles", ring, color=theme.CURVE_2, scale=1.0)
@@ -456,8 +468,8 @@ class Ch4Squares(Ch4Scene):
         self.fill("theorem", fs, color=theme.TEXT)
         # "That's a theorem, and it made Euler famous."
         thm = VGroup(Text("THEOREM", font_size=30, color=theme.CURVE_2),
-                     Text("Euler, 1734", font_size=20, color=theme.MUTED)).arrange(DOWN, buff=0.08)
-        thm.move_to(UP * 1.25)
+                     Text("Euler, 1734", font_size=20, color=theme.MUTED)).arrange(RIGHT, buff=0.25)
+        thm.move_to(UP * 1.6)
         self.at("theorem", *swap(found, thm), run_time=0.8)
         self.fill("famous", thm[0], color=theme.CURVE_2)
         name = card[-1][0] if len(card) > 1 else card[0][0]
@@ -554,10 +566,7 @@ class Ch4Product(Ch4Scene):
         self.at("second", FadeIn(lhs, shift=DOWN * 0.1), FadeIn(q, scale=0.6), run_time=0.7)
         self.fill("primes", q, color=theme.HIGHLIGHT, scale=1.25)
         # "one that only uses primes."
-        chips = VGroup(*[Text(str(p), font_size=34, color=theme.PRIME) for p in PR[:8]],
-                       Text("…", font_size=34, color=theme.PRIME)).arrange(RIGHT, buff=0.5)
-        chips.move_to(DOWN * 0.15)
-        cap = Text("the primes", font_size=22, color=theme.MUTED).next_to(chips, DOWN, buff=0.2)
+        chips, cap = prime_chips()
         self.at("primes", LaggedStart(*[FadeIn(c, shift=UP * 0.15) for c in chips], lag_ratio=0.12),
                 FadeIn(cap), run_time=1.2)
         r = p_ruler()
@@ -586,7 +595,8 @@ class Ch4Product(Ch4Scene):
                     ReplacementTransform(marker, nxt), run_time=min(0.8, gap - 0.1))
             marker = nxt
         # "and multiply all those fractions together."
-        self.at("multiply", FadeIn(row[9:]), FadeOut(chips[4:], shift=UP * 0.3),
+        # The primes stay: the ones not used yet wait, dimmed, until the product reaches them.
+        self.at("multiply", FadeIn(row[9:]), chips[4:8].animate.set_opacity(0.4),
                 Indicate(row[2:9], color=theme.TEXT, scale_factor=1.03), run_time=0.8)
         self.fill("watch", marker, color=theme.PRIME, scale=1.1)
         # "Watch the product. It climbs, and climbs ..."
@@ -606,8 +616,16 @@ class Ch4Product(Ch4Scene):
         self.add(live)
         t0 = self.now
         self.add(cnt)      # (a live text is added, never faded in: its letters change)
+        def light(m, i=0):
+            for j in range(4, 8):
+                m[j].set_opacity(1.0 if k.get_value() >= j + 1 - 1e-6 else 0.4)
+
+        chips.add_updater(light)
         self.at("watch", k.animate(rate_func=linear).set_value(12),
-                FadeOut(VGroup(chips[:4], cap)), run_time=self.cue("climbs") - self.cue("watch") - 0.05)
+                Indicate(chips[8], color=theme.PRIME, scale_factor=1.4),
+                run_time=self.cue("climbs") - self.cue("watch") - 0.05)
+        chips.remove_updater(light)
+        chips.set_opacity(1.0)
         self.at("climbs", k.animate(rate_func=lambda t: 1 - (1 - t) ** 2).set_value(len(PV)),
                 run_time=self.cue("same") - self.cue("climbs") - 0.05)
         self.motion_window("product_climb", t0, self.now)
@@ -631,10 +649,10 @@ class Ch4Why(Ch4Scene):
         start = product_end()
         self.add(start)
         self.record_anchor("product_end", product_end(), "start")
-        srow, prow, r, tg, mk = start
+        srow, prow, r, tg, mk, primes = start
         # "Why on earth would that happen?"
         q = Text("why?", font_size=40, color=theme.HIGHLIGHT).move_to(DOWN * 0.3)
-        self.at("why", FadeOut(VGroup(r, tg, mk)), FadeIn(q, scale=0.7), run_time=0.8)
+        self.at("why", FadeOut(VGroup(r, tg, mk, primes)), FadeIn(q, scale=0.7), run_time=0.8)
         self.fill("secretly", q, color=theme.HIGHLIGHT, scale=1.15)
         # "Each of these prime fractions secretly contains a whole sum of its own."
         u2 = MathTex(r"= 1 + \frac{1}{2^2} + \frac{1}{4^2} + \frac{1}{8^2} + \cdots", font_size=36,
@@ -652,18 +670,18 @@ class Ch4Why(Ch4Scene):
         # exactly once": a multiplication table of 1, 2, 4, 8 by 1, 3, 9.
         rows, cols = [1, 2, 4, 8], [1, 3, 9]
         cx, cy, dx, dy = -3.9, 0.1, 1.05, 0.56
-        head_c = VGroup(*[Text(str(c), font_size=28, color=theme.PRIME).move_to([cx + dx * (j + 1), cy, 0])
+        head_c = VGroup(*[MathTex(str(c), font_size=35, color=theme.PRIME).move_to([cx + dx * (j + 1), cy, 0])
                           for j, c in enumerate(cols)])
-        head_r = VGroup(*[Text(str(a), font_size=28, color=theme.PRIME).move_to([cx, cy - dy * (i + 1), 0])
+        head_r = VGroup(*[MathTex(str(a), font_size=35, color=theme.PRIME).move_to([cx, cy - dy * (i + 1), 0])
                           for i, a in enumerate(rows)])
-        times = Text("×", font_size=28, color=theme.MUTED).move_to([cx, cy, 0])
-        cells = VGroup(*[Text(str(a * c), font_size=28, color=theme.TEXT)
+        times = MathTex(r"\times", font_size=34, color=theme.MUTED).move_to([cx, cy, 0])
+        cells = VGroup(*[MathTex(str(a * c), font_size=35, color=theme.TEXT)
                          .move_to([cx + dx * (j + 1), cy - dy * (i + 1), 0])
                          for i, a in enumerate(rows) for j, c in enumerate(cols)])
         grid = VGroup(Line([cx + dx * 0.5, cy + 0.3, 0], [cx + dx * 0.5, cy - dy * 4.5, 0]),
                       Line([cx - 0.4, cy - dy * 0.5, 0], [cx + dx * 3.5, cy - dy * 0.5, 0]))
         grid.set_stroke(theme.MUTED, 1.5)
-        note = Text("each number n here stands for 1/n²", font_size=20, color=theme.MUTED)
+        note = Tex(r"each number $n$ here stands for $1/n^2$", font_size=26, color=theme.MUTED)
         note.move_to([cx + dx * 1.5, cy - dy * 4.5 - 0.15, 0])
         self.at("multiply", FadeOut(VGroup(l2, l3)), FadeIn(VGroup(times, grid)),
                 LaggedStart(*[FadeIn(h, shift=DOWN * 0.1) for h in [*head_c, *head_r]], lag_ratio=0.1),
@@ -683,22 +701,22 @@ class Ch4Why(Ch4Scene):
         slots = VGroup(*[RoundedRectangle(corner_radius=0.06, width=0.44, height=0.5,
                                           stroke_color=theme.GRID, stroke_width=1.5)
                          .move_to([sx0 + sdx * (n - 1), sy, 0]) for n in range(1, 13)])
-        slot_lab = VGroup(*[Text(str(n), font_size=16, color=theme.MUTED)
+        slot_lab = VGroup(*[MathTex(str(n), font_size=20, color=theme.MUTED)
                             .move_to([sx0 + sdx * (n - 1), sy - 0.45, 0]) for n in range(1, 13)])
-        fly = [c for c in cells if int(c.text) <= 12]
-        landed = VGroup(*[Text(c.text, font_size=24, color=theme.PRIME).move_to(slots[int(c.text) - 1])
+        fly = [c for c in cells if int(c.tex_string) <= 12]
+        landed = VGroup(*[MathTex(c.tex_string, font_size=30, color=theme.PRIME).move_to(slots[int(c.tex_string) - 1])
                           for c in fly])
         self.at("exactly", FadeOut(box), FadeIn(slots), FadeIn(slot_lab), run_time=0.5)
         self.play(LaggedStart(*[TransformFromCopy(c, l) for c, l in zip(fly, landed)], lag_ratio=0.15),
                   run_time=1.8)
-        rest = VGroup(*[Text(str(n), font_size=24, color=theme.CURVE_2).move_to(slots[n - 1])
+        rest = VGroup(*[MathTex(str(n), font_size=30, color=theme.CURVE_2).move_to(slots[n - 1])
                         for n in (5, 7, 10, 11)])
         other = Text("from 5, 7, 11, …", font_size=20, color=theme.CURVE_2).move_to([sx0 + sdx * 6.5, 0.05, 0])
         self.play(LaggedStart(*[FadeIn(x, shift=DOWN * 0.15) for x in rest], lag_ratio=0.2), FadeIn(other),
                   run_time=1.0)
         self.fill("built", slots, color=theme.PRIME, scale=1.0)
         # "every number is built out of primes in exactly one way"
-        b12 = Text("12 = 2 × 2 × 3", font_size=30, color=theme.TEXT).move_to([sx0 + sdx * 5.5, -1.6, 0])
+        b12 = MathTex(r"12 = 2 \times 2 \times 3", font_size=38, color=theme.TEXT).move_to([sx0 + sdx * 5.5, -1.6, 0])
         once = Text("every number, exactly once", font_size=24, color=theme.MUTED).next_to(b12, DOWN, buff=0.25)
         self.at("built", FadeIn(b12, shift=UP * 0.1), Indicate(landed[-1], color=theme.HIGHLIGHT,
                                                                scale_factor=1.3), run_time=0.8)
@@ -728,7 +746,7 @@ def whole_column():
     for n in range(1, 10):
         y = B_TOP - (n - 1) * 0.38
         out.add(VGroup(Dot([BANK_X * -1 + 0.35, y, 0], radius=0.06, color=theme.TEXT),
-                       Text(str(n), font_size=22, color=theme.TEXT).move_to([-BANK_X - 0.3, y, 0])))
+                       MathTex(str(n), font_size=28, color=theme.TEXT).move_to([-BANK_X - 0.3, y, 0])))
     return out
 
 
@@ -740,7 +758,7 @@ def prime_column():
         y = B_TOP - (p - 2) * 0.155
         side = -1 if i % 2 == 0 else 1
         out.add(VGroup(Dot([BANK_X, y, 0], radius=0.06, color=theme.PRIME),
-                       Text(str(p), font_size=22, color=theme.PRIME).move_to([BANK_X + 0.45 * side, y, 0])))
+                       MathTex(str(p), font_size=28, color=theme.PRIME).move_to([BANK_X + 0.45 * side, y, 0])))
     return out
 
 
@@ -764,7 +782,8 @@ class Ch4Bridge(Ch4Scene):
         self.at("bridge", ReplacementTransform(srow, left), ReplacementTransform(prow, right),
                 FadeOut(eq), run_time=1.0)
         self.play(Create(arc), Create(deck), run_time=0.9)
-        self.play(LaggedStart(*[Create(h) for h in hang], lag_ratio=0.15), run_time=0.6)
+        self.play(LaggedStart(*[Create(h) for h in hang], lag_ratio=0.15),
+                  run_time=max(0.3, min(0.6, self.cue("whole") - self.now - 0.05)))
         # "On one side, all the whole numbers, which are perfectly regular"
         wc = whole_column()
         self.at("whole", LaggedStart(*[FadeIn(x, shift=RIGHT * 0.1) for x in wc], lag_ratio=0.1),
@@ -803,7 +822,7 @@ class Ch4Bridge(Ch4Scene):
         sx = lambda s: -3.0 + (s - 0.5) / 4.0 * 6.0  # noqa: E731
         ticks = VGroup(*[Line([sx(v), lo_y - 0.08, 0], [sx(v), lo_y + 0.08, 0], color=theme.MUTED,
                               stroke_width=2) for v in (1, 2, 3, 4)])
-        tl = VGroup(*[Text(str(v), font_size=18, color=theme.MUTED).move_to([sx(v), lo_y - 0.3, 0])
+        tl = VGroup(*[MathTex(str(v), font_size=22, color=theme.MUTED).move_to([sx(v), lo_y - 0.3, 0])
                       for v in (1, 2, 3, 4)])
         s = ValueTracker(2.0)
         knob = always_redraw(lambda: VGroup(

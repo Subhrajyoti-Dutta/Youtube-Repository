@@ -55,6 +55,15 @@ class Video:
         return self.build / quality
 
 
+def _names() -> dict[str, str]:
+    """shared/style/pronunciation.toml: how to say people's names ("=" means as spelled)."""
+    f = SHARED / "style" / "pronunciation.toml"
+    if not f.exists():
+        return {}
+    names = tomllib.loads(f.read_text()).get("names", {})
+    return {k: v for k, v in names.items() if v != "="}
+
+
 def load(path: str | Path) -> Video:
     d = Path(path).resolve()
     cfg = tomllib.loads((d / "video.toml").read_text())
@@ -65,7 +74,7 @@ def load(path: str | Path) -> Video:
         title=cfg.get("title", d.name),
         voice=cfg.get("voice", voice["voice"]),
         rate=cfg.get("rate", voice["rate"]),
-        pronounce={**voice.get("pronounce", {}), **cfg.get("pronounce", {})},
+        pronounce={**_names(), **voice.get("pronounce", {}), **cfg.get("pronounce", {})},
         scene_lead=cfg.get("scene_lead", 0.4),
         scene_tail=cfg.get("scene_tail", 0.8),
         boundaries=cfg.get("boundaries", []),

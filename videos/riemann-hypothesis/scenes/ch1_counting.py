@@ -169,7 +169,7 @@ class Ch1Irregular(SyncedScene):
         ax = v[0]
         y0 = ax.y_range[0]
         # The two primes are named on the graph as they are said.
-        names = VGroup(*[Text(str(p), font_size=28, color=theme.PRIME)
+        names = VGroup(*[MathTex(str(p), font_size=35, color=theme.PRIME)
                          .next_to(ax.c2p(p, y0), UP, buff=0.75) for p in (887, 907)])
         self.at("e887", Flash(ax.c2p(887, y0), color=theme.PRIME), FadeIn(names[0], shift=DOWN * 0.1),
                 run_time=0.5)
@@ -187,6 +187,7 @@ class Ch1Irregular(SyncedScene):
         self.at("nineteen", FadeIn(cnt), FadeIn(cnt_lab), run_time=0.2)
         for i, g in enumerate(gap):
             self.play(FadeIn(g), cnt.animate.set_value(i + 1), run_time=0.09)
+        self.fill("question", cnt_lab, color=theme.HIGHLIGHT, m=0.4)
         self.caption("a question for you", "question", FadeOut(gap), FadeOut(cnt), FadeOut(cnt_lab),
                      FadeOut(names), run_time=0.5)
         t0 = self.cue("further")
@@ -410,7 +411,7 @@ class Ch1Question(SyncedScene):
                         color=theme.CURVE, stroke_width=1.5).set_stroke(opacity=0.75)
         pnt = VGroup(pnt, pnt_lead)
         self.at("first", FadeIn(tick, scale=1.4), FadeIn(pnt, shift=DOWN * 0.1), run_time=0.8)
-        self.play(Indicate(dashed, color=theme.CURVE, scale_factor=1.0), run_time=1.4)
+        self.fill("second", pnt[0], color=theme.CURVE)
         rh = Text("the Riemann hypothesis", font_size=26, color=theme.HIGHLIGHT)
         # Below-right of the arrow, under the curve, with a leader to the arrow.
         rh.move_to(ax.c2p(x0, 0)).shift(UP * 1.4 + RIGHT * 1.2)

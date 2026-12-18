@@ -61,9 +61,9 @@ def wave_axes():
               axis_config={"color": theme.MUTED, "stroke_width": theme.THIN_STROKE, "include_ticks": True,
                            "tick_size": 0.05})
     ax.shift(ORIGIN - ax.c2p(0, 0))
-    xl = VGroup(*[Text(str(v), font_size=16, color=theme.MUTED).next_to(ax.c2p(v, 0), DOWN, buff=0.12)
+    xl = VGroup(*[MathTex(str(v), font_size=20, color=theme.MUTED).next_to(ax.c2p(v, 0), DOWN, buff=0.12)
                   for v in (5, 10, 15, 20)])
-    yl = VGroup(*[Text(str(v), font_size=16, color=theme.MUTED).next_to(ax.c2p(0, v), LEFT, buff=0.12)
+    yl = VGroup(*[MathTex(str(v), font_size=20, color=theme.MUTED).next_to(ax.c2p(0, v), LEFT, buff=0.12)
                   for v in (5, 10, 15, 20)])
     ax.add(xl, yl)
     return ax
@@ -208,7 +208,7 @@ class Ch6Formula(Ch6Scene):
         rings = VGroup()
         for cue, n in (("four", 4), ("eight", 8), ("nine", 9)):
             r = VGroup(Circle(radius=0.2, color=theme.HIGHLIGHT, stroke_width=3).move_to(step_mid(ax, n)),
-                       Text(str(n), font_size=22, color=theme.HIGHLIGHT))
+                       MathTex(str(n), font_size=28, color=theme.HIGHLIGHT))
             r[1].next_to(r[0], UL, buff=0.02)
             rings.add(r)
             self.at(cue, Create(r[0]), FadeIn(r[1]), run_time=0.5)
@@ -225,7 +225,7 @@ def formula_extras(ax):
     rings = VGroup()
     for n in (4, 8, 9):
         r = VGroup(Circle(radius=0.2, color=theme.HIGHLIGHT, stroke_width=3).move_to(step_mid(ax, n)),
-                   Text(str(n), font_size=22, color=theme.HIGHLIGHT))
+                   MathTex(str(n), font_size=28, color=theme.HIGHLIGHT))
         r[1].next_to(r[0], UL, buff=0.02)
         rings.add(r)
     return head, rings
@@ -265,7 +265,7 @@ def gauss_label():
 
 def zero_label(kb, i):
     d = key_dot(kb, i)
-    return Text(f"{GAMMAS[i]:.2f}", font_size=20, color=theme.ZERO).next_to(d, RIGHT, buff=0.42)
+    return MathTex(f"{GAMMAS[i]:.2f}", font_size=25, color=theme.ZERO).next_to(d, RIGHT, buff=0.42)
 
 
 # --- ch6_first_wave ---------------------------------------------------------------------
@@ -603,6 +603,12 @@ class Ch6Equivalence(Ch6Scene):
         # "Riemann's formula is the bridge between them."
         self.at("bridge", FadeOut(head), Create(br[0]), run_time=0.9)
         self.play(FadeIn(br[1], shift=DOWN * 0.1), run_time=0.5)
-        self.play(Indicate(br, color=theme.CRITICAL_LINE, scale_factor=1.04), run_time=max(0.3, self.remaining() - 0.05))
+        self.fill("true", br, color=theme.CRITICAL_LINE)
+        # "Which leaves only one question. Is it actually true?"
+        qh = headline("Is it actually true?", size=38, color=theme.HIGHLIGHT)
+        qh.move_to(br[1])
+        self.at("true", FadeOut(br[1], shift=UP * 0.1), FadeIn(qh, shift=UP * 0.1), run_time=0.7)
+        self.play(Indicate(qh, color=theme.HIGHLIGHT, scale_factor=1.08), run_time=max(0.3, self.remaining() - 0.75))
+        self.play(FadeOut(qh), FadeIn(br[1]), run_time=max(0.2, self.remaining() - 0.05))
         self.record_anchor("two_sides", two_sides(), "end")
         self.finish()

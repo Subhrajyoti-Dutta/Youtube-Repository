@@ -1,10 +1,19 @@
 # Narration voice
 
 - Engine: Edge TTS (`edge-tts` Python library).
-- Channel voice: `en-US-AndrewMultilingualNeural` (warm, conversational). Change
-  it here only, and only with the owner's agreement, so every video sounds the
-  same.
-- Rate: `-4%` (slightly slower than default for math). Pitch: default.
+- Channel voice: `en-US-AndrewNeural` (warm, conversational, English only).
+  Change it here only, and only with the owner's agreement, so every video
+  sounds the same. Settings live in `shared/style/voice.toml`.
+- Never use a Multilingual voice: it guesses the language per sentence and
+  switched to a thick accent in the middle of a video (2026-12-18).
+- Rate: `-12%` (the English-only voice reads faster; this keeps the approved
+  pace). Pitch: default.
+- Names of people are pronounced properly: `shared/style/pronunciation.toml`
+  respells them for the voice only (subtitles keep the real spelling). Each
+  respelling was compared with a native-language voice saying the name.
+- Every narration run writes `build/audio/voice_report.md`: pitch, pitch range,
+  speed and voice colour per sentence; a sentence where two of these jump at
+  once fails QA (a rising question alone is fine).
 
 ## Writing for the voice
 

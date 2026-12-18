@@ -9,7 +9,7 @@ Scenes and the states they hand on:
 Numbers on screen come from data/zeros.json and data/primes.json.
 """
 import numpy as np
-from manim import (DOWN, LEFT, PI, RIGHT, UP, Arrow, Create, DashedVMobject, Dot, FadeIn, FadeOut,
+from manim import (Tex, DL, DOWN, DR, LEFT, PI, RIGHT, UL, UP, UR, Arrow, MathTex, Create, DashedVMobject, Dot, FadeIn, FadeOut,
                    GrowArrow, Group, ImageMobject, Indicate, LaggedStart, Line, Rectangle,
                    RoundedRectangle, Text, Transform, ValueTracker, VGroup, VMobject, always_redraw,
                    smooth)
@@ -51,11 +51,11 @@ class Ch7Scene(SyncedScene):
 
 
 # --- ch7_evidence ---------------------------------------------------------------------
-CARD_X = 1.6
+CARD_X = 1.9
 
 
 def card(title, sub, badge, color):
-    box = RoundedRectangle(corner_radius=0.12, width=8.4, height=1.25, color=theme.MUTED, stroke_width=1.5)
+    box = RoundedRectangle(corner_radius=0.12, width=9.4, height=1.25, color=theme.MUTED, stroke_width=1.5)
     t = Text(title, font_size=26, color=theme.TEXT)
     s = Text(sub, font_size=18, color=theme.MUTED)
     txt = VGroup(t, s).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
@@ -68,9 +68,9 @@ def card(title, sub, badge, color):
 
 def evidence_cards():
     cs = VGroup(card("Infinitely many zeros are on the line", "G. H. Hardy, 1914", "THEOREM", theme.CURVE_2),
-                card("More than 41% of all zeros are on the line", "proved", "THEOREM", theme.CURVE_2),
+                card("More than 41% of all zeros are on the line", "Pratt, Robles, Zaharescu, Zeindler, 2020", "THEOREM", theme.CURVE_2),
                 card("Every zero up to height 3 trillion is on the line",
-                     f"more than {N_CHECKED / 1e12:.0f} trillion zeros", "CHECKED BY COMPUTER", theme.CURVE))
+                     f"Platt and Trudgian, 2021: over {N_CHECKED / 1e12:.0f} trillion zeros", "CHECKED BY COMPUTER", theme.CURVE))
     cs.arrange(DOWN, buff=0.3).move_to([CARD_X, -0.15, 0])
     return cs
 
@@ -81,12 +81,11 @@ class Ch7Evidence(Ch7Scene):
     def construct(self):
         sx = -5.2
         sz = strip_zeros(x=sx, y0=-2.45, y1=2.25)
-        self.wait_until(0.3)
-        self.play(FadeIn(sz), run_time=1.0)
-        self.play(each(sz[3], theme.ZERO, 1.6, 0.05), run_time=1.0)
+        self.wait_until(0.2)
+        self.play(FadeIn(sz), run_time=max(0.4, self.cue("know") - self.now - 0.05))
         # "So, is it true? Here is what we know."
         head = headline("What we know", size=38)
-        self.at("know", FadeIn(head, shift=DOWN * 0.1), run_time=0.8)
+        self.at("know", FadeIn(head, shift=DOWN * 0.1), each(sz[3], theme.ZERO, 1.6, 0.05), run_time=1.0)
         cs = evidence_cards()
         # "We know there are infinitely many zeros on the line... Hardy."
         self.at("hardy", FadeIn(cs[0], shift=LEFT * 0.2), run_time=0.9)
@@ -126,7 +125,7 @@ class Ch7Evidence(Ch7Scene):
         self.at("twelve", h.animate(rate_func=smooth).set_value(236.0), FadeIn(tw), FadeOut(ruler), run_time=2.0)
         zv.clear_updaters()
         dense = Line([sx, y0, 0], [sx, 4.2, 0], color=theme.ZERO, stroke_width=6)
-        self.play(Create(dense), FadeOut(zv), run_time=1.4)
+        self.play(Create(dense), FadeOut(zv), run_time=max(0.4, min(1.4, self.cue("online") - self.now - 0.05)))
         self.fill("online", dense, color=theme.ZERO, scale=1.0)
         self.at("online", Indicate(dense, color=theme.CRITICAL_LINE, scale_factor=1.0),
                 Indicate(cs[2], color=theme.CURVE, scale_factor=1.03), run_time=1.2)
@@ -185,7 +184,7 @@ class Ch7NotProof(Ch7Scene):
         gap = -ERR
         tr = VMobject(color=theme.CURVE, stroke_width=3)
         tr.set_points_as_corners([ax.c2p(x, g) for x, g in zip(XS, gap)])
-        tl = Text("Gauss's curve − the real count", font_size=22, color=theme.CURVE).next_to(ax.c2p(5e7, 1150), DOWN, buff=0.05)
+        tl = Tex(r"Gauss's curve $-$ the real count", font_size=28, color=theme.CURVE).next_to(ax.c2p(5e7, 1150), DOWN, buff=0.05)
         above = Text("always above zero, so far", font_size=22, color=theme.CURVE_2).move_to(ax.c2p(5e7, -250))
         self.fill("over", warn, color=theme.HIGHLIGHT, scale=1.04)
         self.at("over", FadeIn(ax), Create(zero), run_time=0.6)
@@ -203,12 +202,12 @@ class Ch7NotProof(Ch7Scene):
         ill = DashedVMobject(ill, num_dashes=50)
         zero2 = Line([2.0, far, 0], [6.4, far, 0], color=theme.MUTED, stroke_width=2)
         lw = Text("John Littlewood, 1914", font_size=22, color=theme.TEXT).move_to([4.2, 2.0, 0])
-        badge = Text("illustration, not to scale", font_size=18, color=theme.HIGHLIGHT).move_to([4.2, -2.55, 0])
+        badge = Text("illustration, not to scale", font_size=18, color=theme.HIGHLIGHT).move_to([4.2, -3.05, 0])
         self.at("littlewood", FadeOut(above), FadeIn(brk), Create(zero2), FadeIn(lw, shift=DOWN * 0.1),
                 FadeIn(badge), run_time=0.9)
         self.fill("fails", lw, scale=1.04)
         cross = Dot([5.75, far, 0], radius=0.11, color=theme.ZERO)
-        cl = Text("crosses zero somewhere far beyond", font_size=20, color=theme.ZERO).move_to([4.2, far - 1.2, 0])
+        cl = Text("crosses zero somewhere far beyond", font_size=20, color=theme.ZERO).move_to([4.2, far - 0.95, 0])
         self.at("fails", Create(ill), run_time=2.2)
         self.play(FadeIn(cross, scale=0.4), FadeIn(cl), run_time=0.8)
         self.fill("conjecture", cross, color=theme.ZERO, scale=1.5)
@@ -289,6 +288,142 @@ class Ch7WhyCare(Ch7Scene):
         self.finish()
 
 
+# --- ch7_news -----------------------------------------------------------------------------
+# The owner approved this section and its wording on 2026-12-18. It is NEWS with a
+# claim status, never shown as a theorem. Sources: assets/SOURCES.md.
+TL_Y = 1.85
+NOV_X, DEC_X = -3.6, 3.6
+
+
+def news_card(title, lines, x):
+    box = RoundedRectangle(corner_radius=0.1, width=4.6, height=1.5, color=theme.MUTED, stroke_width=1.5)
+    t = Text(title, font_size=24, color=theme.TEXT)
+    body = VGroup(*[l if not isinstance(l, str) else Text(l, font_size=18, color=theme.MUTED) for l in lines])
+    body.arrange(DOWN, buff=0.08, aligned_edge=LEFT)
+    txt = VGroup(t, body).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
+    txt.move_to(box).align_to(box, LEFT).shift(RIGHT * 0.25)
+    return VGroup(box, txt).move_to([x, 0.75, 0])
+
+
+def check_mark(color=None):
+    m = VMobject(stroke_color=color or theme.CURVE_2, stroke_width=5)
+    m.set_points_as_corners([LEFT * 0.16 + UP * 0.0, DOWN * 0.14 + LEFT * 0.02, RIGHT * 0.2 + UP * 0.2])
+    return m
+
+
+def lean_badge():
+    page = RoundedRectangle(corner_radius=0.05, width=0.75, height=0.95, color=theme.TEXT, stroke_width=2)
+    rows = VGroup(*[Line(LEFT * w / 2, RIGHT * w / 2, color=theme.MUTED, stroke_width=2) for w in (0.45, 0.35, 0.45, 0.3)])
+    rows.arrange(DOWN, buff=0.12).move_to(page)
+    ck = check_mark().scale(0.9).move_to(page.get_corner(DR) + UL * 0.22)
+    lab = Text("Lean: checked\nline by line", font_size=18, color=theme.TEXT, line_spacing=0.8)
+    lab.next_to(page, DOWN, buff=0.2)
+    return VGroup(page, rows, ck, lab).move_to([0, 0.75, 0])
+
+
+def family_tree():
+    root = MathTex(r"\zeta(s)", font_size=40, color=theme.CRITICAL_LINE).move_to([0, -0.75, 0])
+    rl = Text("Riemann zeta", font_size=18, color=theme.MUTED).next_to(root, RIGHT, buff=0.2)
+    kids = []
+    for x, tex, name in ((-3.0, r"L(s,\chi)", "Dirichlet L-functions"), (3.0, r"\zeta_K(s)", "Dedekind zeta functions")):
+        m = MathTex(tex, font_size=34, color=theme.TEXT).move_to([x, -1.95, 0])
+        n = Text(name, font_size=18, color=theme.MUTED).next_to(m, DOWN, buff=0.1)
+        kids.append(VGroup(m, n))
+    edges = VGroup(*[Line(root.get_bottom() + DOWN * 0.05, k[0].get_top() + UP * 0.05, color=theme.MUTED, stroke_width=2)
+                     for k in kids])
+    cap = Text("cousins of zeta", font_size=18, color=theme.MUTED).move_to([0, -2.35, 0])
+    return VGroup(VGroup(root, rl), edges, kids[0], kids[1], cap)
+
+
+def status_labels():
+    labs = VGroup(Text("CLAIMED", font_size=26, color=theme.HIGHLIGHT),
+                  Text("MACHINE-CHECKED", font_size=26, color=theme.CURVE_2),
+                  Text("NOT YET UNDERSTOOD", font_size=26, color=theme.ZERO))
+    return labs.arrange(RIGHT, buff=0.6).move_to([0, -1.55, 0])
+
+
+def news_end():
+    """ch7_news -> ch7_recap."""
+    head = headline("News from 2026", size=36)
+    return VGroup(head, status_labels())
+
+
+class Ch7News(Ch7Scene):
+    scene_id = "ch7_news"
+
+    def construct(self):
+        w = wall_end()
+        h3 = headline("no hidden structure in the primes", size=36)
+        self.add(w, h3)
+        self.record_anchor("wall_end", wall_end(), "start")
+        head = headline("News from 2026", size=36)
+        tag = Text("claim status, not a theorem", font_size=18, color=theme.HIGHLIGHT).next_to(head, RIGHT, buff=0.35)
+        line = Line([-6.3, TL_Y, 0], [6.3, TL_Y, 0], color=theme.MUTED, stroke_width=2)
+        ticks = VGroup(*[Line([x, TL_Y - 0.1, 0], [x, TL_Y + 0.1, 0], color=theme.MUTED, stroke_width=2) for x in (NOV_X, DEC_X)])
+        nov = Text("Nov 2026", font_size=20, color=theme.TEXT).next_to(ticks[0], UP, buff=0.08)
+        dec = Text("Dec 2026", font_size=20, color=theme.TEXT).next_to(ticks[1], UP, buff=0.08)
+        # "In November 2026, ..."
+        self.at("nov", FadeOut(w), *swap(h3, head), Create(line), run_time=1.0)
+        self.play(FadeIn(tag), Create(ticks[0]), FadeIn(nov, shift=DOWN * 0.1), run_time=0.6)
+        self.fill("alpoge", nov, scale=1.06)
+        # "... mathematician Levent Alpöge, working with Anthropic's AI Claude, ..."
+        c1 = news_card("Levent Alpöge", ["with Anthropic's AI, Claude", "Riemann hypothesis", "+ Dirichlet L-functions"], NOV_X)
+        self.at("alpoge", FadeIn(c1[0]), FadeIn(c1[1][0], shift=UP * 0.1), run_time=0.7)
+        self.fill("claude", c1[1][0], scale=1.04)
+        self.at("claude", FadeIn(c1[1][1][0], shift=UP * 0.1), run_time=0.6)
+        self.fill("cousin", c1[1][1][0], scale=1.04)
+        # "... a proof of the Riemann hypothesis and of its cousin for Dirichlet L-functions."
+        tree = family_tree()
+        tree[3].set_opacity(0.3)
+        self.at("cousin", FadeIn(c1[1][1][1:]), FadeIn(tree[0]), Create(tree[1]), FadeIn(tree[2]), FadeIn(tree[3]),
+                FadeIn(tree[4]), run_time=1.0)
+        self.play(Indicate(tree[0], color=theme.CRITICAL_LINE, scale_factor=1.1),
+                  Indicate(tree[2], color=theme.TEXT, scale_factor=1.08), run_time=min(1.2, max(0.3, self.cue("lean") - self.now - 0.1)))
+        self.fill("lean", tree[2], scale=1.05)
+        # "It's written in Lean, a language computers check line by line."
+        lb = lean_badge()
+        self.at("lean", FadeIn(lb, shift=UP * 0.1), run_time=0.8)
+        self.play(Indicate(lb[2], color=theme.CURVE_2, scale_factor=1.4), run_time=min(1.0, max(0.3, self.cue("dec") - self.now - 0.1)))
+        self.fill("dec", lb, scale=1.04)
+        # "In December, OpenAI posted a claimed proof of the version for Dedekind zeta functions."
+        c2 = news_card("OpenAI", ["claimed proof", "Dedekind zeta functions"], DEC_X)
+        self.at("dec", Create(ticks[1]), FadeIn(dec, shift=DOWN * 0.1), FadeIn(c2), run_time=0.9)
+        self.fill("dedekind", c2, scale=1.03)
+        self.at("dedekind", tree[3].animate.set_opacity(1.0), Indicate(tree[3], color=theme.TEXT, scale_factor=1.08), run_time=1.0)
+        self.fill("checks", tree[3], scale=1.04)
+        # "The computer checks passed."
+        ck1 = check_mark().scale(1.3).move_to(c1[0].get_corner(UR) + DL * 0.3)
+        ck2 = check_mark().scale(1.3).move_to(c2[0].get_corner(UR) + DL * 0.3)
+        self.at("checks", Create(ck1), Create(ck2), Indicate(lb[2], color=theme.CURVE_2, scale_factor=1.4), run_time=0.9)
+        self.fill("understands", ck1, ck2, color=theme.CURVE_2, scale=1.2)
+        # "But no one fully understands these proofs yet, ..."
+        rows = VGroup()
+        for q in ("fully understood by people?", "peer reviewed?", "prize awarded?"):
+            a = Text(q, font_size=24, color=theme.TEXT)
+            b = Text("not yet", font_size=24, color=theme.ZERO)
+            rows.add(VGroup(a, b).arrange(RIGHT, buff=0.4))
+        rows.arrange(DOWN, buff=0.25, aligned_edge=LEFT).move_to([0, -1.45, 0])
+        self.at("understands", FadeOut(tree), FadeIn(rows[0][0], shift=UP * 0.1), run_time=0.6)
+        self.play(FadeIn(rows[0][1], scale=0.8), run_time=0.4)
+        for i, c in ((1, "peer"), (2, "prize")):
+            self.fill(c, rows[i - 1][1], color=theme.ZERO, scale=1.06)
+            self.at(c, FadeIn(rows[i][0], shift=UP * 0.1), run_time=0.5)
+            self.play(FadeIn(rows[i][1], scale=0.8), run_time=0.35)
+        self.fill("claimed", rows, scale=1.02)
+        # "For now the honest label is: claimed, machine-checked, not yet understood."
+        labs = status_labels()
+        self.at("claimed", FadeOut(rows), FadeIn(labs[0], scale=0.8), run_time=0.6)
+        self.fill("machine", labs[0], color=theme.HIGHLIGHT, scale=1.06)
+        self.at("machine", FadeIn(labs[1], scale=0.8), run_time=0.6)
+        self.fill("notyet", labs[1], color=theme.CURVE_2, scale=1.06)
+        self.at("notyet", FadeIn(labs[2], scale=0.8), run_time=0.6)
+        self.play(FadeOut(VGroup(line, ticks, nov, dec, c1, c2, ck1, ck2, lb, tag)),
+                  run_time=min(0.8, max(0.3, self.remaining() - 0.5)))
+        self.play(each(labs, None, 1.08, 0.3), run_time=max(0.3, self.remaining() - 0.05))
+        self.record_anchor("news_end", news_end(), "end")
+        self.finish()
+
+
 # --- ch7_recap ---------------------------------------------------------------------------
 PANEL_W, PANEL_H, STEP = 4.4, 2.8, 5.4
 CAPTIONS = ["wild up close", "Gauss's curve: a theorem", "how far they wander", "Euler's zeta",
@@ -339,10 +474,10 @@ class Ch7Recap(Ch7Scene):
     scene_id = "ch7_recap"
 
     def construct(self):
-        w = wall_end()
-        h3 = headline("no hidden structure in the primes", size=36)
-        self.add(w, h3)
-        self.record_anchor("wall_end", wall_end(), "start")
+        ne = news_end()
+        h3, w = ne
+        self.add(ne)
+        self.record_anchor("news_end", news_end(), "start")
         row = panels()
         head = headline("the whole picture", size=38)
         # Neighbours stay visible at the sides, dimmed.
@@ -395,10 +530,14 @@ class Ch7Close(Ch7Scene):
         self.at("sentence", FadeOut(rr), run_time=0.8)
         self.play(FadeIn(paper, shift=UP * 0.1), FadeIn(year), run_time=0.8)
         self.play(FadeIn(glow), run_time=0.6)
-        self.play(Indicate(glow, color=theme.HIGHLIGHT, scale_factor=1.3), run_time=1.2)
-        unp = headline("still unproved", size=36, color=theme.HIGHLIGHT)
-        self.play(FadeIn(unp, shift=DOWN * 0.1), Indicate(glow, color=theme.HIGHLIGHT, scale_factor=1.3),
-                  run_time=self.cue("maybe") - self.now - 0.05)
+        unp = headline("167 years unsolved. Until, maybe, now?", size=34, color=theme.HIGHLIGHT)
+        self.play(FadeIn(unp, shift=DOWN * 0.1), Indicate(glow, color=theme.HIGHLIGHT, scale_factor=1.3), run_time=1.2)
+        self.fill("begun", glow, unp, color=theme.HIGHLIGHT)
+        # "... and the work of understanding it has only just begun."
+        work = headline("the work of understanding it has just begun", size=32)
+        self.at("begun", *swap(unp, work), run_time=0.9)
+        self.fill("maybe", work, glow, color=theme.HIGHLIGHT)
+        unp = work
         # "Maybe someone watching this will be the one who finally does." Back to the
         # very first picture of the video: the primes on their line.
         ax, line = prime_line()

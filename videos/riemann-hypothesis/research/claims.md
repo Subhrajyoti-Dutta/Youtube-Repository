@@ -27,7 +27,7 @@ Status: **T** theorem (proved), **C** conjecture, **N** numerical evidence,
 | 19 | Zeros rebuild the prime staircase (explicit formula, psi version) | T (finite sums shown are N) | test_waves_rebuild_the_staircase | [3][6] |
 | 20 | Zero at real part a gives a wave growing like x^a | T | | [6] |
 | 21 | Infinitely many zeros on the line (Hardy, 1914) | T | | [6] |
-| 22 | More than 41% of zeros on the line (Pratt, Robles, Zaharescu, Zeindler, 2020) | T | | [8] |
+| 22 | More than 41% of zeros on the line (Pratt, Robles, Zaharescu, Zeindler, 2020; Conrey 1989 had 40%; not Hardy) | T | | [8] |
 | 23 | RH verified up to height 3x10^12 (Platt & Trudgian, 2021), more than 12 trillion zeros | N | test_number_of_verified_zeros | [9] |
 | 24 | Littlewood (1914): li(x) - pi(x) changes sign infinitely often | T | | [3] |
 | 25 | $1M Clay Millennium Prize | H | | [10] |
