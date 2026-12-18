@@ -56,11 +56,12 @@ class Video:
 
 
 def _names() -> dict[str, str]:
-    """shared/style/pronunciation.toml: how to say people's names ("=" means as spelled)."""
+    """shared/style/pronunciation.toml: how to say names ("=" means as spelled) and voice-only breaths."""
     f = SHARED / "style" / "pronunciation.toml"
     if not f.exists():
         return {}
-    names = tomllib.loads(f.read_text()).get("names", {})
+    t = tomllib.loads(f.read_text())
+    names = {**t.get("names", {}), **t.get("breaths", {})}
     return {k: v for k, v in names.items() if v != "="}
 
 

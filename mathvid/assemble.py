@@ -22,10 +22,12 @@ def _encode_args(video: Video, quality: str) -> list[str]:
 
 
 def assemble_project(video: Video, quality: str, scenes: list[str] | None = None,
-                     out: Path | None = None) -> Path:
+                     out: Path | None = None, burn: bool = True) -> Path:
     """Join scenes with the narration and burn in the subtitles.
 
     `scenes` (consecutive ids) builds a preview of part of the video.
+    burn=False leaves the subtitles out of the picture (the upload copy; the
+    .srt in publish/ goes to YouTube as real captions).
     """
     from . import subtitles
     tl = json.loads((video.build / "timeline.json").read_text())
@@ -48,7 +50,7 @@ def assemble_project(video: Video, quality: str, scenes: list[str] | None = None
     (qd / f"{out.stem}_audio.json").write_text(json.dumps(stats, indent=1))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
                     "-i", str(lst), "-i", str(audio),
-                    "-map", "0:v", "-map", "1:a", "-vf", subtitles.burn_filter(ass),
+                    "-map", "0:v", "-map", "1:a", *(["-vf", subtitles.burn_filter(ass)] if burn else []),
                     *_encode_args(video, quality), "-t", f"{hi - lo:.3f}", str(out)], check=True)
     return out
 
@@ -152,9 +154,10 @@ def preview(path: str, scenes: list[str], quality: str = "draft") -> Path:
     return out
 
 
-def main(path: str, quality: str = "draft") -> Path:
+def main(path: str, quality: str = "draft", burn: bool = True) -> Path:
     video = load(path)
-    body = assemble_project(video, quality)
+    tag = "" if burn else "_clean"
+    body = assemble_project(video, quality, out=video.qdir(quality) / f"{video.slug}{tag}_body.mp4", burn=burn)
     parts = [body]
     if video.outro:
         outro = SHARED / "outro" / "build" / quality / "outro_body.mp4"
@@ -163,11 +166,11 @@ def main(path: str, quality: str = "draft") -> Path:
                 f"{outro} missing: run `python -m mathvid all shared/outro "
                 f"--quality {quality}` first")
         parts.append(outro)
-    final = video.qdir(quality) / f"{video.slug}.mp4"
+    final = video.qdir(quality) / f"{video.slug}{tag}.mp4"
     if len(parts) == 1:
         body.replace(final)
     else:
-        lst = video.qdir(quality) / "parts.txt"
+        lst = video.qdir(quality) / f"parts{tag}.txt"
         lst.write_text("".join(f"file '{p}'\n" for p in parts))
         # Both parts were encoded with the same settings: join without re-encoding.
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",

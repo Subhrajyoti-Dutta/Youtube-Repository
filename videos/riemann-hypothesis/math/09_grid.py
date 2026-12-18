@@ -18,17 +18,22 @@ import mpmath as mp
 OUT = Path(__file__).resolve().parent.parent / "data" / "grid.json"
 mp.mp.dps = 20
 
-W_RE, W_IM = (-4.5, 6.5), (-2.5, 2.5)    # the output window: same size as the input, centred on the picture (owner: symmetric)
-S_RE, S_IM = (-7.0, 4.0), (-2.5, 2.5)    # the input window
+W_RE, W_IM = (-2.8, 4.0), (-2.5, 2.5)    # the output window: centred on the picture (around 0.58)
+S_RE, S_IM = (-6.0, 8.0), (-5.0, 5.0)    # the input window: symmetric about the pole at 1, same shape as the output
 N = 260                                   # samples per line
-H = [-2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0]
+# The grid is symmetric about Re s = 1 (owner, 2026-12-18: a balanced, mirror-
+# like output). Near the pole zeta ~ 1/(s-1) + 0.58, so the lines 1+a and 1-a
+# become circles of the same size on either side: the picture is a flower.
+# (The real axis runs through the pole, so it is left out.)
+OFFS = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 7.0]
+H = [-5.0, -4.0, -3.0, -2.0, -1.5, -1.0, -0.5, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0]
 
 # Region A: where Euler's sum works (Re s > 1).
-A_V = [1.2, 1.4, 1.7, 2.0, 2.5, 3.0, 4.0]
-A_RE = (1.2, 4.0)
+A_V = [1 + a for a in OFFS]
+A_RE = (1.0, 8.0)
 # Region B: the continuation (Re s < 1.2), drawn after the wall.
-B_V = [-6.0, -5.0, -4.0, -3.0, -2.0, -1.0, -0.5, 0.0, 0.5]
-B_RE = (-7.0, 1.2)
+B_V = [1 - a for a in OFFS]
+B_RE = (-6.0, 1.0)
 # The line sliding towards the wall (ch5_wall).
 WALL_V = [1.6, 1.35, 1.2, 1.12, 1.07, 1.04, 1.02]
 # Euler's sum cut after n terms, on the line Re s = 0.7 (left of the wall).

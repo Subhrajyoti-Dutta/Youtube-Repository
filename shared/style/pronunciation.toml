@@ -35,3 +35,9 @@ Cauchy = "Koshee"              # koh-SHEE
 "Alpöge" = "Al-poh-geh"          # al-POH-geh
 Dedekind = "Daydekint"         # DAY-deh-kint
 "L-functions" = "L functions"
+
+# Short breaths the voice needs where the writing has no comma (spoken only;
+# subtitles keep the written text). Owner, 2026-12-18: "and of" ran together
+# into one word in "...the Riemann hypothesis and of its cousin...".
+[breaths]
+"and of" = "and, of"

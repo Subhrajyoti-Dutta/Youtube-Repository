@@ -138,18 +138,19 @@ class Ch5Scene(SyncedScene):
 
 # --- the two panels: input (left) and output (right) ------------------------------------
 G = data("grid")
-# The two panels are mirror images (owner, 2026-12-18): same scale, same size,
-# centres at x = -3.7 and +3.7, the zeta arrow centred between them.
-PANEL_CX = 3.7
-K_IN = K_OUT = 0.52
-X_IN = -PANEL_CX - K_IN * (-1.5)     # input window Re -7..4 is centred on -1.5
-X_OUT = PANEL_CX - K_OUT * 1.0       # output window Re -4.5..6.5 is centred on 1
+# Panels (owner, 2026-12-18): the output at its v3 zoom, centred on the
+# picture; the input grid symmetric about the pole at 1. Both panels share the
+# centre line, the zeta arrow sits centred between them.
+K_IN, K_OUT = 0.37, 0.75     # same panel size: 14 x 10 * 0.37 ~ 6.8 x 5 * 0.75
+GAP = 1.4
+X_IN = -GAP / 2 - K_IN * 14.0 / 2 - K_IN * 1.0      # input window Re -6..8 is centred on 1
+X_OUT = GAP / 2 + K_OUT * 6.8 / 2 - K_OUT * 0.6      # output window Re -2.8..4 is centred on 0.6
 PY = MAP_Y0
 SRE, SIM = G["window_in"]["re"], G["window_in"]["im"]
 WRE, WIM = G["window_out"]["re"], G["window_out"]["im"]
 V_COL, H_COL = theme.CURVE, theme.CURVE_2   # vertical / horizontal grid lines (muted, thin)
 LINE_W, LINE_OP = 1.8, 0.75
-LABEL_Y = 1.6
+LABEL_Y = 2.05
 
 
 def PIN(re, im=0.0):
@@ -169,11 +170,11 @@ def in_axes():
                 *[Line(PIN(SRE[0], y), PIN(SRE[1], y)) for y in (-2, -1, 0, 1, 2)]).set_stroke(theme.GRID, 1)
     ax = Line(PIN(SRE[0]), PIN(SRE[1]), color=theme.MUTED, stroke_width=1.5)
     ay = Line(PIN(0, SIM[0]), PIN(0, SIM[1]), color=theme.MUTED, stroke_width=1.5)
-    labs = VGroup(*[num(v).move_to(PIN(v, -0.45)) for v in (-6, -4, -2, 0, 2, 4)])
+    labs = VGroup(*[num(v).move_to(PIN(v, -0.4 * K_OUT / K_IN)) for v in (-6, -4, -2, 0, 2, 4, 6, 8)])
     labs[3].shift(LEFT * 0.14)
     title = VGroup(Text("input", font_size=22, color=theme.MUTED),
                    MathTex("s", font_size=32, color=ACCENT)).arrange(RIGHT, buff=0.12)
-    title.move_to([PIN(-1.5)[0], LABEL_Y, 0])
+    title.move_to([PIN(1)[0], LABEL_Y, 0])
     return VGroup(gr, ax, ay, labs, title)
 
 
@@ -182,11 +183,11 @@ def out_axes():
                 *[Line(POUT(WRE[0], y), POUT(WRE[1], y)) for y in (-2, -1, 0, 1, 2)]).set_stroke(theme.GRID, 1)
     ax = Line(POUT(WRE[0]), POUT(WRE[1]), color=theme.MUTED, stroke_width=1.5)
     ay = Line(POUT(0, WIM[0]), POUT(0, WIM[1]), color=theme.MUTED, stroke_width=1.5)
-    labs = VGroup(*[num(v).move_to(POUT(v, -0.45)) for v in (-4, -2, 0, 2, 4, 6)])
-    labs[2].shift(LEFT * 0.14)
+    labs = VGroup(*[num(v).move_to(POUT(v, -0.4)) for v in (-2, 0, 2, 4)])
+    labs[1].shift(LEFT * 0.14)
     title = VGroup(Text("output", font_size=22, color=theme.MUTED),
                    MathTex(r"\zeta(s)", font_size=32, color=theme.TEXT)).arrange(RIGHT, buff=0.12)
-    title.move_to([POUT(1)[0], LABEL_Y, 0])
+    title.move_to([POUT(0.6)[0], LABEL_Y, 0])
     return VGroup(gr, ax, ay, labs, title)
 
 
@@ -570,7 +571,7 @@ class Ch5Zeros(Ch5Scene):
         self.fill("mirror", om, td, color=theme.ZERO, scale=1.2)
         # "Riemann also found a remarkable rule, a kind of mirror."
         mline = DashedLine(PIN(0.5, SIM[0]), PIN(0.5, SIM[1]), dash_length=0.08, color=ACCENT, stroke_width=2.5)
-        half = MathTex(r"\tfrac12", font_size=28, color=ACCENT).next_to(PIN(0.5, SIM[1]), UP, buff=0.06)
+        half = MathTex(r"\tfrac12", font_size=28, color=ACCENT).next_to(PIN(0.5, SIM[1]), DR, buff=0.06)   # inside, right of the line: "input s" is above, "sin = 0" below
         head = headline("A Mirror Rule", size=34)
         self.at("mirror", grids.animate.set_stroke(opacity=0.15), FadeOut(td), Create(mline), FadeIn(half),
                 FadeIn(head, shift=DOWN * 0.1), run_time=1.0)
@@ -651,7 +652,7 @@ class Ch5Strip(Ch5Scene):
         cl = Line(PIN(0.5, SIM[0]), PIN(0.5, SIM[1]), color=ACCENT, stroke_width=3)
         self.at("line", Create(cl), run_time=0.8)
         self.fill("half", cl, color=ACCENT, scale=1.0)
-        half = MathTex(r"\tfrac12", font_size=30, color=ACCENT).next_to(cl, UP, buff=0.06)
+        half = MathTex(r"\tfrac12", font_size=30, color=ACCENT).next_to(cl, DOWN, buff=0.08)   # below: the top is taken by "input s"
         self.at("half", FadeIn(half, shift=DOWN * 0.1), Indicate(cl, color=ACCENT, scale_factor=1.0), run_time=0.6)
         # Climb the line: on the left the height, on the right where zeta sends it.
         cs = climb_strip()

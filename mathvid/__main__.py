@@ -50,6 +50,8 @@ def main() -> None:
     p.add_argument("--force", action="store_true", help="render: ignore the manifest, render all")
     p.add_argument("--scenes", nargs="*")
     p.add_argument("--chapters", nargs="*", type=int, help="chapters: which ones (default all)")
+    p.add_argument("--no-burn", action="store_true",
+                   help="assemble: no subtitles in the picture (writes <slug>_clean.mp4)")
     p.add_argument("--placeholder", action="store_true",
                    help="narrate with placeholder tones (to animate before real TTS)")
     a = p.parse_args()
@@ -71,7 +73,7 @@ def main() -> None:
             subprocess.Popen(["xdg-open", str(made[0].parent.parent)],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if a.command in ("assemble", "all") and ok:
-        assemble.main(a.video, a.quality)
+        assemble.main(a.video, a.quality, burn=not a.no_burn)
     if a.command == "publish":
         publish.main(a.video)
     sys.exit(0 if ok else 1)

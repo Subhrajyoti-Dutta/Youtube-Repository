@@ -41,6 +41,7 @@ RULES = {
     ",": (0.10, 0.50, 0.22),
     ";": (0.15, 0.60, 0.30),
     ".": (0.20, 0.80, 0.40),  # only inside a sentence, e.g. "Dr." or "e.g."
+    "~": (0.06, 0.22, 0.14),  # a voice-only breath ([breaths] in pronunciation.toml): short
 }
 HOP = 0.005
 FINE_HOP = 0.0025

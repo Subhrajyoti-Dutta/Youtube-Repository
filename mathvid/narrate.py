@@ -12,7 +12,7 @@ import json
 import math
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import replace, dataclass, field
 from pathlib import Path
 from typing import Callable
 
@@ -78,6 +78,11 @@ def spoken_words(tokens: list[Token], pron: dict[str, str]) -> list[str]:
 def render_sentence(tokens: list[Token], synth: Callable[[str], tts.Clip],
                     pron: dict[str, str], depth: int = 0) -> Rendered:
     texts = spoken_words(tokens, pron)
+    # A comma added only for the voice (pronunciation.toml [breaths], e.g.
+    # "and, of") is a real pause: the gap checker must expect one there and
+    # not trim it away. The written text (subtitles) is unchanged.
+    tokens = [replace(t, punct="~") if t.punct == "" and texts[i].rstrip().endswith(",") else t
+              for i, t in enumerate(tokens)]
     clip = synth(" ".join(texts))
     spoken = [[normalize(w) for w in s.split() if normalize(w)] for s in texts]
     times = pauses.align_tokens(tokens, spoken, clip.words)

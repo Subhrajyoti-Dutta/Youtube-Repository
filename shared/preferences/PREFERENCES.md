@@ -230,8 +230,9 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
   the outro (Chicago style: small words such as a, of, the, and, from stay
   lowercase unless first or last). `headline()` applies it; a test checks
   every heading in the code. Body labels stay in sentence case.
-- Side-by-side pictures (input/output) are mirror images: same size, same
-  height, the arrow centred between them, every curve inside its panel.
+- Side-by-side pictures (input/output): the arrow centred between them, every
+  curve inside its panel, the output picture itself balanced left/right (pick a
+  symmetric input grid) at a close zoom, never zoomed out to fit.
 - No grow-in or shrink-in fades either: things fade in where they belong.
 - When something is added to a curve (a wave to a line), show it travelling
   there and merging, never just fading out.
@@ -250,7 +251,9 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 
 - Names of people are said the way they are said in their language
   (Lebesgue, Riemann, Hadamard, de la Vallée Poussin, Alpöge, ...).
-  Dirichlet: the soft French-style "dee-ree-SHLAY", never the hard "KLAY". Add every
+  Dirichlet: the soft French-style "dee-ree-SHLAY", never the hard "KLAY".
+- Words that run together get a short voice-only breath ([breaths] in
+  pronunciation.toml, e.g. "and, of"); subtitles keep the written text. Add every
   new name to `shared/style/pronunciation.toml`.
 
 ## Working with the owner

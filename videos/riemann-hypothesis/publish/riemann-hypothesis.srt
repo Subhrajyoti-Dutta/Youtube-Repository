@@ -2007,150 +2007,150 @@ that the primes contain no hidden structure
 beyond what we already see.
 
 503
-00:20:14,400 --> 00:20:18,272
+00:20:14,400 --> 00:20:18,286
 In November 2026, mathematician Levent Alpöge,
 
 504
-00:20:18,322 --> 00:20:20,928
+00:20:18,336 --> 00:20:20,956
 working with Anthropic’s AI Claude,
 
 505
-00:20:20,978 --> 00:20:23,655
+00:20:21,006 --> 00:20:23,947
 posted a proof of the Riemann hypothesis and
 
 506
-00:20:23,705 --> 00:20:26,675
+00:20:23,997 --> 00:20:26,935
 of its cousin for Dirichlet L-functions.
 
 507
-00:20:26,725 --> 00:20:27,978
+00:20:26,985 --> 00:20:28,238
 It’s written in Lean,
 
 508
-00:20:28,028 --> 00:20:30,925
+00:20:28,288 --> 00:20:31,185
 a language computers check line by line.
 
 509
-00:20:30,975 --> 00:20:31,869
+00:20:31,235 --> 00:20:32,129
 In December,
 
 510
-00:20:31,919 --> 00:20:34,241
+00:20:32,179 --> 00:20:34,501
 OpenAI posted a claimed proof of the
 
 511
-00:20:34,291 --> 00:20:37,055
+00:20:34,551 --> 00:20:37,315
 version for Dedekind zeta functions.
 
 512
-00:20:37,105 --> 00:20:38,895
+00:20:37,365 --> 00:20:39,155
 The computer checks passed.
 
 513
-00:20:38,945 --> 00:20:41,567
+00:20:39,205 --> 00:20:41,827
 But no one fully understands these proofs yet,
 
 514
-00:20:41,617 --> 00:20:43,385
+00:20:41,877 --> 00:20:43,645
 they haven’t been peer reviewed,
 
 515
-00:20:43,435 --> 00:20:45,535
+00:20:43,695 --> 00:20:45,795
 and the prize hasn’t been awarded.
 
 516
-00:20:45,585 --> 00:20:48,169
+00:20:45,845 --> 00:20:48,429
 For now the honest label is: claimed,
 
 517
-00:20:48,219 --> 00:20:50,978
+00:20:48,479 --> 00:20:51,238
 machine-checked, not yet understood.
 
 518
-00:20:51,667 --> 00:20:53,817
+00:20:51,933 --> 00:20:54,083
 Let’s put the whole picture together.
 
 519
-00:20:53,867 --> 00:20:56,147
+00:20:54,133 --> 00:20:56,413
 The primes look wild up close.
 
 520
-00:20:56,197 --> 00:20:59,524
+00:20:56,463 --> 00:20:59,790
 From far away, they follow Gauss’s smooth curve,
 
 521
-00:20:59,574 --> 00:21:00,892
+00:20:59,840 --> 00:21:01,158
 and that’s a theorem.
 
 522
-00:21:00,942 --> 00:21:03,977
+00:21:01,208 --> 00:21:04,243
 The real question is how far they wander from it.
 
 523
-00:21:04,027 --> 00:21:05,673
+00:21:04,293 --> 00:21:05,940
 Euler’s zeta function links the
 
 524
-00:21:05,723 --> 00:21:08,087
+00:21:05,990 --> 00:21:08,353
 primes to all the whole numbers.
 
 525
-00:21:08,137 --> 00:21:10,536
+00:21:08,403 --> 00:21:10,803
 Riemann extended it to the whole map,
 
 526
-00:21:10,586 --> 00:21:11,900
+00:21:10,853 --> 00:21:12,166
 and found that its zeros are
 
 527
-00:21:11,950 --> 00:21:14,012
+00:21:12,216 --> 00:21:14,278
 notes that build the primes.
 
 528
-00:21:14,062 --> 00:21:16,599
+00:21:14,328 --> 00:21:16,866
 If every zero sits on the center line,
 
 529
-00:21:16,649 --> 00:21:19,213
+00:21:16,916 --> 00:21:19,479
 every note grows at the same gentle rate,
 
 530
-00:21:19,263 --> 00:21:22,592
+00:21:19,529 --> 00:21:22,858
 and the primes are as evenly spread as coin flips.
 
 531
-00:21:22,642 --> 00:21:25,023
+00:21:22,908 --> 00:21:25,290
 That’s the Riemann hypothesis.
 
 532
-00:21:25,700 --> 00:21:28,852
+00:21:25,967 --> 00:21:29,119
 A single sentence, written in 1859,
 
 533
-00:21:28,902 --> 00:21:30,401
+00:21:29,169 --> 00:21:30,667
 that nobody could prove for a
 
 534
-00:21:30,451 --> 00:21:32,900
+00:21:30,717 --> 00:21:33,167
 hundred and sixty seven years.
 
 535
-00:21:32,950 --> 00:21:35,084
+00:21:33,217 --> 00:21:35,350
 Now a proof may finally exist,
 
 536
-00:21:35,134 --> 00:21:36,419
+00:21:35,400 --> 00:21:36,686
 and the work of understanding
 
 537
-00:21:36,469 --> 00:21:38,370
+00:21:36,736 --> 00:21:38,637
 it has only just begun.
 
 538
-00:21:38,420 --> 00:21:40,218
+00:21:38,687 --> 00:21:40,484
 Maybe someone watching this will be one of the
 
 539
-00:21:40,268 --> 00:21:43,218
+00:21:40,534 --> 00:21:43,485
 people who finally explains why it’s true.
 
