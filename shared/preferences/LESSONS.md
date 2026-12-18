@@ -108,3 +108,14 @@ Rules:
   converted back to data units (tests/test_coins.py does this for the cloud).
 - A visual change lands at the start of the sentence that announces it; put
   the cue on the first word, not on a word in the middle.
+- If the narration says something changes ("the curve starts to bend"), the
+  change must be big enough to see at the chosen scale. Zoom the plot until it
+  is (chapter 6: 0..40 hid the first wave; 0..24 shows it).
+- Never Indicate a group of separate dots or ticks with a scale factor: it
+  scales the group about its centre and throws the members apart. Indicate
+  each member in place (`each()` in the chapter 5-7 scenes).
+- Manim z-order: FadeIn/Create put a mobject on top. Add covers and labels in
+  the order they must stack, and `bring_to_front` the covers after a fade.
+  FadeIn of a mobject whose opacity was set to 0 stays invisible.
+- A "breathing" pulse must change pixels: same colour at scale 1.0 is a still
+  frame to the viewer and to QA. Use a small scale (1.06) or another colour.

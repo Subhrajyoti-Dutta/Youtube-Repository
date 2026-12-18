@@ -161,6 +161,10 @@ def inputs_hash(video: Video, quality: str, entry: dict, impl: tuple[Path, str] 
         # Only data the scene's code loads (data("primes") -> primes.json).
         if f'"{p.stem}"'.encode() in code or f"'{p.stem}'".encode() in code:
             add(p.name, p.read_bytes())
+    for p in sorted((video.dir / "data").glob("*.png")):
+        # Pictures computed by math/ scripts: only those the code names.
+        if p.name.encode() in code:
+            add(p.name, p.read_bytes())
     from . import media
     for p in sorted(media.PORTRAITS.glob("*")) + sorted((video.dir / "assets").glob("*")):
         # Only media the scene's code names: a new portrait re-renders only the

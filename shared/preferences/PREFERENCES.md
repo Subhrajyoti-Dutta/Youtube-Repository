@@ -205,3 +205,9 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 
 - Keep token use reasonable: no needless re-reads, no huge outputs.
 - Ask before pushing to `main`; work on a branch and open a PR.
+- Working style (from 2026-12-18): when asked to "make all of the chapters",
+  build every remaining chapter in one go without stopping for review between
+  them; the owner reviews them all together afterwards. Still self-review every
+  frame, write per-chapter previews (each new chapter starts at v1) and a
+  full-video preview (`~/Videos/Riemann previews/full/vN.mp4`), push code and
+  text, and send one report with every file:// link.

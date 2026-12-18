@@ -1,0 +1,608 @@
+"""Chapter 6: The music of the primes.
+
+Layout: the strip of zeros shrinks to a narrow "keyboard" at the left edge
+(x = -6.2); the plot of the staircase sits to its right, with a thin lane
+under it where one zero's wave is shown on its own. Every curve comes from
+data/waves.json (math/03_waves.py: the explicit formula with the first k
+zeros) and data/music.json (math/08_music.py: long-range waves, the steps).
+
+Scenes and the states they hand on:
+  ch6_formula     -> wave_stage()     keyboard, axes, the cleaner staircase
+  ch6_start       -> wave_plot(0)     plus the smooth line (no zeros)
+  ch6_first_wave  -> wave_plot(1)     plus the first zero's wave in the lane
+  ch6_more_waves  -> wave_plot(100)
+  ch6_music       -> music_end()      keys, notes, pitch and loudness labels
+  ch6_loudness    -> loud_end()       one wave over a long range, its band
+  ch6_equivalence -> two_sides()      the map | counting, and the bridge
+"""
+import numpy as np
+from manim import (DOWN, LEFT, PI, RIGHT, UL, UP, ArcBetweenPoints, Arrow, Axes, Circle, Create,
+                   DashedVMobject, DoubleArrow, FadeIn, FadeOut, GrowArrow, Indicate, LaggedStart,
+                   Line, MathTex, Polygon, ReplacementTransform, Text, Transform, VGroup, VMobject,
+                   smooth)
+
+from anchors import data, headline
+from ch3_error import coin, error_band, labelled_axes
+from ch5_map import statement_end, strip_zeros
+from mathvid import theme
+from mathvid.synced import SyncedScene
+
+W = data("waves")
+MU = data("music")
+GAMMAS = data("zeros")["zeros_imag"]
+X_HI = 24                         # the plot shows 0..24: steps wide enough to see a wave bend them
+_KEEP = np.array(W["x"], float) <= X_HI
+WX = np.array(W["x"], float)[_KEEP]
+PSI_COLOR = theme.PRIME
+WAVE = theme.CURVE_2              # the smooth line and the waves: green
+KEY_X = -6.2
+KEY_W = 0.7
+LANE_Y, LANE_K = -1.95, 0.55      # the lane under the plot and its vertical scale
+ORIGIN = np.array([-4.4, -0.9, 0])
+
+
+def swap(old, new):
+    return [FadeOut(old, shift=UP * 0.2, rate_func=lambda t: smooth(min(1.0, 2 * t))),
+            FadeIn(new, shift=UP * 0.2, rate_func=lambda t: smooth(max(0.0, 2 * t - 1)))]
+
+
+# --- the stage ---------------------------------------------------------------------
+def keyboard():
+    k = strip_zeros(width=KEY_W, x=KEY_X, y0=-2.45, y1=2.25, ruler=False)
+    return k
+
+
+def key_dot(kb, i):
+    return kb[3][i]
+
+
+def wave_axes():
+    ax = Axes(x_range=[0, X_HI, 5], y_range=[0, X_HI, 5], x_length=10.8, y_length=3.25, tips=False,
+              axis_config={"color": theme.MUTED, "stroke_width": theme.THIN_STROKE, "include_ticks": True,
+                           "tick_size": 0.05})
+    ax.shift(ORIGIN - ax.c2p(0, 0))
+    xl = VGroup(*[Text(str(v), font_size=16, color=theme.MUTED).next_to(ax.c2p(v, 0), DOWN, buff=0.12)
+                  for v in (5, 10, 15, 20)])
+    yl = VGroup(*[Text(str(v), font_size=16, color=theme.MUTED).next_to(ax.c2p(0, v), LEFT, buff=0.12)
+                  for v in (5, 10, 15, 20)])
+    ax.add(xl, yl)
+    return ax
+
+
+def _jumps():
+    return [st for st in MU["steps"] if st["at"] <= X_HI]
+
+
+def stair(ax, kind):
+    """Both staircases on the same jump list (so one morphs into the other):
+    pi steps up by 1 at primes only; psi by log p at every prime power."""
+    pts, y = [ax.c2p(0, 0)], 0.0
+    for st in _jumps():
+        n = st["at"]
+        pts.append(ax.c2p(n, y))
+        if kind == "pi":
+            y += 1.0 if st["power"] == 1 else 0.0
+        else:
+            y += st["log_p"]
+        pts.append(ax.c2p(n, y))
+    pts.append(ax.c2p(X_HI, y))
+    m = VMobject(color=PSI_COLOR, stroke_width=3.5)
+    m.set_points_as_corners(pts)
+    return m
+
+
+def step_mid(ax, n):
+    y = 0.0
+    for st in _jumps():
+        if st["at"] == n:
+            return ax.c2p(n, y + st["log_p"] / 2)
+        y += st["log_p"]
+
+
+def prime_ticks(ax):
+    return VGroup(*[Line(ax.c2p(st["at"], 0) + DOWN * 0.07, ax.c2p(st["at"], 0) + UP * 0.07,
+                         color=theme.PRIME, stroke_width=3)
+                    for st in _jumps() if st["power"] == 1])
+
+
+def approx(ax, k):
+    m = VMobject(color=WAVE, stroke_width=3.5)
+    ys = np.array(W["approx"][str(k)], float)[_KEEP]
+    m.set_points_as_corners([ax.c2p(x, y) for x, y in zip(WX, ys)])
+    return m
+
+
+def lane(ax):
+    return Line([ax.c2p(0, 0)[0], LANE_Y, 0], [ax.c2p(X_HI, 0)[0], LANE_Y, 0], color=theme.GRID, stroke_width=2)
+
+
+def lane_wave(ax, i):
+    m = VMobject(color=WAVE, stroke_width=3)
+    ys = np.array(W["single_waves"][str(i)], float)[_KEEP]
+    m.set_points_as_corners([[ax.c2p(x, 0)[0], LANE_Y + LANE_K * y, 0] for x, y in zip(WX, ys)])
+    return m
+
+
+def counter(k):
+    return headline(f"zeros used: {k}", size=34)
+
+
+def wave_stage():
+    """ch6_formula -> ch6_start."""
+    ax = wave_axes()
+    return VGroup(keyboard(), ax, stair(ax, "psi"), prime_ticks(ax))
+
+
+def wave_plot(k):
+    st = wave_stage()
+    return VGroup(st, approx(st[1], k), counter(k))
+
+
+def keys(kb):
+    """The zeros as piano keys: short bars across the band."""
+    return VGroup(*[Line(d.get_center() + LEFT * KEY_W / 2, d.get_center() + RIGHT * KEY_W / 2,
+                         color=theme.ZERO, stroke_width=5) for d in kb[3]])
+
+
+def _scattered(m):
+    """A group of separate small marks (dots, ticks): indicate them one by one."""
+    from manim import Dot
+    return isinstance(m, VGroup) and len(m) > 2 and all(isinstance(x, (Dot, Line)) for x in m)
+
+
+def each(group, color=None, scale=1.5, lag=0.08):
+    """Indicate every member in place (Indicate on a whole group would scale
+    the group about its center and push the members apart)."""
+    return LaggedStart(*[Indicate(m, color=color or theme.TEXT, scale_factor=scale) for m in group],
+                       lag_ratio=lag)
+
+
+class Ch6Scene(SyncedScene):
+    def fill(self, cue, *mobs, color=None, m=0.05, scale=1.04):
+        t = self.cue(cue) - self.now - m
+        if t < 0.25:
+            return
+        n = max(1, int(np.ceil(t / 1.6)))
+        scale = max(scale, 1.06)   # a visible pulse: QA counts a stretch with no moving pixel as still
+        for _ in range(n):
+            self.play(*[each(x, color, max(scale, 1.4)) if _scattered(x) else
+                        Indicate(x, color=color or theme.TEXT, scale_factor=scale) for x in mobs],
+                      run_time=t / n)
+
+
+# --- ch6_formula ---------------------------------------------------------------------
+class Ch6Formula(Ch6Scene):
+    scene_id = "ch6_formula"
+
+    def construct(self):
+        sz, stairs = statement_end()
+        self.add(sz, stairs)
+        self.record_anchor("statement_end", statement_end(), "start")
+        self.wait_until(0.3)
+        self.play(Indicate(stairs[1], color=theme.PRIME, scale_factor=1.0), run_time=1.4)
+        self.fill("zeros", sz[2], color=theme.CRITICAL_LINE, scale=1.0)
+        # "The zeros of the zeta function can be used to build the prime staircase."
+        self.at("zeros", each(sz[3], theme.ZERO, 1.6), run_time=1.2)
+        self.fill("build", sz[2], color=theme.CRITICAL_LINE, scale=1.0)
+        stage = wave_stage()
+        kb, ax, psi, ticks = stage
+        pi = stair(ax, "pi")
+        head = headline("the zeros build the prime staircase", size=34)
+        t0 = self.now
+        self.at("build", ReplacementTransform(sz, kb), ReplacementTransform(stairs[1], pi),
+                FadeOut(VGroup(stairs[0], stairs[2])), FadeIn(ax), FadeIn(head, shift=DOWN * 0.1), run_time=1.5)
+        self.motion_window("to_wave_stage", t0, self.now)
+        # "Exactly."
+        self.at("exactly", Indicate(head, color=theme.TEXT, scale_factor=1.06), run_time=1.0)
+        self.fill("different", pi, color=theme.PRIME, scale=1.0)
+        # "We'll use a slightly different version of the staircase..."
+        head2 = headline("a cleaner version: same steps, new heights", size=34)
+        self.at("different", *swap(head, head2), run_time=0.8)
+        self.play(Transform(pi, psi), run_time=1.8)
+        self.fill("primes", pi, color=theme.PRIME, scale=1.0)
+        # "...but the steps are still at the primes,"
+        self.at("primes", LaggedStart(*[FadeIn(t, scale=0.5) for t in ticks], lag_ratio=0.15), run_time=1.6)
+        self.play(each(ticks, theme.PRIME, 1.6), run_time=1.0)
+        self.fill("four", pi, color=theme.PRIME, scale=1.0)
+        # "...plus a few small extra steps at prime powers, like four, eight, and nine."
+        rings = VGroup()
+        for cue, n in (("four", 4), ("eight", 8), ("nine", 9)):
+            r = VGroup(Circle(radius=0.2, color=theme.HIGHLIGHT, stroke_width=3).move_to(step_mid(ax, n)),
+                       Text(str(n), font_size=22, color=theme.HIGHLIGHT))
+            r[1].next_to(r[0], UL, buff=0.02)
+            rings.add(r)
+            self.at(cue, Create(r[0]), FadeIn(r[1]), run_time=0.5)
+        self.play(Indicate(rings, color=theme.HIGHLIGHT, scale_factor=1.15),
+                  run_time=max(0.3, self.remaining() - 0.05))
+        self.remove(pi)
+        self.add(psi)
+        self.record_anchor("wave_stage", wave_stage(), "end")
+        self.finish()
+
+
+def formula_extras(ax):
+    head = headline("a cleaner version: same steps, new heights", size=34)
+    rings = VGroup()
+    for n in (4, 8, 9):
+        r = VGroup(Circle(radius=0.2, color=theme.HIGHLIGHT, stroke_width=3).move_to(step_mid(ax, n)),
+                   Text(str(n), font_size=22, color=theme.HIGHLIGHT))
+        r[1].next_to(r[0], UL, buff=0.02)
+        rings.add(r)
+    return head, rings
+
+
+# --- ch6_start -------------------------------------------------------------------------
+class Ch6Start(Ch6Scene):
+    scene_id = "ch6_start"
+
+    def construct(self):
+        stage = wave_stage()
+        kb, ax, psi, ticks = stage
+        head, rings = formula_extras(ax)
+        self.add(stage, head, rings)
+        self.record_anchor("wave_stage", wave_stage(), "start")
+        # "Start with a smooth line, without any steps."
+        c0 = approx(ax, 0)
+        self.at("smooth", FadeOut(head), FadeOut(rings), run_time=0.5)
+        self.play(Create(c0), run_time=2.2)
+        self.play(Indicate(c0, color=WAVE, scale_factor=1.0), run_time=1.2)
+        self.fill("nozeros", c0, color=WAVE, scale=1.0)
+        # "This is the prediction you'd make with no zeros at all."
+        cnt = counter(0)
+        self.at("nozeros", FadeIn(cnt, shift=DOWN * 0.1), kb[3].animate.set_opacity(0.3), run_time=0.8)
+        self.play(kb[3].animate.set_opacity(1.0), run_time=0.9)
+        # "It's Gauss's idea again, the smooth average."
+        g = Text("Gauss's smooth average", font_size=24, color=WAVE).move_to([3.0, -0.45, 0])
+        self.at("gauss", FadeIn(g, shift=UP * 0.1), Indicate(c0, color=WAVE, scale_factor=1.0), run_time=1.0)
+        self.play(Indicate(g, color=WAVE, scale_factor=1.05), run_time=max(0.3, self.remaining() - 0.05))
+        self.record_anchor("wave_plot_0", wave_plot(0), "end")
+        self.finish()
+
+
+def gauss_label():
+    return Text("Gauss's smooth average", font_size=24, color=WAVE).move_to([3.0, -0.45, 0])
+
+
+def zero_label(kb, i):
+    d = key_dot(kb, i)
+    return Text(f"{GAMMAS[i]:.2f}", font_size=20, color=theme.ZERO).next_to(d, RIGHT, buff=0.42)
+
+
+# --- ch6_first_wave ---------------------------------------------------------------------
+class Ch6FirstWave(Ch6Scene):
+    scene_id = "ch6_first_wave"
+
+    def construct(self):
+        wp = wave_plot(0)
+        (kb, ax, psi, ticks), c, cnt = wp
+        g = gauss_label()
+        self.add(wp, g)
+        self.record_anchor("wave_plot_0", wave_plot(0), "start")
+        self.wait_until(0.3)
+        self.play(FadeOut(g), run_time=0.6)
+        self.fill("first", c, color=WAVE, scale=1.0)
+        # "Now take the first zero, fourteen point one three."
+        zl = zero_label(kb, 0)
+        self.at("first", FadeIn(zl, shift=LEFT * 0.1), Indicate(key_dot(kb, 0), color=theme.ZERO, scale_factor=2.0),
+                run_time=1.0)
+        self.play(Indicate(key_dot(kb, 0), color=theme.ZERO, scale_factor=2.0), run_time=1.0)
+        self.fill("wave", zl, color=theme.ZERO, scale=1.1)
+        # "It contributes a wave."
+        ln, wv = lane(ax), lane_wave(ax, 1)
+        tag = Text("its wave", font_size=20, color=WAVE).next_to(ln.get_end(), UP, buff=0.55).shift(LEFT * 0.4)
+        self.at("wave", Create(ln), Create(wv), FadeIn(tag), run_time=0.9)
+        # "Its height above the center line sets how fast the wave wiggles."
+        hl = Text("height of the zero → how fast it wiggles", font_size=22, color=theme.TEXT)
+        hl.move_to([2.6, -0.5, 0])
+        self.at("height", FadeIn(hl, shift=UP * 0.1), run_time=0.8)
+        self.play(Indicate(wv, color=theme.TEXT, scale_factor=1.0), Indicate(zl, color=theme.ZERO, scale_factor=1.15),
+                  run_time=1.4)
+        self.fill("add", wv, color=WAVE, scale=1.0)
+        # "Let's add that wave to the smooth line."
+        c1 = approx(ax, 1)
+        ghost = wv.copy()
+        self.at("add", FadeOut(hl), ghost.animate.move_to(c.get_center()).set_opacity(0),
+                Transform(c, c1), Transform(cnt, counter(1)), run_time=1.6)
+        self.remove(ghost)
+        self.fill("look", c, color=WAVE, scale=1.0)
+        # "Look. The curve starts to bend toward the steps."
+        self.at("look", Indicate(c, color=theme.HIGHLIGHT, scale_factor=1.0), run_time=1.2)
+        self.fill("bend", c, color=WAVE, scale=1.0)
+        rings = VGroup(*[Circle(radius=0.22, color=theme.HIGHLIGHT, stroke_width=3).move_to(step_mid(ax, n))
+                         for n in (2, 3, 5, 7)])
+        self.at("bend", LaggedStart(*[Create(r) for r in rings], lag_ratio=0.25), run_time=1.0)
+        self.play(Indicate(c, color=WAVE, scale_factor=1.0), run_time=max(0.3, self.remaining() - 0.7))
+        self.play(FadeOut(rings), run_time=max(0.2, self.remaining() - 0.05))
+        self.record_anchor("wave_plot_1", wave_plot(1), "end")
+        self.finish()
+
+
+# --- ch6_more_waves ------------------------------------------------------------------------
+class Ch6MoreWaves(Ch6Scene):
+    scene_id = "ch6_more_waves"
+
+    def construct(self):
+        wp = wave_plot(1)
+        (kb, ax, psi, ticks), c, cnt = wp
+        ln, wv, zl = lane(ax), lane_wave(ax, 1), zero_label(kb, 0)
+        tag = Text("its wave", font_size=20, color=WAVE).next_to(ln.get_end(), UP, buff=0.55).shift(LEFT * 0.4)
+        self.add(wp, ln, wv, zl, tag)
+        self.record_anchor("wave_plot_1", wave_plot(1), "start")
+        dots = kb[3]
+        more = Text("+ more above", font_size=18, color=theme.MUTED).next_to(kb, UP, buff=0.05)
+        more.shift(RIGHT * 0.5)
+        steps = [("second", 2, [1], 2), ("third", 3, [2], 3), ("fifth", 5, [3, 4], 5)]
+        for cue, k, idx, w in steps:
+            self.at(cue, Transform(c, approx(ax, k)), Transform(cnt, counter(k)), Transform(wv, lane_wave(ax, w)),
+                    FadeOut(zl) if k == 2 else Indicate(cnt, scale_factor=1.0),
+                    *[Indicate(dots[i], color=theme.ZERO, scale_factor=2.0) for i in idx], run_time=0.8)
+        # "Ten waves. Twenty. One hundred."
+        self.at("ten", Transform(c, approx(ax, 10)), Transform(cnt, counter(10)), FadeOut(VGroup(ln, wv, tag)),
+                LaggedStart(*[Indicate(dots[i], color=theme.ZERO, scale_factor=2.0) for i in range(5, 10)],
+                            lag_ratio=0.15), run_time=1.0)
+        self.at("twenty", Transform(c, approx(ax, 20)), Transform(cnt, counter(20)), FadeIn(more),
+                LaggedStart(*[Indicate(dots[i], color=theme.ZERO, scale_factor=2.0) for i in range(10, len(dots))],
+                            lag_ratio=0.15), run_time=0.85)
+        self.at("hundred", Transform(c, approx(ax, 50)), Transform(cnt, counter(100)), run_time=0.8)
+        self.play(Transform(c, approx(ax, 100)), each(dots, theme.ZERO, 1.6, 0.04), run_time=1.0)
+        self.fill("hugs", c, color=WAVE, scale=1.0)
+        # "With every zero, the curve hugs the staircase more closely."
+        self.at("hugs", Indicate(psi, color=theme.PRIME, scale_factor=1.04), run_time=1.4)
+        self.play(Indicate(c, color=WAVE, scale_factor=1.0), run_time=1.4)
+        self.fill("sharpen", c, psi, scale=1.0)
+        # "The steps sharpen, right where the primes are."
+        self.at("sharpen", each(ticks, theme.PRIME, 1.8, 0.12), run_time=1.4)
+        self.play(FadeOut(more), Indicate(c, color=WAVE, scale_factor=1.0),
+                  run_time=max(0.3, self.remaining() - 0.05))
+        self.record_anchor("wave_plot_100", wave_plot(100), "end")
+        self.finish()
+
+
+# --- ch6_music --------------------------------------------------------------------------------
+def music_labels(kb):
+    pitch = Text("height = pitch", font_size=22, color=theme.TEXT).move_to([-3.0, 1.85, 0])
+    loud = Text("distance from the center line = loudness", font_size=20, color=theme.TEXT)
+    loud.next_to(pitch, DOWN, buff=0.25, aligned_edge=LEFT)
+    return pitch, loud
+
+
+class Ch6Music(Ch6Scene):
+    scene_id = "ch6_music"
+
+    def construct(self):
+        wp = wave_plot(100)
+        (kb, ax, psi, ticks), c, cnt = wp
+        self.add(wp)
+        self.record_anchor("wave_plot_100", wave_plot(100), "start")
+        ks = keys(kb)
+        self.wait_until(0.3)
+        # The zeros become keys.
+        self.play(ReplacementTransform(kb[3], ks), run_time=1.0)
+        # "This is what people mean by the music of the primes."
+        head = headline("the music of the primes", size=36, color=theme.CRITICAL_LINE)
+        self.at("music", *swap(cnt, head), run_time=0.8)
+        self.play(LaggedStart(*[Indicate(k, color=theme.TEXT, scale_factor=1.3) for k in ks], lag_ratio=0.08),
+                  run_time=1.6)
+        self.fill("note", head, color=theme.CRITICAL_LINE, scale=1.04)
+
+        def ripple(k):
+            r = Circle(radius=0.08, color=theme.ZERO, stroke_width=3).move_to(k.get_center())
+            return r
+
+        # "Each zero is a pure note."
+        r0 = ripple(ks[0])
+        ln, wv = lane(ax), lane_wave(ax, 1)
+        self.at("note", r0.animate.scale(7).set_stroke(opacity=0), Indicate(ks[0], color=theme.TEXT, scale_factor=1.6),
+                Create(ln), Create(wv), run_time=1.2)
+        self.remove(r0)
+        self.fill("chord", wv, color=WAVE, scale=1.0)
+        # "The primes are the chord you get when all the notes play together."
+        rs = [ripple(k) for k in ks]
+        self.at("chord", FadeOut(VGroup(ln, wv)),
+                LaggedStart(*[r.animate.scale(6).set_stroke(opacity=0) for r in rs], lag_ratio=0.08),
+                Indicate(c, color=WAVE, scale_factor=1.0), run_time=1.8)
+        for r in rs:
+            self.remove(r)
+        self.play(Indicate(psi, color=theme.PRIME, scale_factor=1.0), run_time=1.0)
+        self.fill("pitch", c, color=WAVE, scale=1.0)
+        # "The height of each zero sets its pitch."
+        pitch, loud = music_labels(kb)
+        up = Arrow([KEY_X + 0.75, -1.6, 0], [KEY_X + 0.75, 1.6, 0], buff=0, color=theme.TEXT, stroke_width=3,
+                   max_tip_length_to_length_ratio=0.06)
+        self.at("pitch", FadeIn(pitch, shift=LEFT * 0.1), GrowArrow(up), run_time=0.8)
+        self.play(LaggedStart(*[Indicate(k, color=theme.TEXT, scale_factor=1.3) for k in ks], lag_ratio=0.06),
+                  run_time=1.6)
+        self.fill("loud", pitch, scale=1.04)
+        # "And the distance from the center line sets how loud the note grows..."
+        y = ks[3].get_y()
+        da = DoubleArrow([KEY_X, y + 0.18, 0], [KEY_X + KEY_W / 2, y + 0.18, 0], buff=0, color=theme.HIGHLIGHT,
+                         stroke_width=3, tip_length=0.1)
+        point = Arrow(loud.get_left() + LEFT * 0.05, da.get_right() + RIGHT * 0.05, buff=0.05, color=theme.HIGHLIGHT,
+                      stroke_width=2.5, max_tip_length_to_length_ratio=0.08)
+        self.at("loud", FadeIn(loud, shift=LEFT * 0.1), GrowArrow(da), FadeOut(up), run_time=0.8)
+        self.play(GrowArrow(point), run_time=0.6)
+        self.play(Indicate(da, color=theme.HIGHLIGHT, scale_factor=1.3), run_time=1.2)
+        self.play(Indicate(loud, color=theme.TEXT, scale_factor=1.04), run_time=max(0.3, self.remaining() - 0.05))
+        self.finish()
+
+
+# --- ch6_loudness ------------------------------------------------------------------------------
+LX = np.array(MU["x"], float)
+
+
+def loud_axes():
+    return labelled_axes(3000, -40, 40, x_len=10.8, y_len=4.5, center=(1.0, -0.15))
+
+
+def trace(ax, ys, color, width=3.0, opacity=1.0):
+    m = VMobject(stroke_color=color, stroke_width=width, stroke_opacity=opacity)
+    m.set_points_as_corners([ax.c2p(x, y) for x, y in zip(LX, ys)])
+    return m
+
+
+def loud_band(ax):
+    env = np.array(MU["env_on"], float)
+    up = [ax.c2p(x, e) for x, e in zip(LX, env)]
+    lo = [ax.c2p(x, -e) for x, e in zip(LX, env)]
+    lines = VGroup()
+    for pts in (up, lo):
+        m = VMobject(color=theme.CRITICAL_LINE, stroke_width=3)
+        m.set_points_as_corners(pts)
+        lines.add(DashedVMobject(m, num_dashes=60, dashed_ratio=0.6))
+    fill = Polygon(*(up + lo[::-1]), stroke_width=0, fill_color=theme.CRITICAL_LINE, fill_opacity=0.08)
+    lab = MathTex(r"\sqrt{x}", font_size=36, color=theme.CRITICAL_LINE).next_to(up[-1], UP, buff=0.15)
+    return VGroup(fill, lines, lab)
+
+
+def loud_end():
+    """ch6_loudness -> ch6_equivalence: calm waves inside their band."""
+    ax = loud_axes()
+    return VGroup(keyboard_keys(), ax, loud_band(ax), trace(ax, MU["on_line"], WAVE),
+                  VGroup(*[trace(ax, o, WAVE, 2, 0.45) for o in MU["others"]]))
+
+
+def keyboard_keys():
+    kb = keyboard()
+    ks = keys(kb)
+    return VGroup(kb[0], kb[1], kb[2], ks)
+
+
+class Ch6Loudness(Ch6Scene):
+    scene_id = "ch6_loudness"
+
+    def construct(self):
+        wp = wave_plot(100)
+        (kb, ax0, psi, ticks), c, cnt = wp
+        ks = keys(kb)
+        head = headline("the music of the primes", size=36, color=theme.CRITICAL_LINE)
+        pitch, loud = music_labels(kb)
+        y = ks[3].get_y()
+        da = DoubleArrow([KEY_X, y + 0.18, 0], [KEY_X + KEY_W / 2, y + 0.18, 0], buff=0, color=theme.HIGHLIGHT,
+                         stroke_width=3, tip_length=0.1)
+        self.add(kb[0], kb[1], kb[2], ks, ax0, psi, ticks, c, head, pitch, loud, da)
+        self.wait_until(0.3)
+        self.play(FadeOut(VGroup(ax0, psi, ticks, c, head, pitch, loud, da)), run_time=0.9)
+        ax = loud_axes()
+        self.play(FadeIn(ax), run_time=0.8)
+        self.fill("online", ks[0], color=theme.TEXT, scale=1.5)
+        # "A zero sitting on the center line, at one half, makes a wave..."
+        on = trace(ax, MU["on_line"], WAVE)
+        self.at("online", Indicate(ks[0], color=theme.TEXT, scale_factor=1.8), run_time=0.8)
+        self.play(Create(on), run_time=self.cue("sqrt") - self.now - 0.1)
+        # "...whose size grows like the square root of x."
+        bd = loud_band(ax)
+        self.at("sqrt", FadeIn(bd[0]), Create(bd[1]), FadeIn(bd[2]), run_time=1.4)
+        self.fill("coin", bd[2], color=theme.CRITICAL_LINE, scale=1.15)
+        # "That's exactly the coin flip rate we saw earlier."
+        cl = VGroup(coin("H", r=0.2), Text("the coin-flip rate", font_size=22, color=theme.CURVE_2))
+        cl.arrange(RIGHT, buff=0.15).move_to([-1.6, 1.75, 0])
+        self.at("coin", FadeIn(cl, shift=DOWN * 0.1), Indicate(bd[1], color=theme.CRITICAL_LINE, scale_factor=1.0),
+                run_time=1.0)
+        self.fill("rogue", on, color=WAVE, scale=1.0)
+        # "But imagine a single rogue zero, sitting off the line, at say zero point seven."
+        gy = ks[0].get_y()
+        ghost = Circle(radius=0.09, color=theme.ZERO, stroke_width=3).move_to([KEY_X + 0.2 * KEY_W * 1.0, gy, 0])
+        ghost.move_to([KEY_X + (MU["rogue_beta"] - 0.5) * KEY_W, gy, 0])
+        badge = Text("HYPOTHETICAL", font_size=18, color=theme.HIGHLIGHT).next_to(ghost, DOWN, buff=0.2)
+        badge.set_x(KEY_X)
+        self.at("rogue", FadeOut(cl), FadeIn(ghost, scale=0.4), FadeIn(badge), run_time=0.8)
+        self.play(Indicate(ghost, color=theme.ZERO, scale_factor=1.8), run_time=1.0)
+        self.fill("faster", ghost, badge, color=theme.HIGHLIGHT, scale=1.15)
+        # "Its wave would grow like x to the power zero point seven..."
+        rg = trace(ax, MU["rogue"], theme.ZERO)
+        rl = MathTex(r"x^{0.7}", font_size=38, color=theme.ZERO).next_to(ax.c2p(3000, 34), LEFT, buff=0.2)
+        self.at("faster", Create(rg), run_time=self.cue("further") - self.cue("faster") - 0.8)
+        self.play(FadeIn(rl), run_time=0.6)
+        # "As we go further out, that one note would drown out all the others."
+        self.at("further", Indicate(rg, color=theme.ZERO, scale_factor=1.06), run_time=1.6)
+        oth = VGroup(*[trace(ax, o, WAVE, 2, 0.45) for o in MU["others"]])
+        self.at("drown", Create(oth), on.animate.set_stroke(opacity=0.6), run_time=1.2)
+        self.play(Indicate(rg, color=theme.ZERO, scale_factor=1.0), run_time=1.2)
+        # "The primes would bunch up and thin out in big, lopsided waves,"
+        head2 = headline("primes would bunch up and thin out", size=34)
+        even = np.linspace(-4.0, 0.6, 16)
+        cl_x = np.concatenate([np.linspace(-4.0, -3.2, 6), np.linspace(-1.4, -0.9, 5), np.linspace(0.2, 0.6, 5)])
+        from manim import Dot
+        row = VGroup(*[Dot([x, 1.75, 0], radius=0.06, color=theme.PRIME) for x in even])
+        row2 = VGroup(*[Dot([x, 1.75, 0], radius=0.06, color=theme.PRIME) for x in cl_x])
+        im = Text("(imagined)", font_size=18, color=theme.MUTED).next_to(row, RIGHT, buff=0.3)
+        self.at("bunch", FadeIn(head2, shift=DOWN * 0.1), FadeIn(row), FadeIn(im), run_time=0.8)
+        self.play(Transform(row, row2), run_time=1.6)
+        self.fill("error", row, color=theme.PRIME, scale=1.2)
+        # "...and the error in Gauss's guess would be far bigger than a square root."
+        head3 = headline("the error: far bigger than a square root", size=34, color=theme.ZERO)
+        self.at("error", *swap(head2, head3), run_time=0.8)
+        self.play(Indicate(rg, color=theme.ZERO, scale_factor=1.0), run_time=1.0)
+        self.play(FadeOut(VGroup(rg, rl, ghost, badge, row, im, head3)), on.animate.set_stroke(opacity=1.0),
+                  run_time=max(0.4, self.remaining() - 0.3))
+        self.record_anchor("loud_end", loud_end(), "end")
+        self.finish()
+
+
+# --- ch6_equivalence ---------------------------------------------------------------------------
+LEFT_C, RIGHT_C = np.array([-3.4, -0.35, 0]), np.array([3.4, -0.35, 0])
+
+
+def two_sides_parts():
+    sz = strip_zeros(x=LEFT_C[0], y0=-2.25, y1=1.55)
+    eb = error_band()
+    eb[0][0].y_axis.labels.set_opacity(0)
+    eb[0][0].xl.set_opacity(0)
+    eb.scale(0.47).move_to(RIGHT_C)
+    tl = Text("a map", font_size=30, color=theme.CRITICAL_LINE).move_to([LEFT_C[0], 2.05, 0])
+    tr = Text("counting", font_size=30, color=theme.PRIME).move_to([RIGHT_C[0], 2.05, 0])
+    a, b = tl.get_right() + RIGHT * 0.3, tr.get_left() + LEFT * 0.3
+    arc = ArcBetweenPoints(a, b, angle=-PI / 3, color=theme.CRITICAL_LINE, stroke_width=4)
+    bl = Text("Riemann's formula", font_size=26, color=theme.TEXT).next_to(arc, UP, buff=0.12)
+    return sz, eb, tl, tr, VGroup(arc, bl)
+
+
+def two_sides():
+    sz, eb, tl, tr, br = two_sides_parts()
+    return VGroup(sz, eb, tl, tr, br)
+
+
+class Ch6Equivalence(Ch6Scene):
+    scene_id = "ch6_equivalence"
+
+    def construct(self):
+        le = loud_end()
+        self.add(le)
+        self.record_anchor("loud_end", loud_end(), "start")
+        sz, eb, tl, tr, br = two_sides_parts()
+        self.wait_until(0.3)
+        t0 = self.now
+        self.play(FadeOut(VGroup(*le[1:])), run_time=0.8)
+        self.play(ReplacementTransform(le[0], sz), FadeIn(eb, shift=LEFT * 0.2), FadeIn(tl), FadeIn(tr),
+                  run_time=1.4)
+        self.motion_window("two_sides", t0, self.now)
+        self.fill("same", sz[3], eb[0][2], scale=1.02)
+        # "So the two forms of the Riemann hypothesis are really the same statement"
+        head = headline("one statement, seen from two sides", size=34)
+        self.at("same", FadeIn(head, shift=DOWN * 0.1), run_time=0.8)
+        self.fill("zeros", head, scale=1.03)
+        # "All the zeros on the line means all the notes have the same loudness."
+        self.at("zeros", Indicate(sz[2], color=theme.CRITICAL_LINE, scale_factor=1.0),
+                each(sz[3], theme.ZERO, 1.6, 0.05), run_time=1.2)
+        ll = Text("all notes equally loud", font_size=22, color=theme.TEXT).move_to([LEFT_C[0], -2.62, 0])
+        self.at("loudness", FadeIn(ll, shift=UP * 0.1), run_time=0.8)
+        self.fill("stray", ll, scale=1.04)
+        # "...the primes stray from Gauss's curve no more than coin flips do."
+        rl = Text("stray no more than coin flips", font_size=22, color=theme.TEXT).move_to([RIGHT_C[0], -2.62, 0])
+        self.at("stray", FadeIn(rl, shift=UP * 0.1), Indicate(eb[0][2], color=theme.HIGHLIGHT, scale_factor=1.0),
+                run_time=1.2)
+        self.play(Indicate(eb[1], color=theme.CRITICAL_LINE, scale_factor=1.0), run_time=1.2)
+        self.fill("map", rl, scale=1.04)
+        # "One is a statement about a map. The other is a statement about counting."
+        self.at("map", Indicate(tl, color=theme.CRITICAL_LINE, scale_factor=1.25), Indicate(sz, scale_factor=1.03,
+                color=theme.CRITICAL_LINE), run_time=1.4)
+        self.fill("counting", tl, color=theme.CRITICAL_LINE, scale=1.05)
+        self.at("counting", Indicate(tr, color=theme.PRIME, scale_factor=1.25), Indicate(eb, scale_factor=1.03,
+                color=theme.PRIME), run_time=1.4)
+        self.fill("bridge", tr, color=theme.PRIME, scale=1.05)
+        # "Riemann's formula is the bridge between them."
+        self.at("bridge", FadeOut(head), Create(br[0]), run_time=0.9)
+        self.play(FadeIn(br[1], shift=DOWN * 0.1), run_time=0.5)
+        self.play(Indicate(br, color=theme.CRITICAL_LINE, scale_factor=1.04), run_time=max(0.3, self.remaining() - 0.05))
+        self.record_anchor("two_sides", two_sides(), "end")
+        self.finish()

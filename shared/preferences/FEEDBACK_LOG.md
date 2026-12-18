@@ -22,3 +22,4 @@ Append only.
 | 2026-12-17 | 8 parallel renders (16 cores), faster rendering, zero compression and maximum quality; drafts stay 480p30. | 8 jobs, longest first, incremental renders; lossless scene files; one encode: CRF 16 draft, CRF 12 final 4K60. |
 | 2026-12-17 | Coin cloud spread wrong at 10,000 and 1,000,000 flips; screen behind the narration; "the error" inset messy. | Root cause fixed + test of the drawn spread; cues on the first word; inset redrawn thin and averaged. |
 | 2026-12-17 | A heading scene before every chapter: "Chapter 3: [name]". | Shared title card for all videos (mathvid/chapter_title.py), silent, a music breath, seamless in and out. |
+| 2026-12-18 | "make all of the chapters. i will review them all together" | Built chapters 5, 6, 7 and the outro in one go; per-chapter v1 previews plus a full-video preview; working style saved in PREFERENCES.md. |

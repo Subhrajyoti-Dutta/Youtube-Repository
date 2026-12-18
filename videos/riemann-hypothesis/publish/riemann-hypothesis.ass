@@ -1,0 +1,498 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Latin Modern Roman,54,&H00E3E6E8,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,0,2,60,60,40,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.40,0:00:01.89,Default,,0,0,0,,Here are the prime numbers.
+Dialogue: 0,0:00:01.94,0:00:06.53,Default,,0,0,0,,Two, three, five, seven, eleven, thirteen.
+Dialogue: 0,0:00:06.58,0:00:09.12,Default,,0,0,0,,Numbers that can’t be split into smaller
+Dialogue: 0,0:00:09.17,0:00:11.77,Default,,0,0,0,,whole numbers multiplied together.
+Dialogue: 0,0:00:11.82,0:00:14.63,Default,,0,0,0,,Every other whole number is built out of them,
+Dialogue: 0,0:00:14.68,0:00:17.90,Default,,0,0,0,,the way molecules are built out of atoms.
+Dialogue: 0,0:00:17.95,0:00:19.16,Default,,0,0,0,,They look simple.
+Dialogue: 0,0:00:19.21,0:00:22.07,Default,,0,0,0,,And yet, if I ask you a very innocent question,
+Dialogue: 0,0:00:22.12,0:00:23.51,Default,,0,0,0,,where is the next one,
+Dialogue: 0,0:00:23.56,0:00:25.99,Default,,0,0,0,,nobody on Earth can give you a neat rule.
+Dialogue: 0,0:00:26.04,0:00:28.39,Default,,0,0,0,,They seem to pop up wherever they like.
+Dialogue: 0,0:00:29.21,0:00:30.60,Default,,0,0,0,,In 1859,
+Dialogue: 0,0:00:30.65,0:00:33.94,Default,,0,0,0,,a German mathematician named Bernhard Riemann wrote
+Dialogue: 0,0:00:33.99,0:00:36.85,Default,,0,0,0,,an eight page paper about counting primes.
+Dialogue: 0,0:00:36.90,0:00:39.86,Default,,0,0,0,,Buried in the middle of it was a single sentence.
+Dialogue: 0,0:00:39.91,0:00:43.43,Default,,0,0,0,,He said a certain statement was “very likely” true,
+Dialogue: 0,0:00:43.48,0:00:45.14,Default,,0,0,0,,and that he had set it aside after
+Dialogue: 0,0:00:45.19,0:00:47.58,Default,,0,0,0,,a few quick attempts to prove it.
+Dialogue: 0,0:00:47.63,0:00:49.83,Default,,0,0,0,,More than a hundred and sixty years later,
+Dialogue: 0,0:00:49.88,0:00:51.86,Default,,0,0,0,,nobody has proved it.
+Dialogue: 0,0:00:54.24,0:00:56.58,Default,,0,0,0,,It is called the Riemann hypothesis.
+Dialogue: 0,0:00:56.63,0:00:59.82,Default,,0,0,0,,There is a one million dollar prize for solving it,
+Dialogue: 0,0:00:59.87,0:01:02.22,Default,,0,0,0,,and many mathematicians consider it the most
+Dialogue: 0,0:01:02.27,0:01:05.72,Default,,0,0,0,,important open problem in all of mathematics.
+Dialogue: 0,0:01:06.40,0:01:08.53,Default,,0,0,0,,Here is what I find wonderful about it.
+Dialogue: 0,0:01:08.58,0:01:11.25,Default,,0,0,0,,Underneath all the scary vocabulary,
+Dialogue: 0,0:01:11.30,0:01:13.68,Default,,0,0,0,,the Riemann hypothesis is a statement about
+Dialogue: 0,0:01:13.73,0:01:16.44,Default,,0,0,0,,how evenly the primes are spread out.
+Dialogue: 0,0:01:16.48,0:01:19.55,Default,,0,0,0,,It says that the primes, as wild as they look,
+Dialogue: 0,0:01:19.60,0:01:21.54,Default,,0,0,0,,are hiding a kind of music.
+Dialogue: 0,0:01:21.59,0:01:23.26,Default,,0,0,0,,And by the end of this video,
+Dialogue: 0,0:01:23.31,0:01:25.42,Default,,0,0,0,,you will be able to see that music,
+Dialogue: 0,0:01:25.47,0:01:29.25,Default,,0,0,0,,and understand exactly what the hypothesis claims,
+Dialogue: 0,0:01:29.30,0:01:32.47,Default,,0,0,0,,without needing anything beyond school math.
+Dialogue: 0,0:01:32.52,0:01:35.77,Default,,0,0,0,,Let’s start the way mathematicians always start.
+Dialogue: 0,0:01:35.81,0:01:37.06,Default,,0,0,0,,By counting.
+Dialogue: 0,0:01:41.23,0:01:43.48,Default,,0,0,0,,Let’s walk along the number line and keep a running
+Dialogue: 0,0:01:43.53,0:01:46.42,Default,,0,0,0,,count of how many primes we have passed.
+Dialogue: 0,0:01:46.47,0:01:48.47,Default,,0,0,0,,At one, we’ve seen none.
+Dialogue: 0,0:01:48.52,0:01:50.96,Default,,0,0,0,,At two, our count steps up to one.
+Dialogue: 0,0:01:51.01,0:01:52.65,Default,,0,0,0,,At three, two.
+Dialogue: 0,0:01:52.70,0:01:55.72,Default,,0,0,0,,Four is not prime, so the count stays flat.
+Dialogue: 0,0:01:55.77,0:01:57.85,Default,,0,0,0,,Five, three primes.
+Dialogue: 0,0:01:57.90,0:01:59.77,Default,,0,0,0,,Seven, four.
+Dialogue: 0,0:01:59.82,0:02:01.80,Default,,0,0,0,,If we draw this count as we walk,
+Dialogue: 0,0:02:01.85,0:02:03.50,Default,,0,0,0,,we get a staircase.
+Dialogue: 0,0:02:03.55,0:02:05.52,Default,,0,0,0,,Every prime is a step up.
+Dialogue: 0,0:02:05.57,0:02:08.64,Default,,0,0,0,,Mathematicians call this staircase pi of x,
+Dialogue: 0,0:02:08.69,0:02:10.91,Default,,0,0,0,,the number of primes up to x.
+Dialogue: 0,0:02:10.96,0:02:12.44,Default,,0,0,0,,Don’t worry about the name.
+Dialogue: 0,0:02:12.49,0:02:14.51,Default,,0,0,0,,Just picture the staircase.
+Dialogue: 0,0:02:15.20,0:02:18.34,Default,,0,0,0,,Up close, the staircase is a mess.
+Dialogue: 0,0:02:18.39,0:02:21.01,Default,,0,0,0,,Sometimes two steps come right after each other,
+Dialogue: 0,0:02:21.06,0:02:22.93,Default,,0,0,0,,like eleven and thirteen.
+Dialogue: 0,0:02:22.98,0:02:24.38,Default,,0,0,0,,Sometimes there is a long flat
+Dialogue: 0,0:02:24.43,0:02:26.68,Default,,0,0,0,,stretch with no primes at all.
+Dialogue: 0,0:02:26.73,0:02:27.90,Default,,0,0,0,,Between eight hundred and eighty
+Dialogue: 0,0:02:27.95,0:02:30.30,Default,,0,0,0,,seven and nine hundred and seven,
+Dialogue: 0,0:02:30.35,0:02:33.36,Default,,0,0,0,,there are nineteen numbers in a row with no prime.
+Dialogue: 0,0:02:33.81,0:02:36.38,Default,,0,0,0,,Before we go on, here’s a question for you.
+Dialogue: 0,0:02:36.43,0:02:39.13,Default,,0,0,0,,If you walk further and further out,
+Dialogue: 0,0:02:39.18,0:02:41.58,Default,,0,0,0,,do you think the primes keep coming forever?
+Dialogue: 0,0:02:41.63,0:02:43.57,Default,,0,0,0,,Or do they eventually run out?
+Dialogue: 0,0:02:44.63,0:02:45.89,Default,,0,0,0,,They never run out.
+Dialogue: 0,0:02:45.94,0:02:47.56,Default,,0,0,0,,This one is a theorem,
+Dialogue: 0,0:02:47.61,0:02:50.26,Default,,0,0,0,,proved more than two thousand years ago,
+Dialogue: 0,0:02:50.31,0:02:53.18,Default,,0,0,0,,and the idea fits in one breath.
+Dialogue: 0,0:02:53.23,0:02:56.57,Default,,0,0,0,,Take any list of primes, multiply them all together,
+Dialogue: 0,0:02:56.62,0:02:57.94,Default,,0,0,0,,and add one.
+Dialogue: 0,0:02:57.99,0:03:00.37,Default,,0,0,0,,That new number leaves a remainder of one when
+Dialogue: 0,0:03:00.42,0:03:03.08,Default,,0,0,0,,you divide it by any prime on your list,
+Dialogue: 0,0:03:03.13,0:03:05.52,Default,,0,0,0,,so its prime building blocks must be primes
+Dialogue: 0,0:03:05.57,0:03:07.25,Default,,0,0,0,,that were missing from the list.
+Dialogue: 0,0:03:07.30,0:03:09.30,Default,,0,0,0,,No list can ever be complete.
+Dialogue: 0,0:03:09.90,0:03:12.63,Default,,0,0,0,,So the staircase climbs forever.
+Dialogue: 0,0:03:12.69,0:03:13.88,Default,,0,0,0,,Now let’s zoom out.
+Dialogue: 0,0:03:13.93,0:03:16.88,Default,,0,0,0,,Up to one hundred, there are twenty five primes.
+Dialogue: 0,0:03:16.93,0:03:19.86,Default,,0,0,0,,Up to a thousand, one hundred and sixty eight.
+Dialogue: 0,0:03:19.91,0:03:22.41,Default,,0,0,0,,Up to a million, seventy eight thousand,
+Dialogue: 0,0:03:22.47,0:03:24.40,Default,,0,0,0,,four hundred and ninety eight.
+Dialogue: 0,0:03:24.84,0:03:28.32,Default,,0,0,0,,And as we zoom out, something surprising happens.
+Dialogue: 0,0:03:28.38,0:03:31.32,Default,,0,0,0,,The messy staircase starts to look smooth.
+Dialogue: 0,0:03:31.38,0:03:33.85,Default,,0,0,0,,Like a coastline seen from an airplane,
+Dialogue: 0,0:03:33.90,0:03:37.79,Default,,0,0,0,,the jagged details blur into a gentle curve.
+Dialogue: 0,0:03:37.84,0:03:40.36,Default,,0,0,0,,It keeps rising, but it bends a little,
+Dialogue: 0,0:03:40.41,0:03:43.10,Default,,0,0,0,,rising a bit more slowly as we go.
+Dialogue: 0,0:03:43.73,0:03:45.63,Default,,0,0,0,,So now we have two questions.
+Dialogue: 0,0:03:45.68,0:03:47.39,Default,,0,0,0,,What is that smooth curve?
+Dialogue: 0,0:03:47.44,0:03:50.69,Default,,0,0,0,,And how far does the real staircase stray from it?
+Dialogue: 0,0:03:50.74,0:03:52.07,Default,,0,0,0,,The first question was answered
+Dialogue: 0,0:03:52.12,0:03:53.92,Default,,0,0,0,,more than a century ago.
+Dialogue: 0,0:03:53.97,0:03:57.09,Default,,0,0,0,,The second question is the Riemann hypothesis.
+Dialogue: 0,0:04:01.23,0:04:03.76,Default,,0,0,0,,Around the year 1792,
+Dialogue: 0,0:04:03.81,0:04:06.45,Default,,0,0,0,,a teenager named Carl Friedrich Gauss was doing
+Dialogue: 0,0:04:06.50,0:04:09.20,Default,,0,0,0,,something that sounds incredibly boring.
+Dialogue: 0,0:04:09.25,0:04:10.87,Default,,0,0,0,,He was counting primes,
+Dialogue: 0,0:04:10.92,0:04:14.22,Default,,0,0,0,,in blocks of a thousand numbers at a time, by hand,
+Dialogue: 0,0:04:14.27,0:04:15.50,Default,,0,0,0,,from tables.
+Dialogue: 0,0:04:15.55,0:04:16.94,Default,,0,0,0,,He noticed a pattern.
+Dialogue: 0,0:04:17.63,0:04:18.99,Default,,0,0,0,,Near one thousand,
+Dialogue: 0,0:04:19.04,0:04:21.49,Default,,0,0,0,,about one in seven numbers is prime.
+Dialogue: 0,0:04:21.54,0:04:24.31,Default,,0,0,0,,Near a million, about one in fourteen.
+Dialogue: 0,0:04:24.36,0:04:27.52,Default,,0,0,0,,Near a billion, about one in twenty one.
+Dialogue: 0,0:04:27.57,0:04:28.98,Default,,0,0,0,,Look at those numbers.
+Dialogue: 0,0:04:29.03,0:04:31.80,Default,,0,0,0,,Seven, fourteen, twenty one.
+Dialogue: 0,0:04:31.85,0:04:34.91,Default,,0,0,0,,Every time we multiply our position by a thousand,
+Dialogue: 0,0:04:34.96,0:04:36.39,Default,,0,0,0,,we add seven.
+Dialogue: 0,0:04:36.44,0:04:38.07,Default,,0,0,0,,Before I tell you what that means,
+Dialogue: 0,0:04:38.12,0:04:40.53,Default,,0,0,0,,can you guess what the gap will be near a trillion?
+Dialogue: 0,0:04:41.90,0:04:43.84,Default,,0,0,0,,It’s about one in twenty eight.
+Dialogue: 0,0:04:43.89,0:04:45.45,Default,,0,0,0,,The primes are thinning out,
+Dialogue: 0,0:04:45.50,0:04:48.61,Default,,0,0,0,,but in a very gentle and orderly way.
+Dialogue: 0,0:04:48.66,0:04:51.27,Default,,0,0,0,,Every time a number gets three digits longer,
+Dialogue: 0,0:04:51.32,0:04:53.80,Default,,0,0,0,,primes become a fixed amount rarer.
+Dialogue: 0,0:04:53.85,0:04:55.42,Default,,0,0,0,,The chance that a number is prime
+Dialogue: 0,0:04:55.47,0:04:58.62,Default,,0,0,0,,depends on how many digits it has.
+Dialogue: 0,0:04:58.67,0:05:00.11,Default,,0,0,0,,There is a function that does
+Dialogue: 0,0:05:00.16,0:05:02.24,Default,,0,0,0,,exactly this kind of thing:
+Dialogue: 0,0:05:02.29,0:05:03.52,Default,,0,0,0,,the logarithm.
+Dialogue: 0,0:05:03.57,0:05:07.17,Default,,0,0,0,,Roughly, it measures how many digits a number has.
+Dialogue: 0,0:05:07.22,0:05:10.03,Default,,0,0,0,,Gauss guessed that near a number x,
+Dialogue: 0,0:05:10.08,0:05:11.99,Default,,0,0,0,,the chance of landing on a prime is
+Dialogue: 0,0:05:12.04,0:05:15.21,Default,,0,0,0,,about one over the logarithm of x.
+Dialogue: 0,0:05:15.87,0:05:17.19,Default,,0,0,0,,Let’s check his guess.
+Dialogue: 0,0:05:17.24,0:05:19.44,Default,,0,0,0,,Here is the actual fraction of primes
+Dialogue: 0,0:05:19.49,0:05:21.48,Default,,0,0,0,,near each of these numbers,
+Dialogue: 0,0:05:21.53,0:05:23.04,Default,,0,0,0,,measured by computer.
+Dialogue: 0,0:05:23.09,0:05:25.89,Default,,0,0,0,,And here is Gauss’s one over logarithm.
+Dialogue: 0,0:05:25.94,0:05:27.91,Default,,0,0,0,,They match remarkably well.
+Dialogue: 0,0:05:28.57,0:05:29.24,Default,,0,0,0,,Now,
+Dialogue: 0,0:05:29.29,0:05:31.66,Default,,0,0,0,,if you know the chance of a prime at every point,
+Dialogue: 0,0:05:31.71,0:05:34.77,Default,,0,0,0,,you can estimate how many primes there are up to x.
+Dialogue: 0,0:05:34.82,0:05:36.03,Default,,0,0,0,,You add up all those little
+Dialogue: 0,0:05:36.08,0:05:38.13,Default,,0,0,0,,chances as you walk along.
+Dialogue: 0,0:05:38.18,0:05:40.89,Default,,0,0,0,,Picture the area under this thinning curve.
+Dialogue: 0,0:05:40.94,0:05:44.13,Default,,0,0,0,,That area is Gauss’s estimate for the staircase.
+Dialogue: 0,0:05:44.18,0:05:46.71,Default,,0,0,0,,It has a name, the logarithmic integral,
+Dialogue: 0,0:05:46.76,0:05:49.80,Default,,0,0,0,,but you can just think of it as Gauss’s curve.
+Dialogue: 0,0:05:50.43,0:05:53.93,Default,,0,0,0,,Let’s put Gauss’s curve next to the real staircase.
+Dialogue: 0,0:05:53.98,0:05:55.10,Default,,0,0,0,,Up to a million,
+Dialogue: 0,0:05:55.15,0:05:57.82,Default,,0,0,0,,the staircase counts seventy eight thousand,
+Dialogue: 0,0:05:57.87,0:06:00.12,Default,,0,0,0,,four hundred and ninety eight primes.
+Dialogue: 0,0:06:00.17,0:06:03.12,Default,,0,0,0,,Gauss’s curve predicts about seventy eight thousand,
+Dialogue: 0,0:06:03.17,0:06:04.82,Default,,0,0,0,,six hundred and twenty eight.
+Dialogue: 0,0:06:04.87,0:06:06.82,Default,,0,0,0,,It’s off by about one hundred and thirty,
+Dialogue: 0,0:06:06.87,0:06:09.04,Default,,0,0,0,,out of nearly eighty thousand.
+Dialogue: 0,0:06:09.49,0:06:10.75,Default,,0,0,0,,Up to a hundred million,
+Dialogue: 0,0:06:10.80,0:06:12.95,Default,,0,0,0,,it’s off by about seven hundred and fifty,
+Dialogue: 0,0:06:13.00,0:06:14.96,Default,,0,0,0,,out of almost six million.
+Dialogue: 0,0:06:15.63,0:06:18.80,Default,,0,0,0,,For a hundred years, this was only an observation.
+Dialogue: 0,0:06:18.85,0:06:22.17,Default,,0,0,0,,Then, in 1896, two mathematicians,
+Dialogue: 0,0:06:22.22,0:06:25.53,Default,,0,0,0,,Jacques Hadamard and Charles de la Vallée Poussin,
+Dialogue: 0,0:06:25.58,0:06:28.24,Default,,0,0,0,,independently proved that Gauss was right.
+Dialogue: 0,0:06:28.29,0:06:29.55,Default,,0,0,0,,As you go further out,
+Dialogue: 0,0:06:29.60,0:06:31.01,Default,,0,0,0,,the percentage error of Gauss’s
+Dialogue: 0,0:06:31.06,0:06:33.56,Default,,0,0,0,,curve shrinks towards zero.
+Dialogue: 0,0:06:33.61,0:06:35.02,Default,,0,0,0,,This is a theorem now,
+Dialogue: 0,0:06:35.07,0:06:36.91,Default,,0,0,0,,called the prime number theorem.
+Dialogue: 0,0:06:37.36,0:06:39.34,Default,,0,0,0,,And here is a twist we’ll come back to.
+Dialogue: 0,0:06:39.39,0:06:41.30,Default,,0,0,0,,Both proofs relied on the ideas
+Dialogue: 0,0:06:41.35,0:06:42.92,Default,,0,0,0,,from Riemann’s paper.
+Dialogue: 0,0:06:47.07,0:06:50.54,Default,,0,0,0,,So Gauss’s curve is right in percentage terms.
+Dialogue: 0,0:06:50.59,0:06:52.57,Default,,0,0,0,,But mathematicians want more.
+Dialogue: 0,0:06:52.62,0:06:55.31,Default,,0,0,0,,They want to know the size of the mistake itself.
+Dialogue: 0,0:06:55.36,0:06:57.22,Default,,0,0,0,,Let’s take the real staircase,
+Dialogue: 0,0:06:57.27,0:06:59.33,Default,,0,0,0,,subtract Gauss’s curve,
+Dialogue: 0,0:06:59.38,0:07:01.49,Default,,0,0,0,,and look only at what’s left over.
+Dialogue: 0,0:07:01.54,0:07:03.75,Default,,0,0,0,,That leftover is the error.
+Dialogue: 0,0:07:04.40,0:07:05.34,Default,,0,0,0,,Here it is.
+Dialogue: 0,0:07:05.39,0:07:06.52,Default,,0,0,0,,It wiggles.
+Dialogue: 0,0:07:06.57,0:07:10.03,Default,,0,0,0,,It’s not tiny, and it grows as we go further out.
+Dialogue: 0,0:07:10.08,0:07:11.85,Default,,0,0,0,,But how fast does it grow?
+Dialogue: 0,0:07:11.90,0:07:13.74,Default,,0,0,0,,That’s the real question.
+Dialogue: 0,0:07:13.79,0:07:16.43,Default,,0,0,0,,To get a feeling for what “small” should mean here,
+Dialogue: 0,0:07:16.48,0:07:17.38,Default,,0,0,0,,let me show you something that
+Dialogue: 0,0:07:17.43,0:07:19.77,Default,,0,0,0,,has nothing to do with primes.
+Dialogue: 0,0:07:20.40,0:07:21.38,Default,,0,0,0,,Flip a coin.
+Dialogue: 0,0:07:21.43,0:07:23.59,Default,,0,0,0,,Heads, take a step to the right.
+Dialogue: 0,0:07:23.64,0:07:25.69,Default,,0,0,0,,Tails, a step to the left.
+Dialogue: 0,0:07:25.74,0:07:28.71,Default,,0,0,0,,After a hundred flips, where do you expect to be?
+Dialogue: 0,0:07:29.15,0:07:29.99,Default,,0,0,0,,Typically,
+Dialogue: 0,0:07:30.04,0:07:31.76,Default,,0,0,0,,you’ll end up around ten steps
+Dialogue: 0,0:07:31.81,0:07:33.08,Default,,0,0,0,,from where you started.
+Dialogue: 0,0:07:33.13,0:07:35.16,Default,,0,0,0,,After ten thousand flips,
+Dialogue: 0,0:07:35.21,0:07:37.00,Default,,0,0,0,,around a hundred steps away.
+Dialogue: 0,0:07:37.06,0:07:40.19,Default,,0,0,0,,After a million flips, around a thousand.
+Dialogue: 0,0:07:40.24,0:07:41.56,Default,,0,0,0,,Do you see the pattern?
+Dialogue: 0,0:07:41.62,0:07:43.64,Default,,0,0,0,,The typical distance is the square
+Dialogue: 0,0:07:43.69,0:07:45.77,Default,,0,0,0,,root of the number of flips.
+Dialogue: 0,0:07:45.82,0:07:49.06,Default,,0,0,0,,Pure randomness, with no hidden bias,
+Dialogue: 0,0:07:49.11,0:07:52.23,Default,,0,0,0,,drifts away from the middle like a square root.
+Dialogue: 0,0:07:52.28,0:07:53.67,Default,,0,0,0,,Not faster.
+Dialogue: 0,0:07:54.33,0:07:56.64,Default,,0,0,0,,Now here is a remarkable fact.
+Dialogue: 0,0:07:56.69,0:07:58.15,Default,,0,0,0,,The Riemann hypothesis,
+Dialogue: 0,0:07:58.20,0:08:00.35,Default,,0,0,0,,the statement worth a million dollars,
+Dialogue: 0,0:08:00.40,0:08:02.03,Default,,0,0,0,,can be stated like this:
+Dialogue: 0,0:08:02.08,0:08:05.61,Default,,0,0,0,,the error in Gauss’s guess grows like a square root.
+Dialogue: 0,0:08:05.66,0:08:08.61,Default,,0,0,0,,More precisely, like the square root of x,
+Dialogue: 0,0:08:08.66,0:08:10.22,Default,,0,0,0,,times a logarithm.
+Dialogue: 0,0:08:10.27,0:08:12.45,Default,,0,0,0,,It’s not quite the same as the coin flips,
+Dialogue: 0,0:08:12.50,0:08:14.89,Default,,0,0,0,,but it’s close enough to keep in mind.
+Dialogue: 0,0:08:15.53,0:08:17.32,Default,,0,0,0,,Think about what that means.
+Dialogue: 0,0:08:17.37,0:08:18.91,Default,,0,0,0,,The primes are not random.
+Dialogue: 0,0:08:18.96,0:08:20.79,Default,,0,0,0,,They are completely determined.
+Dialogue: 0,0:08:20.84,0:08:22.85,Default,,0,0,0,,Yet the Riemann hypothesis says that they
+Dialogue: 0,0:08:22.90,0:08:25.48,Default,,0,0,0,,stray from Gauss’s prediction no more than
+Dialogue: 0,0:08:25.53,0:08:28.90,Default,,0,0,0,,random coin flips stray from the middle.
+Dialogue: 0,0:08:28.95,0:08:32.31,Default,,0,0,0,,No hidden conspiracy, no secret bias,
+Dialogue: 0,0:08:32.36,0:08:34.23,Default,,0,0,0,,no surprising clumps.
+Dialogue: 0,0:08:34.28,0:08:36.22,Default,,0,0,0,,The primes are as evenly spread
+Dialogue: 0,0:08:36.27,0:08:38.25,Default,,0,0,0,,as they could possibly be.
+Dialogue: 0,0:08:38.90,0:08:39.89,Default,,0,0,0,,Let’s test it.
+Dialogue: 0,0:08:39.94,0:08:41.06,Default,,0,0,0,,Here’s the error,
+Dialogue: 0,0:08:41.11,0:08:42.59,Default,,0,0,0,,and here is the boundary the
+Dialogue: 0,0:08:42.64,0:08:44.75,Default,,0,0,0,,Riemann hypothesis predicts.
+Dialogue: 0,0:08:44.80,0:08:47.88,Default,,0,0,0,,Up to a hundred million, the error stays inside.
+Dialogue: 0,0:08:47.93,0:08:50.83,Default,,0,0,0,,That is numerical evidence, not a proof.
+Dialogue: 0,0:08:50.88,0:08:52.63,Default,,0,0,0,,Numbers can fool you,
+Dialogue: 0,0:08:52.68,0:08:55.18,Default,,0,0,0,,and in number theory they famously have.
+Dialogue: 0,0:08:55.23,0:08:56.67,Default,,0,0,0,,So we need to understand why
+Dialogue: 0,0:08:56.72,0:08:58.78,Default,,0,0,0,,this boundary should hold.
+Dialogue: 0,0:08:58.83,0:08:59.86,Default,,0,0,0,,To find out,
+Dialogue: 0,0:08:59.91,0:09:02.52,Default,,0,0,0,,we need to meet Riemann’s strange function.
+Dialogue: 0,0:09:02.57,0:09:03.51,Default,,0,0,0,,And to meet it,
+Dialogue: 0,0:09:03.56,0:09:06.36,Default,,0,0,0,,we need to start with a much older idea,
+Dialogue: 0,0:09:06.41,0:09:08.68,Default,,0,0,0,,from the mathematician Leonhard Euler.
+Dialogue: 0,0:09:12.80,0:09:14.47,Default,,0,0,0,,Let’s add up some fractions.
+Dialogue: 0,0:09:14.52,0:09:18.14,Default,,0,0,0,,One, plus a half, plus a third, plus a quarter,
+Dialogue: 0,0:09:18.19,0:09:19.68,Default,,0,0,0,,and so on forever.
+Dialogue: 0,0:09:19.73,0:09:22.30,Default,,0,0,0,,Does this sum settle down to some number,
+Dialogue: 0,0:09:22.35,0:09:24.85,Default,,0,0,0,,or does it grow forever?
+Dialogue: 0,0:09:24.89,0:09:26.44,Default,,0,0,0,,It grows forever.
+Dialogue: 0,0:09:26.49,0:09:29.90,Default,,0,0,0,,It grows very slowly, but it never stops.
+Dialogue: 0,0:09:29.95,0:09:32.43,Default,,0,0,0,,That fact was known in the Middle Ages.
+Dialogue: 0,0:09:33.10,0:09:35.68,Default,,0,0,0,,Now let’s square every denominator.
+Dialogue: 0,0:09:35.73,0:09:38.90,Default,,0,0,0,,One, plus one quarter, plus one ninth,
+Dialogue: 0,0:09:38.95,0:09:40.72,Default,,0,0,0,,plus one sixteenth.
+Dialogue: 0,0:09:40.76,0:09:43.40,Default,,0,0,0,,This time, the sum does settle down.
+Dialogue: 0,0:09:43.45,0:09:46.91,Default,,0,0,0,,It creeps towards about one point six four five.
+Dialogue: 0,0:09:46.96,0:09:50.17,Default,,0,0,0,,For years, nobody could tell what that number was.
+Dialogue: 0,0:09:50.22,0:09:53.70,Default,,0,0,0,,Then, in 1734, Euler found it.
+Dialogue: 0,0:09:53.75,0:09:56.56,Default,,0,0,0,,It’s pi squared, divided by six.
+Dialogue: 0,0:09:56.61,0:09:59.52,Default,,0,0,0,,Yes, the same pi as in circles,
+Dialogue: 0,0:09:59.57,0:10:02.83,Default,,0,0,0,,appearing in a sum that has no circles in it at all.
+Dialogue: 0,0:10:02.88,0:10:06.37,Default,,0,0,0,,That’s a theorem, and it made Euler famous.
+Dialogue: 0,0:10:07.00,0:10:08.23,Default,,0,0,0,,Here’s an idea.
+Dialogue: 0,0:10:08.28,0:10:11.57,Default,,0,0,0,,Let’s turn the power into a dial, and call it s.
+Dialogue: 0,0:10:11.62,0:10:15.31,Default,,0,0,0,,When s is two, we square the denominators.
+Dialogue: 0,0:10:15.36,0:10:17.70,Default,,0,0,0,,When s is three, we cube them.
+Dialogue: 0,0:10:17.75,0:10:19.01,Default,,0,0,0,,When s is one,
+Dialogue: 0,0:10:19.06,0:10:21.91,Default,,0,0,0,,we’re back to the sum that grows forever.
+Dialogue: 0,0:10:21.96,0:10:24.31,Default,,0,0,0,,For every setting of the dial above one,
+Dialogue: 0,0:10:24.36,0:10:26.89,Default,,0,0,0,,the sum settles down to some number.
+Dialogue: 0,0:10:26.94,0:10:28.07,Default,,0,0,0,,This machine,
+Dialogue: 0,0:10:28.12,0:10:31.49,Default,,0,0,0,,which takes a setting s and gives back the sum,
+Dialogue: 0,0:10:31.54,0:10:33.20,Default,,0,0,0,,is the zeta function.
+Dialogue: 0,0:10:33.87,0:10:35.61,Default,,0,0,0,,Now comes the magic.
+Dialogue: 0,0:10:35.66,0:10:37.05,Default,,0,0,0,,Euler discovered that the zeta
+Dialogue: 0,0:10:37.10,0:10:38.63,Default,,0,0,0,,function has a second,
+Dialogue: 0,0:10:38.68,0:10:40.76,Default,,0,0,0,,completely different description,
+Dialogue: 0,0:10:40.81,0:10:43.69,Default,,0,0,0,,one that only uses primes.
+Dialogue: 0,0:10:43.74,0:10:45.82,Default,,0,0,0,,Take the first prime, two,
+Dialogue: 0,0:10:45.87,0:10:48.14,Default,,0,0,0,,and build this little fraction from it.
+Dialogue: 0,0:10:48.19,0:10:50.91,Default,,0,0,0,,Do the same with three, and with five,
+Dialogue: 0,0:10:50.96,0:10:51.90,Default,,0,0,0,,and with seven,
+Dialogue: 0,0:10:51.95,0:10:54.79,Default,,0,0,0,,and multiply all those fractions together.
+Dialogue: 0,0:10:54.84,0:10:56.08,Default,,0,0,0,,Watch the product.
+Dialogue: 0,0:10:56.13,0:10:59.73,Default,,0,0,0,,It climbs, and climbs, towards the very same number,
+Dialogue: 0,0:10:59.78,0:11:02.04,Default,,0,0,0,,pi squared over six.
+Dialogue: 0,0:11:02.67,0:11:04.36,Default,,0,0,0,,Why on earth would that happen?
+Dialogue: 0,0:11:04.41,0:11:05.73,Default,,0,0,0,,Here’s the idea.
+Dialogue: 0,0:11:05.78,0:11:08.59,Default,,0,0,0,,Each of these prime fractions secretly
+Dialogue: 0,0:11:08.64,0:11:10.89,Default,,0,0,0,,contains a whole sum of its own.
+Dialogue: 0,0:11:10.94,0:11:12.99,Default,,0,0,0,,When you multiply them all out,
+Dialogue: 0,0:11:13.04,0:11:16.33,Default,,0,0,0,,every combination of primes appears exactly once,
+Dialogue: 0,0:11:16.38,0:11:18.32,Default,,0,0,0,,and every whole number is exactly
+Dialogue: 0,0:11:18.37,0:11:20.11,Default,,0,0,0,,one such combination.
+Dialogue: 0,0:11:20.16,0:11:22.08,Default,,0,0,0,,That’s just the fact that every number is
+Dialogue: 0,0:11:22.13,0:11:25.64,Default,,0,0,0,,built out of primes in exactly one way.
+Dialogue: 0,0:11:25.69,0:11:27.57,Default,,0,0,0,,So the sum over all numbers,
+Dialogue: 0,0:11:27.62,0:11:31.27,Default,,0,0,0,,and the product over all primes, are the same thing.
+Dialogue: 0,0:11:31.87,0:11:33.21,Default,,0,0,0,,This is the bridge.
+Dialogue: 0,0:11:33.26,0:11:36.01,Default,,0,0,0,,On one side, all the whole numbers,
+Dialogue: 0,0:11:36.06,0:11:39.50,Default,,0,0,0,,which are perfectly regular and easy to understand.
+Dialogue: 0,0:11:39.55,0:11:42.69,Default,,0,0,0,,On the other side, the primes, which are wild.
+Dialogue: 0,0:11:42.74,0:11:44.99,Default,,0,0,0,,The zeta function stands in the middle,
+Dialogue: 0,0:11:45.04,0:11:47.05,Default,,0,0,0,,with one foot on each side.
+Dialogue: 0,0:11:47.10,0:11:49.55,Default,,0,0,0,,If we understand the zeta function well enough,
+Dialogue: 0,0:11:49.60,0:11:51.83,Default,,0,0,0,,we learn about the primes.
+Dialogue: 0,0:11:51.88,0:11:53.66,Default,,0,0,0,,Euler only ever turned the dial
+Dialogue: 0,0:11:53.71,0:11:55.78,Default,,0,0,0,,to ordinary numbers on a line.
+Dialogue: 0,0:11:55.83,0:11:57.50,Default,,0,0,0,,Riemann’s big idea was to let
+Dialogue: 0,0:11:57.55,0:11:59.55,Default,,0,0,0,,the dial go somewhere new.
+Dialogue: 0,0:12:03.70,0:12:06.20,Default,,0,0,0,,Here is the one new ingredient we need.
+Dialogue: 0,0:12:06.25,0:12:08.71,Default,,0,0,0,,Normally, numbers live on a line.
+Dialogue: 0,0:12:08.76,0:12:10.14,Default,,0,0,0,,But by Riemann’s time,
+Dialogue: 0,0:12:10.19,0:12:11.90,Default,,0,0,0,,mathematicians had learned to use
+Dialogue: 0,0:12:11.95,0:12:13.95,Default,,0,0,0,,numbers that live on a flat plane,
+Dialogue: 0,0:12:14.00,0:12:15.36,Default,,0,0,0,,like points on a map.
+Dialogue: 0,0:12:15.41,0:12:18.00,Default,,0,0,0,,You can go right and left, as usual,
+Dialogue: 0,0:12:18.05,0:12:19.98,Default,,0,0,0,,but you can also go up and down.
+Dialogue: 0,0:12:20.03,0:12:22.17,Default,,0,0,0,,These are called complex numbers.
+Dialogue: 0,0:12:22.22,0:12:23.45,Default,,0,0,0,,For this video,
+Dialogue: 0,0:12:23.50,0:12:25.07,Default,,0,0,0,,all you need to know is that you can
+Dialogue: 0,0:12:25.12,0:12:27.25,Default,,0,0,0,,add and multiply points on this map,
+Dialogue: 0,0:12:27.30,0:12:29.83,Default,,0,0,0,,and everything works out consistently.
+Dialogue: 0,0:12:30.43,0:12:31.53,Default,,0,0,0,,So Riemann asked:
+Dialogue: 0,0:12:31.58,0:12:32.83,Default,,0,0,0,,what happens if we set the dial
+Dialogue: 0,0:12:32.88,0:12:34.63,Default,,0,0,0,,s to a point on the map,
+Dialogue: 0,0:12:34.68,0:12:36.75,Default,,0,0,0,,instead of a point on the line?
+Dialogue: 0,0:12:36.80,0:12:39.61,Default,,0,0,0,,Every point we feed in gives back another point.
+Dialogue: 0,0:12:39.66,0:12:42.15,Default,,0,0,0,,That’s hard to draw, so here’s a trick.
+Dialogue: 0,0:12:42.20,0:12:44.01,Default,,0,0,0,,We’ll color each input point
+Dialogue: 0,0:12:44.06,0:12:45.98,Default,,0,0,0,,by where its output lands.
+Dialogue: 0,0:12:46.03,0:12:48.45,Default,,0,0,0,,Each direction gets its own color,
+Dialogue: 0,0:12:48.50,0:12:50.65,Default,,0,0,0,,and the brightness shows how far
+Dialogue: 0,0:12:50.70,0:12:52.78,Default,,0,0,0,,away from the center it lands.
+Dialogue: 0,0:12:53.43,0:12:54.86,Default,,0,0,0,,On the right-hand part of the map,
+Dialogue: 0,0:12:54.91,0:12:57.98,Default,,0,0,0,,the sum settles down, and we get a smooth,
+Dialogue: 0,0:12:58.03,0:12:59.27,Default,,0,0,0,,calm picture.
+Dialogue: 0,0:12:59.32,0:13:00.93,Default,,0,0,0,,But as we move left towards the
+Dialogue: 0,0:13:00.98,0:13:03.15,Default,,0,0,0,,vertical line through one,
+Dialogue: 0,0:13:03.20,0:13:05.25,Default,,0,0,0,,the sum stops settling down.
+Dialogue: 0,0:13:05.30,0:13:08.75,Default,,0,0,0,,Past that line, Euler’s sum simply doesn’t work.
+Dialogue: 0,0:13:08.80,0:13:10.98,Default,,0,0,0,,It’s like the map runs out.
+Dialogue: 0,0:13:11.63,0:13:12.70,Default,,0,0,0,,But here is something special
+Dialogue: 0,0:13:12.75,0:13:14.67,Default,,0,0,0,,about functions like this one.
+Dialogue: 0,0:13:14.72,0:13:16.72,Default,,0,0,0,,Their picture is so rigid that if
+Dialogue: 0,0:13:16.77,0:13:19.02,Default,,0,0,0,,you know it on any small region,
+Dialogue: 0,0:13:19.07,0:13:22.42,Default,,0,0,0,,there is only one smooth way to continue it.
+Dialogue: 0,0:13:22.47,0:13:25.34,Default,,0,0,0,,It’s a bit like seeing part of a perfect circle.
+Dialogue: 0,0:13:25.39,0:13:28.32,Default,,0,0,0,,You know exactly where the rest of it goes.
+Dialogue: 0,0:13:28.37,0:13:32.09,Default,,0,0,0,,Riemann found that unique continuation, and with it,
+Dialogue: 0,0:13:32.14,0:13:34.98,Default,,0,0,0,,the zeta function is defined on the whole map,
+Dialogue: 0,0:13:35.03,0:13:37.03,Default,,0,0,0,,except for one single point.
+Dialogue: 0,0:13:37.08,0:13:40.26,Default,,0,0,0,,The new part is not given by Euler’s sum anymore.
+Dialogue: 0,0:13:40.31,0:13:42.97,Default,,0,0,0,,This picture is a cartoon of the idea.
+Dialogue: 0,0:13:43.02,0:13:45.68,Default,,0,0,0,,The real thing needs careful mathematics,
+Dialogue: 0,0:13:45.73,0:13:47.93,Default,,0,0,0,,but the result is a theorem.
+Dialogue: 0,0:13:48.60,0:13:50.42,Default,,0,0,0,,Now, on this full map,
+Dialogue: 0,0:13:50.47,0:13:52.81,Default,,0,0,0,,we look for very special places:
+Dialogue: 0,0:13:52.86,0:13:54.21,Default,,0,0,0,,the points where the zeta function
+Dialogue: 0,0:13:54.26,0:13:56.22,Default,,0,0,0,,gives exactly zero.
+Dialogue: 0,0:13:56.27,0:13:57.52,Default,,0,0,0,,On our colored map,
+Dialogue: 0,0:13:57.57,0:14:00.72,Default,,0,0,0,,those are the points where every color meets.
+Dialogue: 0,0:14:00.77,0:14:03.05,Default,,0,0,0,,There are some easy ones, on the left,
+Dialogue: 0,0:14:03.10,0:14:06.56,Default,,0,0,0,,at negative two, negative four, negative six,
+Dialogue: 0,0:14:06.61,0:14:07.64,Default,,0,0,0,,and so on.
+Dialogue: 0,0:14:07.69,0:14:09.59,Default,,0,0,0,,Those are called the trivial zeros,
+Dialogue: 0,0:14:09.64,0:14:11.69,Default,,0,0,0,,and they’re well understood.
+Dialogue: 0,0:14:12.33,0:14:16.07,Default,,0,0,0,,But the interesting zeros all live in a narrow band,
+Dialogue: 0,0:14:16.12,0:14:17.92,Default,,0,0,0,,between zero and one.
+Dialogue: 0,0:14:17.97,0:14:19.56,Default,,0,0,0,,And here is the strange thing.
+Dialogue: 0,0:14:19.61,0:14:22.67,Default,,0,0,0,,Every single one we’ve ever found sits exactly
+Dialogue: 0,0:14:22.72,0:14:24.52,Default,,0,0,0,,on the center line of that band,
+Dialogue: 0,0:14:24.57,0:14:27.55,Default,,0,0,0,,the vertical line through one half.
+Dialogue: 0,0:14:27.60,0:14:29.05,Default,,0,0,0,,The first one is about fourteen
+Dialogue: 0,0:14:29.10,0:14:31.17,Default,,0,0,0,,point one three units up.
+Dialogue: 0,0:14:31.22,0:14:33.81,Default,,0,0,0,,Then twenty one point zero two.
+Dialogue: 0,0:14:33.86,0:14:36.48,Default,,0,0,0,,Then twenty five point zero one.
+Dialogue: 0,0:14:36.53,0:14:39.81,Default,,0,0,0,,They keep going, forever, climbing the line.
+Dialogue: 0,0:14:40.50,0:14:41.66,Default,,0,0,0,,And now I can tell you the Riemann
+Dialogue: 0,0:14:41.71,0:14:44.26,Default,,0,0,0,,hypothesis in its original form.
+Dialogue: 0,0:14:44.31,0:14:46.54,Default,,0,0,0,,It says that all of the interesting zeros of
+Dialogue: 0,0:14:46.59,0:14:49.99,Default,,0,0,0,,the zeta function lie exactly on this line.
+Dialogue: 0,0:14:50.04,0:14:52.04,Default,,0,0,0,,Not one of them strays off it.
+Dialogue: 0,0:14:52.09,0:14:52.84,Default,,0,0,0,,That’s it.
+Dialogue: 0,0:14:52.88,0:14:54.42,Default,,0,0,0,,That’s the whole statement.
+Dialogue: 0,0:14:54.47,0:14:56.45,Default,,0,0,0,,But I promised you it was about primes,
+Dialogue: 0,0:14:56.50,0:14:58.53,Default,,0,0,0,,and about square roots.
+Dialogue: 0,0:14:58.58,0:15:00.01,Default,,0,0,0,,So what do these points on a map have
+Dialogue: 0,0:15:00.06,0:15:02.37,Default,,0,0,0,,to do with the staircase of primes?
+Dialogue: 0,0:15:02.42,0:15:04.59,Default,,0,0,0,,This is the most beautiful part.
+Dialogue: 0,0:15:08.73,0:15:11.29,Default,,0,0,0,,Riemann discovered something astonishing.
+Dialogue: 0,0:15:11.34,0:15:13.32,Default,,0,0,0,,The zeros of the zeta function can be
+Dialogue: 0,0:15:13.37,0:15:15.69,Default,,0,0,0,,used to build the prime staircase.
+Dialogue: 0,0:15:15.74,0:15:16.83,Default,,0,0,0,,Exactly.
+Dialogue: 0,0:15:16.88,0:15:17.94,Default,,0,0,0,,We’ll use a slightly different
+Dialogue: 0,0:15:17.99,0:15:19.41,Default,,0,0,0,,version of the staircase,
+Dialogue: 0,0:15:19.46,0:15:21.40,Default,,0,0,0,,one that makes the formula cleaner,
+Dialogue: 0,0:15:21.45,0:15:23.56,Default,,0,0,0,,but the steps are still at the primes,
+Dialogue: 0,0:15:23.61,0:15:26.54,Default,,0,0,0,,plus a few small extra steps at prime powers,
+Dialogue: 0,0:15:26.59,0:15:29.19,Default,,0,0,0,,like four, eight, and nine.
+Dialogue: 0,0:15:29.87,0:15:33.24,Default,,0,0,0,,Start with a smooth line, without any steps.
+Dialogue: 0,0:15:33.29,0:15:34.37,Default,,0,0,0,,This is the prediction you’d
+Dialogue: 0,0:15:34.42,0:15:36.60,Default,,0,0,0,,make with no zeros at all.
+Dialogue: 0,0:15:36.65,0:15:40.28,Default,,0,0,0,,It’s Gauss’s idea again, the smooth average.
+Dialogue: 0,0:15:40.93,0:15:44.96,Default,,0,0,0,,Now take the first zero, fourteen point one three.
+Dialogue: 0,0:15:45.01,0:15:46.59,Default,,0,0,0,,It contributes a wave.
+Dialogue: 0,0:15:46.64,0:15:48.28,Default,,0,0,0,,Its height above the center line
+Dialogue: 0,0:15:48.33,0:15:51.60,Default,,0,0,0,,sets how fast the wave wiggles.
+Dialogue: 0,0:15:51.65,0:15:54.36,Default,,0,0,0,,Let’s add that wave to the smooth line.
+Dialogue: 0,0:15:54.41,0:15:55.12,Default,,0,0,0,,Look.
+Dialogue: 0,0:15:55.17,0:15:58.24,Default,,0,0,0,,The curve starts to bend toward the steps.
+Dialogue: 0,0:15:58.90,0:16:01.51,Default,,0,0,0,,Add the second zero’s wave, and the third,
+Dialogue: 0,0:16:01.56,0:16:02.68,Default,,0,0,0,,and the fifth.
+Dialogue: 0,0:16:02.73,0:16:03.88,Default,,0,0,0,,Ten waves.
+Dialogue: 0,0:16:03.93,0:16:04.74,Default,,0,0,0,,Twenty.
+Dialogue: 0,0:16:04.79,0:16:05.78,Default,,0,0,0,,One hundred.
+Dialogue: 0,0:16:05.83,0:16:07.04,Default,,0,0,0,,With every zero,
+Dialogue: 0,0:16:07.09,0:16:10.33,Default,,0,0,0,,the curve hugs the staircase more closely.
+Dialogue: 0,0:16:10.38,0:16:13.43,Default,,0,0,0,,The steps sharpen, right where the primes are.
+Dialogue: 0,0:16:14.10,0:16:17.45,Default,,0,0,0,,This is what people mean by the music of the primes.
+Dialogue: 0,0:16:17.50,0:16:19.68,Default,,0,0,0,,Each zero is a pure note.
+Dialogue: 0,0:16:19.73,0:16:20.96,Default,,0,0,0,,The primes are the chord you get
+Dialogue: 0,0:16:21.01,0:16:23.06,Default,,0,0,0,,when all the notes play together.
+Dialogue: 0,0:16:23.11,0:16:25.92,Default,,0,0,0,,The height of each zero sets its pitch.
+Dialogue: 0,0:16:25.97,0:16:28.90,Default,,0,0,0,,And the distance from the center line sets how
+Dialogue: 0,0:16:28.95,0:16:32.93,Default,,0,0,0,,loud the note grows as we go further out.
+Dialogue: 0,0:16:33.60,0:16:35.57,Default,,0,0,0,,And now everything clicks together.
+Dialogue: 0,0:16:35.62,0:16:39.26,Default,,0,0,0,,A zero sitting on the center line, at one half,
+Dialogue: 0,0:16:39.31,0:16:41.33,Default,,0,0,0,,makes a wave whose size grows
+Dialogue: 0,0:16:41.38,0:16:43.56,Default,,0,0,0,,like the square root of x.
+Dialogue: 0,0:16:43.61,0:16:47.10,Default,,0,0,0,,That’s exactly the coin flip rate we saw earlier.
+Dialogue: 0,0:16:47.15,0:16:49.32,Default,,0,0,0,,But imagine a single rogue zero,
+Dialogue: 0,0:16:49.37,0:16:52.96,Default,,0,0,0,,sitting off the line, at say zero point seven.
+Dialogue: 0,0:16:53.01,0:16:55.24,Default,,0,0,0,,Its wave would grow like x to
+Dialogue: 0,0:16:55.29,0:16:57.35,Default,,0,0,0,,the power zero point seven,
+Dialogue: 0,0:16:57.40,0:16:59.68,Default,,0,0,0,,much faster than a square root.
+Dialogue: 0,0:16:59.73,0:17:01.25,Default,,0,0,0,,As we go further out,
+Dialogue: 0,0:17:01.30,0:17:04.44,Default,,0,0,0,,that one note would drown out all the others.
+Dialogue: 0,0:17:04.49,0:17:07.53,Default,,0,0,0,,The primes would bunch up and thin out in big,
+Dialogue: 0,0:17:07.58,0:17:09.07,Default,,0,0,0,,lopsided waves,
+Dialogue: 0,0:17:09.12,0:17:10.72,Default,,0,0,0,,and the error in Gauss’s guess would
+Dialogue: 0,0:17:10.77,0:17:13.18,Default,,0,0,0,,be far bigger than a square root.
+Dialogue: 0,0:17:13.83,0:17:15.71,Default,,0,0,0,,So the two forms of the Riemann hypothesis
+Dialogue: 0,0:17:15.76,0:17:17.89,Default,,0,0,0,,are really the same statement,
+Dialogue: 0,0:17:17.94,0:17:19.86,Default,,0,0,0,,seen from two sides.
+Dialogue: 0,0:17:19.91,0:17:22.02,Default,,0,0,0,,All the zeros on the line means all
+Dialogue: 0,0:17:22.07,0:17:24.50,Default,,0,0,0,,the notes have the same loudness.
+Dialogue: 0,0:17:24.55,0:17:27.44,Default,,0,0,0,,And all the same loudness means the primes stray
+Dialogue: 0,0:17:27.49,0:17:30.80,Default,,0,0,0,,from Gauss’s curve no more than coin flips do.
+Dialogue: 0,0:17:30.85,0:17:32.73,Default,,0,0,0,,One is a statement about a map.
+Dialogue: 0,0:17:32.78,0:17:35.38,Default,,0,0,0,,The other is a statement about counting.
+Dialogue: 0,0:17:35.43,0:17:38.51,Default,,0,0,0,,Riemann’s formula is the bridge between them.
+Dialogue: 0,0:17:42.67,0:17:44.23,Default,,0,0,0,,So, is it true?
+Dialogue: 0,0:17:44.28,0:17:45.96,Default,,0,0,0,,Here is what we know.
+Dialogue: 0,0:17:46.01,0:17:49.21,Default,,0,0,0,,We know there are infinitely many zeros on the line.
+Dialogue: 0,0:17:49.26,0:17:52.98,Default,,0,0,0,,That was proved in 1914 by G H Hardy.
+Dialogue: 0,0:17:53.03,0:17:55.13,Default,,0,0,0,,We know that more than forty one percent
+Dialogue: 0,0:17:55.18,0:17:57.18,Default,,0,0,0,,of all the zeros are on the line.
+Dialogue: 0,0:17:57.23,0:17:58.65,Default,,0,0,0,,That’s also proved.
+Dialogue: 0,0:17:58.70,0:18:00.81,Default,,0,0,0,,And computers have checked every zero
+Dialogue: 0,0:18:00.86,0:18:03.72,Default,,0,0,0,,up to a height of three trillion,
+Dialogue: 0,0:18:03.77,0:18:04.91,Default,,0,0,0,,rigorously.
+Dialogue: 0,0:18:04.96,0:18:07.40,Default,,0,0,0,,That’s more than twelve trillion zeros,
+Dialogue: 0,0:18:07.45,0:18:10.68,Default,,0,0,0,,and every single one is exactly on the line.
+Dialogue: 0,0:18:11.33,0:18:14.77,Default,,0,0,0,,But a check, however large, is not a proof.
+Dialogue: 0,0:18:14.82,0:18:17.16,Default,,0,0,0,,There are infinitely many zeros,
+Dialogue: 0,0:18:17.21,0:18:21.16,Default,,0,0,0,,and three trillion is nothing compared to infinity.
+Dialogue: 0,0:18:21.21,0:18:23.47,Default,,0,0,0,,Number theory has been fooled before.
+Dialogue: 0,0:18:23.52,0:18:24.92,Default,,0,0,0,,For a long time,
+Dialogue: 0,0:18:24.97,0:18:28.04,Default,,0,0,0,,every check suggested that Gauss’s curve always
+Dialogue: 0,0:18:28.09,0:18:30.71,Default,,0,0,0,,overestimates the number of primes.
+Dialogue: 0,0:18:30.76,0:18:32.21,Default,,0,0,0,,In 1914,
+Dialogue: 0,0:18:32.26,0:18:36.12,Default,,0,0,0,,John Littlewood proved that this eventually fails,
+Dialogue: 0,0:18:36.17,0:18:40.07,Default,,0,0,0,,at numbers far beyond anything anyone has checked.
+Dialogue: 0,0:18:40.12,0:18:43.20,Default,,0,0,0,,So the Riemann hypothesis remains a conjecture.
+Dialogue: 0,0:18:43.25,0:18:47.07,Default,,0,0,0,,A very well-supported one, but still a conjecture.
+Dialogue: 0,0:18:47.73,0:18:48.85,Default,,0,0,0,,Why does it matter?
+Dialogue: 0,0:18:48.90,0:18:50.42,Default,,0,0,0,,Hundreds of results in mathematics
+Dialogue: 0,0:18:50.47,0:18:52.27,Default,,0,0,0,,begin with the words,
+Dialogue: 0,0:18:52.32,0:18:54.71,Default,,0,0,0,,assume the Riemann hypothesis.
+Dialogue: 0,0:18:54.76,0:18:58.08,Default,,0,0,0,,If it’s true, they all become theorems at once.
+Dialogue: 0,0:18:58.13,0:19:01.57,Default,,0,0,0,,Proving it would also tell us, in a precise way,
+Dialogue: 0,0:19:01.62,0:19:04.15,Default,,0,0,0,,that the primes contain no hidden structure
+Dialogue: 0,0:19:04.20,0:19:06.48,Default,,0,0,0,,beyond what we already see.
+Dialogue: 0,0:19:07.17,0:19:09.13,Default,,0,0,0,,Let’s put the whole picture together.
+Dialogue: 0,0:19:09.18,0:19:11.26,Default,,0,0,0,,The primes look wild up close.
+Dialogue: 0,0:19:11.31,0:19:15.59,Default,,0,0,0,,From far away, they follow Gauss’s smooth curve,
+Dialogue: 0,0:19:15.64,0:19:16.91,Default,,0,0,0,,and that’s a theorem.
+Dialogue: 0,0:19:16.96,0:19:20.02,Default,,0,0,0,,The real question is how far they wander from it.
+Dialogue: 0,0:19:20.07,0:19:21.82,Default,,0,0,0,,Euler’s zeta function links the
+Dialogue: 0,0:19:21.87,0:19:24.35,Default,,0,0,0,,primes to all the whole numbers.
+Dialogue: 0,0:19:24.40,0:19:26.58,Default,,0,0,0,,Riemann extended it to the whole map,
+Dialogue: 0,0:19:26.63,0:19:28.02,Default,,0,0,0,,and found that its zeros are
+Dialogue: 0,0:19:28.07,0:19:30.28,Default,,0,0,0,,notes that build the primes.
+Dialogue: 0,0:19:30.33,0:19:32.91,Default,,0,0,0,,If every zero sits on the center line,
+Dialogue: 0,0:19:32.96,0:19:36.01,Default,,0,0,0,,every note grows at the same gentle rate,
+Dialogue: 0,0:19:36.06,0:19:39.87,Default,,0,0,0,,and the primes are as evenly spread as coin flips.
+Dialogue: 0,0:19:39.92,0:19:42.04,Default,,0,0,0,,That’s the Riemann hypothesis.
+Dialogue: 0,0:19:42.70,0:19:46.28,Default,,0,0,0,,A single sentence, written in 1859,
+Dialogue: 0,0:19:46.33,0:19:48.87,Default,,0,0,0,,that nobody has managed to prove.
+Dialogue: 0,0:19:48.92,0:19:50.09,Default,,0,0,0,,Maybe someone watching this will
+Dialogue: 0,0:19:50.14,0:19:52.53,Default,,0,0,0,,be the one who finally does.

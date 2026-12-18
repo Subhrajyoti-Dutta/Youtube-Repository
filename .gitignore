@@ -24,3 +24,5 @@ shared/music/*.ogg
 shared/music/*.m4a
 *.mp4
 *.mov
+# Pictures computed by math/ scripts (rebuilt by `python -m mathvid verify`)
+videos/*/data/*.png

@@ -27,6 +27,14 @@ def anchor(fn: Callable) -> Callable:
     return fn
 
 
+def _get(m, name):
+    """Fill opacity / stroke width, or 0 for pictures (ImageMobject has neither)."""
+    try:
+        return getattr(m, name)()
+    except AttributeError:
+        return 0.0
+
+
 def snapshot(mob) -> dict:
     """A compact, comparable description of a mobject family as rendered."""
     fam = mob.family_members_with_points()
@@ -41,8 +49,8 @@ def snapshot(mob) -> dict:
         "width": round(float(mob.width), 4),
         "height": round(float(mob.height), 4),
         "colors": sorted({m.get_color().to_hex() for m in fam}),
-        "fill_opacity": round(float(max((m.get_fill_opacity() for m in fam), default=0)), 3),
-        "stroke_width": round(float(max((m.get_stroke_width() for m in fam), default=0)), 3),
+        "fill_opacity": round(float(max((_get(m, "get_fill_opacity") for m in fam), default=0)), 3),
+        "stroke_width": round(float(max((_get(m, "get_stroke_width") for m in fam), default=0)), 3),
         "n_points": int(len(allp)),
         "points_sample": sample,
     }

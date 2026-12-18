@@ -126,76 +126,76 @@ Euler only ever turned the dial to [[line]]ordinary numbers on a line. Riemann's
 
 # chapter: Riemann's map
 ## scene: ch5_plane
-Here is the one new ingredient we need. Normally, numbers live on a line. But by Riemann's time, mathematicians had learned to use numbers that live on a flat plane, like points on a map. You can go right and left, as usual, but you can also go up and down. These are called complex numbers. For this video, all you need to know is that you can add and multiply points on this map, and everything works out consistently.
+Here is the one new ingredient we need. Normally, numbers [[line]]live on a line. But by Riemann's time, mathematicians had learned to use numbers that live on a [[plane]]flat plane, like points on a map. You can go [[rightleft]]right and left, as usual, but you can also go [[updown]]up and down. These are called [[complex]]complex numbers. For this video, all you need to know is that you can [[add]]add and multiply points on this map, and everything works out [[consistent]]consistently.
 
 ## scene: ch5_colors
-So Riemann asked: what happens if we set the dial s to a point on the map, instead of a point on the line?
+So Riemann asked: what happens if we set the [[dial]]dial s to a point on the map, instead of a point on the line?
 
-Every point we feed in gives back another point. That's hard to draw, so here's a trick. We'll color each input point by where its output lands. Each direction gets its own color, and the brightness shows how far away from the center it lands.
+Every point we [[feed]]feed in gives back another point. That's [[hard]]hard to draw, so here's a trick. We'll [[color]]color each input point by where its output lands. Each [[direction]]direction gets its own color, and the [[brightness]]brightness shows how far away from the center it lands.
 
 ## scene: ch5_wall
-On the right-hand part of the map, the sum settles down, and we get a smooth, calm picture. But as we move left towards the vertical line through one, the sum stops settling down. Past that line, Euler's sum simply doesn't work. It's like the map runs out.
+On the [[right]]right-hand part of the map, the sum settles down, and we get a smooth, calm picture. But as we [[left]]move left towards the vertical line [[one]]through one, the sum [[stops]]stops settling down. Past that line, [[broken]]Euler's sum simply doesn't work. It's like the map [[runs_out]]runs out.
 
 ## scene: ch5_continue
-But here is something special about functions like this one. Their picture is so rigid that if you know it on any small region, there is only one smooth way to continue it. It's a bit like seeing part of a perfect circle. You know exactly where the rest of it goes.
+But here is something special about functions like this one. Their picture is so [[rigid]]rigid that if you know it on any [[small]]small region, there is only [[one]]one smooth way to continue it. It's a bit like seeing [[circle]]part of a perfect circle. You know exactly [[rest]]where the rest of it goes.
 
-Riemann found that unique continuation, and with it, the zeta function is defined on the whole map, except for one single point. The new part is not given by Euler's sum anymore. This picture is a cartoon of the idea. The real thing needs careful mathematics, but the result is a theorem.
+Riemann found that [[unique]]unique continuation, and with it, the zeta function is defined on the [[whole]]whole map, except for [[pole]]one single point. The new part is [[notsum]]not given by Euler's sum anymore. This picture is a [[cartoon]]cartoon of the idea. The real thing needs careful mathematics, but the result is a [[theorem]]theorem.
 
 ## scene: ch5_zeros
-Now, on this full map, we look for very special places: the points where the zeta function gives exactly zero. On our colored map, those are the points where every color meets.
+Now, on this full map, we look for very special places: the points where the zeta function gives [[zero]]exactly zero. On our colored map, those are the points where [[meet]]every color meets.
 
-There are some easy ones, on the left, at negative two, negative four, negative six, and so on. Those are called the trivial zeros, and they're well understood.
+There are some [[easy]]easy ones, on the left, at [[two]]negative two, [[four]]negative four, [[six]]negative six, and so on. Those are called the [[trivial]]trivial zeros, and they're well understood.
 
 ## scene: ch5_strip
-But the interesting zeros all live in a narrow band, between zero and one. And here is the strange thing. Every single one we've ever found sits exactly on the center line of that band, the vertical line through one half.
+But the interesting zeros all live in a [[band]]narrow band, between zero and one. And here is the strange thing. Every single one we've ever found sits [[line]]exactly on the center line of that band, the vertical line through [[half]]one half.
 
-The first one is about fourteen point one three units up. Then twenty one point zero two. Then twenty five point zero one. They keep going, forever, climbing the line.
+The [[first]]first one is about fourteen point one three units up. Then [[second]]twenty one point zero two. Then [[third]]twenty five point zero one. They [[forever]]keep going, forever, climbing the line.
 
 ## scene: ch5_statement
-And now I can tell you the Riemann hypothesis in its original form. It says that all of the interesting zeros of the zeta function lie exactly on this line. Not one of them strays off it.
+And now I can tell you the Riemann hypothesis in its original form. It says that [[all]]all of the interesting zeros of the zeta function lie [[exactly]]exactly on this line. [[strays]]Not one of them strays off it.
 
-That's it. That's the whole statement. But I promised you it was about primes, and about square roots. So what do these points on a map have to do with the staircase of primes? This is the most beautiful part. [[pause 3.5]]
+[[whole]]That's it. That's the whole statement. But I promised you it was about [[primes]]primes, and about [[roots]]square roots. So what do these points on a map have to do with the [[staircase]]staircase of primes? This is the [[beautiful]]most beautiful part. [[pause 3.5]]
 
 # chapter: The music of the primes
 ## scene: ch6_formula
-Riemann discovered something astonishing. The zeros of the zeta function can be used to build the prime staircase. Exactly. We'll use a slightly different version of the staircase, one that makes the formula cleaner, but the steps are still at the primes, plus a few small extra steps at prime powers, like four, eight, and nine.
+Riemann discovered something astonishing. The [[zeros]]zeros of the zeta function can be used to [[build]]build the prime staircase. [[exactly]]Exactly. We'll use a slightly [[different]]different version of the staircase, one that makes the formula cleaner, but the steps are still [[primes]]at the primes, plus a few small extra steps at prime powers, like [[four]]four, [[eight]]eight, and [[nine]]nine.
 
 ## scene: ch6_start
-Start with a smooth line, without any steps. This is the prediction you'd make with no zeros at all. It's Gauss's idea again, the smooth average.
+Start with a [[smooth]]smooth line, without any steps. This is the prediction you'd make with [[nozeros]]no zeros at all. It's [[gauss]]Gauss's idea again, the smooth average.
 
 ## scene: ch6_first_wave
-Now take the first zero, fourteen point one three. It contributes a wave. Its height above the center line sets how fast the wave wiggles. Let's add that wave to the smooth line. Look. The curve starts to bend toward the steps.
+Now take the [[first]]first zero, fourteen point one three. It contributes a [[wave]]wave. Its [[height]]height above the center line sets how fast the wave wiggles. Let's [[add]]add that wave to the smooth line. [[look]]Look. The curve starts to [[bend]]bend toward the steps.
 
 ## scene: ch6_more_waves
-Add the second zero's wave, and the third, and the fifth. Ten waves. Twenty. One hundred. With every zero, the curve hugs the staircase more closely. The steps sharpen, right where the primes are.
+Add the [[second]]second zero's wave, and the [[third]]third, and the [[fifth]]fifth. [[ten]]Ten waves. [[twenty]]Twenty. [[hundred]]One hundred. With every zero, the curve [[hugs]]hugs the staircase more closely. The steps [[sharpen]]sharpen, right where the primes are.
 
 ## scene: ch6_music
-This is what people mean by the music of the primes. Each zero is a pure note. The primes are the chord you get when all the notes play together. The height of each zero sets its pitch. And the distance from the center line sets how loud the note grows as we go further out.
+This is what people mean by the [[music]]music of the primes. Each zero is a [[note]]pure note. The primes are the [[chord]]chord you get when all the notes play together. The [[pitch]]height of each zero sets its pitch. And the [[loud]]distance from the center line sets how loud the note grows as we go further out.
 
 ## scene: ch6_loudness
-And now everything clicks together. A zero sitting on the center line, at one half, makes a wave whose size grows like the square root of x. That's exactly the coin flip rate we saw earlier.
+And now everything clicks together. A zero sitting [[online]]on the center line, at one half, makes a wave whose size grows like the [[sqrt]]square root of x. That's exactly the [[coin]]coin flip rate we saw earlier.
 
-But imagine a single rogue zero, sitting off the line, at say zero point seven. Its wave would grow like x to the power zero point seven, much faster than a square root. As we go further out, that one note would drown out all the others. The primes would bunch up and thin out in big, lopsided waves, and the error in Gauss's guess would be far bigger than a square root.
+But imagine a single [[rogue]]rogue zero, sitting off the line, at say zero point seven. Its wave would grow like [[faster]]x to the power zero point seven, much faster than a square root. As we go [[further]]further out, that one note would [[drown]]drown out all the others. The primes would [[bunch]]bunch up and thin out in big, lopsided waves, and the [[error]]error in Gauss's guess would be far bigger than a square root.
 
 ## scene: ch6_equivalence
-So the two forms of the Riemann hypothesis are really the same statement, seen from two sides. All the zeros on the line means all the notes have the same loudness. And all the same loudness means the primes stray from Gauss's curve no more than coin flips do. One is a statement about a map. The other is a statement about counting. Riemann's formula is the bridge between them. [[pause 3.5]]
+So the two forms of the Riemann hypothesis are really the [[same]]same statement, seen from two sides. All the [[zeros]]zeros on the line means all the notes have the [[loudness]]same loudness. And all the same loudness means the primes [[stray]]stray from Gauss's curve no more than coin flips do. One is a statement about a [[map]]map. The other is a statement about [[counting]]counting. Riemann's formula is the [[bridge]]bridge between them. [[pause 3.5]]
 
 # chapter: The complete picture
 ## scene: ch7_evidence
-So, is it true? Here is what we know.
+So, is it true? Here is what [[know]]we know.
 
-We know there are infinitely many zeros on the line. That was proved in 1914 by G H Hardy. We know that more than forty one percent of all the zeros are on the line. That's also proved. And computers have checked every zero up to a height of three trillion, rigorously. That's more than twelve trillion zeros, and every single one is exactly on the line.
+We know there are [[hardy]]infinitely many zeros on the line. That was proved in 1914 by G H Hardy. We know that [[fortyone]]more than forty one percent of all the zeros are on the line. That's also proved. And [[trillion]]computers have checked every zero up to a height of three trillion, rigorously. That's [[twelve]]more than twelve trillion zeros, and every single one is [[online]]exactly on the line.
 
 ## scene: ch7_not_proof
-But a check, however large, is not a proof. There are infinitely many zeros, and three trillion is nothing compared to infinity. Number theory has been fooled before. For a long time, every check suggested that Gauss's curve always overestimates the number of primes. In 1914, John Littlewood proved that this eventually fails, at numbers far beyond anything anyone has checked.
+But a check, however large, is [[notproof]]not a proof. There are [[infinite]]infinitely many zeros, and three trillion is nothing compared to infinity. Number theory has been [[fooled]]fooled before. For a long time, every check suggested that Gauss's curve [[over]]always overestimates the number of primes. In 1914, [[littlewood]]John Littlewood proved that this [[fails]]eventually fails, at numbers far beyond anything anyone has checked.
 
-So the Riemann hypothesis remains a conjecture. A very well-supported one, but still a conjecture.
+So the Riemann hypothesis remains a [[conjecture]]conjecture. A very [[supported]]well-supported one, but still a conjecture.
 
 ## scene: ch7_why_care
-Why does it matter? Hundreds of results in mathematics begin with the words, assume the Riemann hypothesis. If it's true, they all become theorems at once. Proving it would also tell us, in a precise way, that the primes contain no hidden structure beyond what we already see.
+Why does it matter? [[hundreds]]Hundreds of results in mathematics begin with the words, [[assume]]assume the Riemann hypothesis. If it's [[true]]true, they all become theorems at once. Proving it would also tell us, in a precise way, that the primes contain [[structure]]no hidden structure beyond what we already see.
 
 ## scene: ch7_recap
-Let's put the whole picture together. The primes look wild up close. From far away, they follow Gauss's smooth curve, and that's a theorem. The real question is how far they wander from it. Euler's zeta function links the primes to all the whole numbers. Riemann extended it to the whole map, and found that its zeros are notes that build the primes. If every zero sits on the center line, every note grows at the same gentle rate, and the primes are as evenly spread as coin flips. That's the Riemann hypothesis.
+Let's put the [[whole]]whole picture together. The primes look [[wild]]wild up close. From [[far]]far away, they follow Gauss's smooth curve, and that's a theorem. The real question is how far they [[wander]]wander from it. [[euler]]Euler's zeta function links the primes to all the whole numbers. Riemann extended it to the [[map]]whole map, and found that its zeros are [[notes]]notes that build the primes. If every zero sits on the [[line]]center line, every note grows at the same gentle rate, and the primes are as [[even]]evenly spread as coin flips. [[rh]]That's the Riemann hypothesis.
 
 ## scene: ch7_close
-A single sentence, written in 1859, that nobody has managed to prove. Maybe someone watching this will be the one who finally does.
+A [[sentence]]single sentence, written in 1859, that nobody has managed to prove. [[maybe]]Maybe someone watching this will be the one who finally does.
