@@ -7,6 +7,8 @@ on an arrow collides when the arrow's line passes through the label's box.
 Faded-out things (opacity < 0.2) are ignored. QA fails on any collision.
 
 Opt out for a deliberate stack (rare) with `mob.allow_overlap = True`.
+Text cut by the frame edge also fails (a scene that slides panels past the
+edge on purpose sets `allow_offscreen = True`).
 """
 from __future__ import annotations
 
@@ -14,6 +16,7 @@ import numpy as np
 from manim import Arrow, DecimalNumber, Integer, MathTex, Mobject, SingleStringMathTex, Tex, Text
 
 OVERLAP = 0.12
+EDGE = 0.1   # text must stay this far inside the frame (owner: "HYPOTHETICAL" was cut off)
 TEXTS = (Text, MathTex, SingleStringMathTex, Tex, DecimalNumber, Integer)
 
 
@@ -86,6 +89,18 @@ def find(scene) -> list[str]:
             a, b = boxes[i], boxes[j]
             if _inter(a, b) > OVERLAP * min(_area(a), _area(b)):
                 out.append(f"'{_label(texts[i])}' overlaps '{_label(texts[j])}'")
+    from manim import config
+    fr = getattr(scene.camera, "frame", None)   # a moving camera: judge against what it sees
+    cx, cy = (fr.get_center()[:2] if fr is not None else (0.0, 0.0))
+    w, h = (fr.width, fr.height) if fr is not None else (config.frame_width, config.frame_height)
+    hw, hh = w / 2 - EDGE, h / 2 - EDGE
+    x0, x1, y0, y1 = cx - hw, cx + hw, cy - hh, cy + hh
+    for m, b in zip(texts, boxes):
+        if getattr(scene, "allow_offscreen", False):
+            break   # e.g. a carousel that slides whole panels past the edge on purpose
+        outside = b[2] < x0 or b[0] > x1 or b[3] < y0 or b[1] > y1    # not seen at all: fine
+        if not outside and (b[0] < x0 or b[2] > x1 or b[1] < y0 or b[3] > y1):
+            out.append(f"'{_label(m)}' runs off the screen")
     for ar in arrows:
         p, q = ar.get_start(), ar.get_end()
         for m, b in zip(texts, boxes):

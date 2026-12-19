@@ -137,7 +137,7 @@ Every point we [[feed]]feed in gives back another point. That's [[hard]]hard to 
 On the [[right]]right-hand part of the map, the sum settles down, and the grid lands on smooth, calm curves. But as we [[left]]move left towards the vertical line [[one]]through one, the sum [[stops]]stops settling down, and the lines fly off. Past that line, [[broken]]Euler's sum simply doesn't work. It's like the map [[runs_out]]runs out.
 
 ## scene: ch5_continue
-But here is something special about functions like this one. Their picture is so [[rigid]]rigid that if you know it on any [[small]]small region, there is only [[one]]one smooth way to continue it. It's a bit like seeing [[circle]]part of a perfect circle. You know exactly [[rest]]where the rest of it goes.
+But here is something special about functions like this one. Their picture is so [[rigid]]rigid that if you know it on any [[small]]small region, there is only [[one]]one smooth way to continue it. Mathematicians call this [[analytic]]analytic continuation. It's a bit like seeing [[circle]]part of a perfect circle. You know exactly [[rest]]where the rest of it goes.
 
 Riemann found that [[unique]]unique continuation. The lines carry on smoothly past the wall, and the zeta function is defined on the [[whole]]whole map, except for [[pole]]one single point. The new part is [[notsum]]not given by Euler's sum anymore. The real proof needs [[careful]]careful mathematics, but the result is a [[theorem]]theorem.
 
@@ -162,6 +162,9 @@ Riemann discovered something astonishing. The [[zeros]]zeros of the zeta functio
 
 ## scene: ch6_chord
 But how can smooth waves ever make [[sharp]]sharp steps? Here's the idea. Start with one [[sine]]smooth wave. Add a [[second]]smaller, faster wave, then a [[third]]third. Each new wave fixes a little more, and the sum [[corners]]sharpens into a step, with crisp corners. It's like a [[chord]]chord on a piano: a few pure notes, played together, make a richer sound. Riemann's formula does the same thing. [[each]]Each zero gives one wave, and [[together]]together they build the steps of the primes.
+
+## scene: ch6_wave_origin
+So where does each wave [[where]]come from? Riemann's formula hands every zero one simple [[term]]term: x to the power rho, over rho. Pair a zero with its [[pair]]mirror image, and the two terms combine into a [[wave]]real wave, with three parts. A [[size]]fixed number for each zero, which sets its size. The [[sqrt]]square root of x, so the wave slowly grows. That [[half]]one half is the center line again. And a [[cosine]]cosine, whose speed is set by the zero's height. The logarithm of x grows [[slow]]slowly, so the wiggles [[stretch]]slowly stretch out as we go.
 
 ## scene: ch6_start
 Start with a [[smooth]]smooth line, without any steps. This is the prediction you'd make with [[nozeros]]no zeros at all. It's [[gauss]]Gauss's idea again, the smooth average.

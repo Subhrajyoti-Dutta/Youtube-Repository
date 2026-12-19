@@ -33,12 +33,29 @@ def find_logo() -> Path | None:
     return None
 
 
+def round_image(path: Path):
+    """The logo, cropped to a centred square and masked to a clean circle."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    im = Image.open(path).convert("RGBA")
+    n = min(im.size)
+    l, t = (im.width - n) // 2, (im.height - n) // 2
+    im = im.crop((l, t, l + n, t + n))
+    k = 4   # draw the mask large, then shrink it: a smooth edge
+    m = Image.new("L", (n * k, n * k), 0)
+    ImageDraw.Draw(m).ellipse((0, 0, n * k - 1, n * k - 1), fill=255)
+    m = m.resize((n, n), Image.LANCZOS)
+    a = np.minimum(np.array(im.getchannel("A")), np.array(m))
+    im.putalpha(Image.fromarray(a))
+    return np.array(im)
+
+
 def logo_slot():
     ring = Circle(radius=LOGO_D / 2, color=theme.HIGHLIGHT, stroke_width=3).move_to([LEFT_X, 0.1, 0])
     f = find_logo()
     if f is not None:
-        img = ImageMobject(str(f))
-        img.scale_to_fit_width(LOGO_D * 0.98).move_to(ring)
+        img = ImageMobject(round_image(f))
+        img.scale_to_fit_width(LOGO_D - 0.06).move_to(ring)
         inner = img
     else:
         inner = Circle(radius=LOGO_D / 2 - 0.08, stroke_width=0, fill_color=theme.HIGHLIGHT,

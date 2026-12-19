@@ -47,4 +47,16 @@ if __name__ == "__main__":
     mask = np.array([min(abs(x - j) for j in jumps) > 0.4 for x in X])
     out["max_err_100_away_from_jumps"] = float(np.abs(
         np.array(out["approx"]["100"]) - np.array(out["psi"]))[mask].max())
+    # ch6_wave_origin: one wave on its own, exactly as it is added above.
+    # The pair rho, conj(rho) gives -2 Re(x^rho/rho) = c * sqrt(x) * cos(g ln x - phi)
+    # with c = -2/|rho| and phi = arg(rho).
+    g = gammas[0]
+    rho = complex(0.5, g)
+    xo = np.linspace(1.0, 60.0, 2400)
+    c, phi = -2 / abs(rho), math.atan2(g, 0.5)
+    yo = np.array([-wave(x, g) for x in xo])
+    assert np.allclose(yo, c * np.sqrt(xo) * np.cos(g * np.log(xo) - phi))
+    peaks = [float(xo[i]) for i in range(1, len(xo) - 1) if yo[i] > yo[i - 1] and yo[i] >= yo[i + 1]]
+    out["origin"] = {"x": xo.round(4).tolist(), "wave": yo.round(5).tolist(), "gamma": g,
+                     "c": c, "phi_deg": math.degrees(phi), "envelope_k": abs(c), "peaks": peaks}
     save("waves", out)

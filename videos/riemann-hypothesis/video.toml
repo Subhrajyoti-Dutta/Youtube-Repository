@@ -13,6 +13,14 @@ tracks = ["cylinder_01.ogg", "cylinder_02.ogg", "cylinder_05.ogg", "cylinder_09.
 intro = "cylinder_01.ogg"   # Cylinder One: brightest, plucky, opens quietly and builds
 seed = 7
 
+# Owner, 2026-12-19: Cylinder Two sat too quiet (twice as loud), and Cylinder
+# Nine is nearly silent after 4:25 (cut there, crossfading into the next).
+[music.gain]
+"cylinder_02.ogg" = 2.0
+
+[music.clip]
+"cylinder_09.ogg" = 265.0
+
 # "Chapter N" title cards (shared/style/VISUAL_STYLE.md).
 [titles]
 enabled = true

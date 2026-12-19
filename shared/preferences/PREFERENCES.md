@@ -266,3 +266,28 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
   frame, write per-chapter previews (each new chapter starts at v1) and a
   full-video preview (`~/Videos/Riemann previews/full/vN.mp4`), push code and
   text, and send one report with every file:// link.
+
+## Round of 2026-12-19
+- Use the real mathematical term once the idea is explained ("analytic
+  continuation"), not only a vague description.
+- A picture that carries on into the next one morphs (Transform), never
+  crossfades.
+- A quiet note in small print may explain what is drawn (e.g. ln p step
+  heights) without changing the narration.
+- No text may run off the screen; QA fails it.
+- Music: per-track loudness fixes and cut points go in video.toml
+  ([music.gain], [music.clip]).
+- Formulas: show only the elegant shape on screen; skipped steps and exact
+  forms go in small print bottom-left. Instead of "(skipped)", invite viewers
+  to ask for a Part 2 in the comments.
+- Channel: "Quiet Infinity". Logo in Logo/ (kept out of git), masked to a
+  circle in the outro.
+
+## Planned: ElevenLabs narration (after the video is final)
+- The owner will connect ElevenLabs and wants the final video revoiced with a
+  warm, "godly" narrator voice (a separate thread picks the voice).
+- The TTS layer gets an ElevenLabs backend that keeps the pause rules
+  (mathvid/pauses.py), the pronunciation dictionary
+  (shared/style/pronunciation.toml, via ElevenLabs pronunciation
+  dictionaries or phoneme tags) and feeds its word timestamps into the same
+  alignment and subtitles. Not built yet.

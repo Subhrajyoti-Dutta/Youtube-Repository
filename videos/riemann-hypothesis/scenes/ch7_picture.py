@@ -506,6 +506,7 @@ def recap_row():
 
 class Ch7Recap(Ch7Scene):
     scene_id = "ch7_recap"
+    allow_offscreen = True   # the story slides past as a row of panels
 
     def construct(self):
         ne = news_end()

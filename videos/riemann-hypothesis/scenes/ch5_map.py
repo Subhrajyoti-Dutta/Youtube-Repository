@@ -504,7 +504,12 @@ class Ch5Continue(Ch5Scene):
         self.at("small", Create(patch), run_time=0.7)
         self.fill("one", patch, color=theme.HIGHLIGHT, scale=1.08)
         self.at("one", Indicate(patch, color=theme.HIGHLIGHT, scale_factor=1.2), run_time=0.9)
-        self.fill("circle", patch, color=theme.HIGHLIGHT, scale=1.08)
+        self.fill("analytic", patch, color=theme.HIGHLIGHT, scale=1.08)
+        # "Mathematicians call this analytic continuation." (owner: the real term)
+        head_ac = headline("Analytic Continuation", size=34)
+        self.at("analytic", *swap(head, head_ac), run_time=0.8)
+        head = head_ac
+        self.fill("circle", patch, head, color=theme.HIGHLIGHT, scale=1.04)
         # "It's a bit like seeing part of a perfect circle."
         c0 = PIN(-3.5, 0.2)
         arc = Arc(radius=0.75, start_angle=-PI / 6, angle=PI / 2, color=theme.TEXT, stroke_width=3).move_arc_center_to(c0)
@@ -658,8 +663,18 @@ class Ch5Strip(Ch5Scene):
         cs = climb_strip()
         head2 = headline("Climbing the Center Line", size=32)
         t0 = self.now
-        self.play(FadeOut(VGroup(ia, arr, b_in, a_in, band, cl, half, pm, b_out, a_out)), *swap(head, head2),
-                  FadeIn(cs), run_time=max(0.4, min(1.0, self.cue("first") - self.now - 0.05)))
+        # The strip itself travels and stretches into the climbing strip (owner:
+        # one continuous move, no crossfade): band -> band, centre line -> line,
+        # the strip's edges -> the dashed edges; only the ruler fades in.
+        y0, y1 = PIN(0, SIM[0])[1], PIN(0, SIM[1])[1]
+        src_edges = VGroup(*[DashedLine([PIN(e)[0], y0, 0], [PIN(e)[0], y1, 0], color=ACCENT, stroke_width=1.5,
+                                        dash_length=0.1) for e in (0, 1)]).set_stroke(opacity=0)
+        self.add(src_edges)
+        self.play(FadeOut(VGroup(ia, arr, b_in, a_in, half, pm, b_out, a_out)), *swap(head, head2),
+                  ReplacementTransform(band, cs[0]), ReplacementTransform(cl, cs[2]),
+                  ReplacementTransform(src_edges, cs[1]), FadeIn(cs[4]),
+                  run_time=max(0.6, min(1.4, self.cue("first") - self.now - 0.05)))
+        self.add(cs)
         T = ValueTracker(0.0)
         walker = always_redraw(lambda: Dot([CLIMB_X, climb_y(T.get_value()), 0], radius=0.09, color=theme.TEXT))
         curve = always_redraw(lambda: crit_curve(T.get_value()))

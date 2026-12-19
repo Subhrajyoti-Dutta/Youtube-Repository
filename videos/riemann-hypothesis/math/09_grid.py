@@ -25,8 +25,12 @@ N = 260                                   # samples per line
 # like output). Near the pole zeta ~ 1/(s-1) + 0.58, so the lines 1+a and 1-a
 # become circles of the same size on either side: the picture is a flower.
 # (The real axis runs through the pole, so it is left out.)
-OFFS = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 7.0]
-H = [-5.0, -4.0, -3.0, -2.0, -1.5, -1.0, -0.5, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0]
+# Owner, 2026-12-19: denser lines close to Re s = 1/2 (and its mirror 3/2) and
+# close to the real axis. (Tried an input range up to +/-10: lines that high
+# no longer make circles and the picture lost its balance, so it stays +/-5.)
+OFFS = [0.4, 0.45, 0.5, 0.55, 0.6, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0]
+_H = [0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0]
+H = sorted([-h for h in _H] + _H)
 
 # Region A: where Euler's sum works (Re s > 1).
 A_V = [1 + a for a in OFFS]

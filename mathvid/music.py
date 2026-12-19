@@ -54,6 +54,11 @@ class MusicConfig:
     target_lufs: float = -14.0
     ceiling: float = 0.8              # sample peak ceiling (-1.9 dBFS; true peak stays under -1 dBTP after AAC)
     folder: Path = field(default_factory=lambda: SHARED / "music")
+    # Per-track fixes (owner, 2026-12-19): an extra loudness factor on top of
+    # the loudness match ("cylinder_02.ogg" = 2.0 is twice as loud), and a
+    # cut point in seconds for tracks with a long silent tail.
+    gain: dict = field(default_factory=dict)
+    clip: dict = field(default_factory=dict)
 
 
 def load_config(video: Video) -> MusicConfig | None:
@@ -124,7 +129,7 @@ def layout(cfg: MusicConfig, info: dict, total: float) -> list[tuple[str, float,
     i = 0
     while t < total:
         name = seq[i % len(seq)]
-        d = info[name]["duration"]
+        d = min(info[name]["duration"], cfg.clip.get(name, 1e9))
         out.append((name, t, d))
         t += d - cfg.crossfade
         i += 1
@@ -141,7 +146,7 @@ def bed(cfg: MusicConfig, info: dict, total: float, lo: float, hi: float) -> np.
         if b <= a:
             continue
         x = decode(cfg.folder / name, a - t0, b - a)
-        x *= 10 ** ((ref - info[name]["lufs"]) / 20)
+        x *= 10 ** ((ref - info[name]["lufs"]) / 20) * cfg.gain.get(name, 1.0)
         # equal-power crossfades at both ends of the track
         tt = (a - t0) + np.arange(len(x)) / SR
         g = np.ones(len(x), np.float32)

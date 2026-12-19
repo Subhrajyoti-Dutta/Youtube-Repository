@@ -176,7 +176,7 @@ def main(path: str, quality: str = "draft") -> bool:
         rep.append("- none")
 
     # 1b'. Overlaps: text on text, or an arrow through a label (logged by the scenes).
-    rep += ["", "## Overlapping text", ""]
+    rep += ["", "## Overlapping or cut-off text", ""]
     n_ov = 0
     for s in tl["scenes"]:
         lg = logs.get(s["id"])

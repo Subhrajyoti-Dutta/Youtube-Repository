@@ -8,6 +8,8 @@ zeros) and data/music.json (math/08_music.py: long-range waves, the steps).
 
 Scenes and the states they hand on:
   ch6_formula     -> wave_stage()     keyboard, axes, the cleaner staircase
+  ch6_chord       -> clear screen     smooth waves make a sharp step
+  ch6_wave_origin -> wave_stage()     where each wave comes from: c * sqrt(x) * cos(...)
   ch6_start       -> wave_plot(0)     plus the smooth line (no zeros)
   ch6_first_wave  -> wave_plot(1)     plus the first zero's wave in the lane
   ch6_more_waves  -> wave_plot(100)
@@ -16,7 +18,7 @@ Scenes and the states they hand on:
   ch6_equivalence -> two_sides()      the map | counting, and the bridge
 """
 import numpy as np
-from manim import (DOWN, LEFT, PI, RIGHT, UL, UP, ArcBetweenPoints, Arrow, Axes, Circle, Create,
+from manim import (DL, DR, DOWN, Brace, TransformMatchingShapes, config, LEFT, PI, RIGHT, UL, UP, ArcBetweenPoints, Arrow, Axes, Circle, Create,
                    DashedVMobject, DoubleArrow, FadeIn, FadeOut, GrowArrow, Indicate, LaggedStart,
                    Line, MathTex, Polygon, ReplacementTransform, Text, Transform, VGroup, VMobject,
                    TransformFromCopy, ValueTracker, always_redraw, smooth)
@@ -239,6 +241,9 @@ class Ch6Formula(Ch6Scene):
         head2 = headline("A Cleaner Version: Same Steps, New Heights", size=34)
         self.at("different", *swap(head, head2), run_time=0.8)
         self.play(Transform(pi, psi), run_time=1.8)
+        # What the new heights are (owner, 2026-12-19): a quiet note, no new words.
+        note = step_note()
+        self.play(FadeIn(note), run_time=min(0.8, max(0.3, self.cue("primes") - self.now - 0.1)))
         self.fill("primes", pi, color=theme.PRIME, scale=1.0)
         # "...but the steps are still at the primes,"
         self.at("primes", LaggedStart(*[FadeIn(t) for t in ticks], lag_ratio=0.15), run_time=1.6)
@@ -252,12 +257,21 @@ class Ch6Formula(Ch6Scene):
             r[1].next_to(r[0], UL, buff=0.02)
             rings.add(r)
             self.at(cue, Create(r[0]), FadeIn(r[1]), run_time=0.5)
-        self.play(Indicate(rings, color=theme.HIGHLIGHT, scale_factor=1.15),
+        self.play(Indicate(rings, color=theme.HIGHLIGHT, scale_factor=1.15), FadeOut(note),
                   run_time=max(0.3, self.remaining() - 0.05))
         self.remove(pi)
         self.add(psi)
         self.record_anchor("wave_stage", wave_stage(), "end")
         self.finish()
+
+
+def step_note():
+    """Small print for the cleaner staircase: what each step adds."""
+    t = MathTex(r"\text{each step at } p,\ p^2,\ p^3,\ \dots \text{ rises by } \ln p"
+                r"\qquad \text{(so 4 and 8 add } \ln 2\text{, and 9 adds } \ln 3\text{)}",
+                font_size=24, color=theme.MUTED)
+    t.to_corner(DL, buff=0.35).set_y(theme.SAFE_BOTTOM + 0.05 + t.height / 2)
+    return t
 
 
 def formula_extras(ax):
@@ -368,8 +382,129 @@ class Ch6Chord(Ch6Scene):
         h3 = headline("Each Zero Gives One Wave", size=34)
         self.at("each", *swap(h2, h3), run_time=0.8)
         self.fill("together", live, notes, color=theme.TEXT)
-        self.at("together", FadeOut(VGroup(live, notes, axes)), FadeOut(h3), run_time=0.8)
-        self.play(FadeIn(stage), run_time=max(0.3, self.remaining() - 0.05))
+        # Ends on a clear screen: ch6_wave_origin follows (owner, 2026-12-19).
+        self.at("together", FadeOut(VGroup(live, notes, axes)), FadeOut(h3),
+                run_time=max(0.8, self.timeline["duration"] - self.cue("together") - 0.1))
+        self.record_anchor("clear", VGroup(), "end")
+        self.finish()
+
+
+# --- ch6_wave_origin: where each wave comes from (owner, 2026-12-19) ---------------------
+# Elegant, not derived: x^rho/rho -> pair with the mirror -> c * sqrt(x) * cos(...).
+# The small print bottom-left says exactly what math/03_waves.py computes.
+OG = W["origin"]
+OG_X, OG_Y = np.array(OG["x"], float), np.array(OG["wave"], float)
+OG_C, OG_W, OG_H = np.array([0.3, -0.95, 0]), 11.0, 0.68   # plot centre, width, units per wave unit
+F_Y = 1.75                                                   # the formula line
+
+
+def og_point(x, y):
+    return OG_C + np.array([(x - 1) / (OG_X[-1] - 1) * OG_W - OG_W / 2, y * OG_H, 0])
+
+
+def og_curve(ys, color, width=3.0):
+    m = VMobject(stroke_color=color, stroke_width=width)
+    m.set_points_as_corners([og_point(x, y) for x, y in zip(OG_X, ys)])
+    return m
+
+
+def og_plot():
+    base = Line(og_point(1, 0), og_point(OG_X[-1], 0), color=theme.MUTED, stroke_width=theme.THIN_STROKE)
+    env = np.sqrt(OG_X) * OG["envelope_k"]
+    band = VGroup(*[DashedVMobject(og_curve(s * env, theme.CRITICAL_LINE, 2.0), num_dashes=60) for s in (1, -1)])
+    return base, band, og_curve(OG_Y, WAVE)
+
+
+def og_bracket(x0, x1, y):
+    a, b = og_point(x0, y), og_point(x1, y)
+    t = UP * 0.07
+    return VGroup(Line(a, b, color=theme.TEXT, stroke_width=2), Line(a - t, a + t, color=theme.TEXT, stroke_width=2),
+                  Line(b - t, b + t, color=theme.TEXT, stroke_width=2))
+
+
+def origin_notes():
+    n1 = MathTex(r"c_\rho = -\frac{2}{|\rho|} \approx -\frac{2}{\gamma}, \quad"
+                 r"\varphi_\rho = \arg\rho \ (\approx 88^\circ \text{ for the first zero}),"
+                 r"\quad \rho = \tfrac12 + i\gamma \text{ and its mirror combined}",
+                 font_size=22, color=theme.MUTED)
+    n2 = MathTex(r"\text{exact: } \psi(x) = x - \sum_\rho \frac{x^\rho}{\rho} - \ln 2\pi"
+                 r" - \tfrac12 \ln\left(1 - x^{-2}\right)", font_size=22, color=theme.MUTED)
+    g = VGroup(n1, n2).arrange(DOWN, aligned_edge=LEFT, buff=0.1)
+    g.to_corner(DL, buff=0.35).set_y(theme.SAFE_BOTTOM + 0.05 + g.height / 2)
+    return g
+
+
+def part2_note():
+    t = VGroup(*[Text(s, font_size=18, color=theme.MUTED) for s in
+                 ("Where does this come from?", "Want a Part 2 on it?", "Tell me in the comments.")])
+    t.arrange(DOWN, aligned_edge=RIGHT, buff=0.08)
+    return t.to_corner(UP + RIGHT, buff=0.4)
+
+
+class Ch6WaveOrigin(Ch6Scene):
+    scene_id = "ch6_wave_origin"
+
+    def construct(self):
+        self.record_anchor("clear", VGroup(), "start")
+        head = headline("Where Each Wave Comes From", size=34)
+        self.play(FadeIn(head, shift=DOWN * 0.1), run_time=0.8)
+        # "Riemann's formula hands every zero one simple term: x to the power rho, over rho."
+        f1 = MathTex(r"-\,\frac{x^{\rho}}{\rho}", font_size=60, color=theme.TEXT).move_to([0, F_Y, 0])
+        p2 = part2_note()   # stays, top right, for the whole beat
+        self.fill("term", head, color=theme.TEXT, scale=1.0)
+        self.at("term", FadeIn(f1, shift=UP * 0.1), run_time=0.9)
+        self.play(FadeIn(p2), run_time=0.8)
+        self.fill("pair", f1, color=theme.ZERO, scale=1.0)
+        # "Pair a zero with its mirror image, and the two terms combine..."
+        f2 = MathTex(r"-\left(\frac{x^{\rho}}{\rho} + \frac{x^{\bar\rho}}{\bar\rho}\right)",
+                     font_size=60, color=theme.TEXT).move_to([0, F_Y, 0])
+        self.at("pair", TransformMatchingShapes(f1, f2), run_time=1.2)
+        self.fill("wave", f2, color=theme.TEXT, scale=1.0)
+        # "...into a real wave, with three parts."
+        f3 = MathTex(r"c_\rho", r"\,\cdot\,", r"\sqrt{x}", r"\,\cdot\,", r"\cos(\gamma \ln x - \varphi_\rho)",
+                     font_size=60, color=theme.TEXT).move_to([0, F_Y, 0])
+        notes = origin_notes()
+        base, band, wv = og_plot()
+        self.at("wave", TransformMatchingShapes(f2, f3), run_time=1.2)
+        self.play(FadeIn(notes), FadeIn(base), Create(wv), run_time=max(0.5, min(1.6, self.cue("size") - self.now - 0.05)))
+        # "A fixed number for each zero, which sets its size."
+        def label(i, *lines, color):
+            br = Brace(f3[i], DOWN, buff=0.08, color=color)
+            t = VGroup(*lines).arrange(DOWN, buff=0.06).next_to(br, DOWN, buff=0.08)
+            return br, t
+        br1, l1 = label(0, Text("fixed size", font_size=20, color=theme.HIGHLIGHT),
+                        Text("for each zero", font_size=20, color=theme.HIGHLIGHT), color=theme.HIGHLIGHT)
+        self.at("size", f3[0].animate.set_color(theme.HIGHLIGHT), Create(br1), FadeIn(l1), run_time=0.9)
+        self.fill("sqrt", f3[0], color=theme.HIGHLIGHT, scale=1.0)
+        # "The square root of x, so the wave slowly grows. That one half is the center line again."
+        half = MathTex(r"x^{1/2}", font_size=26, color=theme.CRITICAL_LINE)
+        br2, l2 = label(2, Text("slow growth", font_size=20, color=theme.CRITICAL_LINE), half, color=theme.CRITICAL_LINE)
+        self.at("sqrt", f3[2].animate.set_color(theme.CRITICAL_LINE), Create(br2), FadeIn(l2), Create(band),
+                run_time=1.0)
+        self.fill("half", f3[2], band, color=theme.CRITICAL_LINE, scale=1.0)
+        self.at("half", Indicate(half, color=theme.TEXT, scale_factor=1.0), run_time=0.9)
+        self.fill("cosine", band, color=theme.CRITICAL_LINE, scale=1.0)
+        # "And a cosine, whose speed is set by the zero's height."
+        br3, l3 = label(4, Text("the wiggle: its speed is", font_size=20, color=WAVE),
+                        MathTex(r"\gamma = \text{the zero's height}", font_size=24, color=WAVE), color=WAVE)
+        self.at("cosine", f3[4].animate.set_color(WAVE), Create(br3), FadeIn(l3),
+                Indicate(wv, color=theme.TEXT, scale_factor=1.0), run_time=1.0)
+        self.fill("slow", wv, color=WAVE, scale=1.0)
+        # "The logarithm of x grows slowly, so the wiggles slowly stretch out as we go."
+        pk = OG["peaks"]
+        ytop = OG["envelope_k"] * np.sqrt(60) + 0.15
+        b_early = og_bracket(pk[3], pk[4], ytop * 0.55)
+        b_late = og_bracket(pk[7], pk[8], ytop)
+        st = Text("the wiggles slowly stretch out", font_size=20, color=theme.TEXT)
+        st.next_to(og_point((pk[4] + pk[7]) / 2, ytop), UP, buff=0.05)
+        self.at("slow", Indicate(f3[4], color=theme.TEXT, scale_factor=1.0), Create(b_early), run_time=1.0)
+        self.fill("stretch", b_early, color=theme.TEXT, scale=1.0)
+        self.at("stretch", Create(b_late), FadeIn(st), run_time=1.0)
+        self.play(Indicate(VGroup(b_early, b_late), color=WAVE, scale_factor=1.0),
+                  run_time=max(0.3, min(1.4, self.remaining() - 1.3)))
+        # Hand over to the staircase stage of ch6_start.
+        self.play(FadeOut(VGroup(head, f3, br1, l1, br2, l2, br3, l3, notes, p2, base, band, wv, b_early, b_late, st)),
+                  FadeIn(wave_stage()), run_time=max(0.4, self.remaining() - 0.05))
         self.record_anchor("wave_stage", wave_stage(), "end")
         self.finish()
 
@@ -653,8 +788,9 @@ class Ch6Loudness(Ch6Scene):
         gy = ks[0].get_y()
         ghost = Circle(radius=0.09, color=theme.ZERO, stroke_width=3).move_to([KEY_X + 0.2 * KEY_W * 1.0, gy, 0])
         ghost.move_to([KEY_X + (MU["rogue_beta"] - 0.5) * KEY_W, gy, 0])
-        badge = Text("HYPOTHETICAL", font_size=18, color=theme.HIGHLIGHT).next_to(ghost, DOWN, buff=0.2)
-        badge.set_x(KEY_X)
+        badge = Text("HYPOTHETICAL", font_size=15, color=theme.HIGHLIGHT).next_to(ghost, DOWN, buff=0.2)
+        # Centred under the strip, but never past the left edge (owner: it was cut off).
+        badge.set_x(max(KEY_X, -config.frame_width / 2 + 0.35 + badge.width / 2))
         self.at("rogue", FadeOut(cl), FadeIn(ghost), FadeIn(badge), run_time=0.8)
         self.play(Indicate(ghost, color=theme.ZERO, scale_factor=1.8), run_time=1.0)
         self.fill("faster", ghost, badge, color=theme.HIGHLIGHT, scale=1.15)
