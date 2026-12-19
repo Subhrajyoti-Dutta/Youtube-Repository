@@ -1,4 +1,6 @@
-from manim import UP, FadeIn, Indicate
+from manim import UP, FadeIn
+
+from mathvid.emphasis import Indicate  # calm: colour only, no zoom
 
 from anchors import prime_row
 from mathvid.synced import SyncedScene

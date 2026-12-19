@@ -1,0 +1,44 @@
+# How the narrator should SAY people's names. Shared by every video.
+#
+# Only the text sent to the TTS engine changes: narration.md, subtitles and
+# on-screen text keep the true spelling. Keys are names as written (case and
+# accents do not matter); a key with several words replaces that whole phrase,
+# word for word, so the respelling must have the same number of words.
+# Possessives work too: "Gauss's" is said as "Gowss's".
+#
+# Each respelling was scored against a native German/French/Russian voice
+# saying the name (mathvid/pronounce_check.py) and the best one kept. Names the
+# English voice already says correctly as spelled are listed as "=" so we know
+# they were checked. Edit here, then run `python -m mathvid narrate <video>`.
+
+[names]
+Riemann = "Reemahn"            # REE-mahn
+Bernhard = "Bairnhart"         # BAIRN-hart
+Gauss = "Gowss"                # GOWSS
+"Carl Friedrich" = "Carl Freedrick"
+Euler = "Oiler"                # OY-ler
+Leonhard = "Layonhart"         # LAY-on-hart
+Jacques = "="                  # ZHAHK (already right as spelled)
+Hadamard = "Ah-dah-mar"        # ah-dah-MAR
+"Charles de la Vallée Poussin" = "Sharl duh lah Vahlay Poossan"
+"de la Vallée Poussin" = "duh lah Vahlay Poossan"
+Hardy = "="                    # English name
+Littlewood = "="               # English name
+Oresme = "Oh-rem"              # oh-REM
+Legendre = "Luh-zhahn-druh"    # luh-ZHAHN-druh
+Chebyshev = "Chebbyshoff"      # cheb-ih-SHOFF
+Lebesgue = "Luh-beg"           # luh-BEG
+rho = "roe"                    # the Greek letter (ch6)
+Dirichlet = "Deereeshlay"      # dee-ree-SHLAY: soft ch (owner, 2026-12-18: not the hard "KLAY")
+Lagrange = "Lagrahnzh"         # la-GRAHNZH
+Fourier = "Fooryay"            # FOO-ree-ay
+Cauchy = "Koshee"              # koh-SHEE
+"Alpöge" = "Al-poh-geh"          # al-POH-geh
+Dedekind = "Daydekint"         # DAY-deh-kint
+"L-functions" = "L functions"
+
+# Short breaths the voice needs where the writing has no comma (spoken only;
+# subtitles keep the written text). Owner, 2026-12-18: "and of" ran together
+# into one word in "...the Riemann hypothesis and of its cousin...".
+[breaths]
+"and of" = "and, of"

@@ -1,0 +1,2212 @@
+1
+00:00:00,400 --> 00:00:02,020
+Here are the prime numbers.
+
+2
+00:00:02,070 --> 00:00:07,065
+Two, three, five, seven, eleven, thirteen.
+
+3
+00:00:07,115 --> 00:00:09,287
+Numbers that can’t be split into smaller
+
+4
+00:00:09,337 --> 00:00:11,705
+whole numbers multiplied together.
+
+5
+00:00:11,755 --> 00:00:14,093
+Every other whole number is built out of them,
+
+6
+00:00:14,143 --> 00:00:17,185
+the way molecules are built out of atoms.
+
+7
+00:00:17,235 --> 00:00:18,390
+They look simple.
+
+8
+00:00:18,440 --> 00:00:21,734
+And yet, if I ask you a very innocent question,
+
+9
+00:00:21,784 --> 00:00:23,183
+where is the next one,
+
+10
+00:00:23,233 --> 00:00:25,895
+nobody on Earth can give you a neat rule.
+
+11
+00:00:25,945 --> 00:00:28,312
+They seem to pop up wherever they like.
+
+12
+00:00:29,051 --> 00:00:30,528
+In 1859,
+
+13
+00:00:30,578 --> 00:00:33,412
+a German mathematician named Bernhard Riemann wrote
+
+14
+00:00:33,462 --> 00:00:36,435
+an eight page paper about counting primes.
+
+15
+00:00:36,485 --> 00:00:39,205
+Buried in the middle of it was a single sentence.
+
+16
+00:00:39,255 --> 00:00:42,488
+He said a certain statement was “very likely” true,
+
+17
+00:00:42,538 --> 00:00:44,306
+and that he had set it aside after
+
+18
+00:00:44,356 --> 00:00:46,945
+a few quick attempts to prove it.
+
+19
+00:00:46,995 --> 00:00:49,019
+For more than a hundred and sixty years,
+
+20
+00:00:49,069 --> 00:00:50,819
+nobody could prove it.
+
+21
+00:00:53,290 --> 00:00:55,875
+It is called the Riemann hypothesis.
+
+22
+00:00:55,925 --> 00:00:58,798
+There is a one million dollar prize for solving it,
+
+23
+00:00:58,848 --> 00:01:01,341
+and many mathematicians consider it the most
+
+24
+00:01:01,391 --> 00:01:04,635
+important open problem in all of mathematics.
+
+25
+00:01:04,685 --> 00:01:07,005
+Until, maybe, now.
+
+26
+00:01:07,055 --> 00:01:08,152
+Stay to the end,
+
+27
+00:01:08,202 --> 00:01:10,138
+and I’ll tell you what happened in 2026.
+
+28
+00:01:11,967 --> 00:01:14,132
+Here is what I find wonderful about it.
+
+29
+00:01:14,182 --> 00:01:16,567
+Underneath all the scary vocabulary,
+
+30
+00:01:16,617 --> 00:01:19,195
+the Riemann hypothesis is a statement about
+
+31
+00:01:19,245 --> 00:01:21,987
+how evenly the primes are spread out.
+
+32
+00:01:22,037 --> 00:01:25,018
+It says that the primes, as wild as they look,
+
+33
+00:01:25,068 --> 00:01:26,987
+are hiding a kind of music.
+
+34
+00:01:27,037 --> 00:01:28,598
+And by the end of this video,
+
+35
+00:01:28,648 --> 00:01:30,729
+you will be able to see that music,
+
+36
+00:01:30,779 --> 00:01:34,138
+and understand exactly what the hypothesis claims,
+
+37
+00:01:34,188 --> 00:01:37,552
+without needing anything beyond school math.
+
+38
+00:01:37,602 --> 00:01:40,587
+Let’s start the way mathematicians always start.
+
+39
+00:01:40,637 --> 00:01:41,797
+By counting.
+
+40
+00:01:47,200 --> 00:01:49,660
+Let’s walk along the number line and keep a running
+
+41
+00:01:49,710 --> 00:01:52,350
+count of how many primes we have passed.
+
+42
+00:01:52,400 --> 00:01:54,355
+At one, we’ve seen none.
+
+43
+00:01:54,405 --> 00:01:57,055
+At two, our count steps up to one.
+
+44
+00:01:57,105 --> 00:01:58,830
+At three, two.
+
+45
+00:01:58,880 --> 00:02:01,950
+Four is not prime, so the count stays flat.
+
+46
+00:02:02,000 --> 00:02:04,165
+Five, three primes.
+
+47
+00:02:04,215 --> 00:02:05,462
+Seven, four.
+
+48
+00:02:06,160 --> 00:02:08,091
+If we draw this count as we walk,
+
+49
+00:02:08,141 --> 00:02:09,715
+we get a staircase.
+
+50
+00:02:09,765 --> 00:02:11,695
+Every prime is a step up.
+
+51
+00:02:11,745 --> 00:02:14,637
+Mathematicians call this staircase pi of x,
+
+52
+00:02:14,687 --> 00:02:16,935
+the number of primes up to x.
+
+53
+00:02:16,985 --> 00:02:18,600
+Don’t worry about the name.
+
+54
+00:02:18,650 --> 00:02:20,738
+Just picture the staircase.
+
+55
+00:02:21,433 --> 00:02:24,413
+Up close, the staircase is a mess.
+
+56
+00:02:24,463 --> 00:02:27,170
+Sometimes two steps come right after each other,
+
+57
+00:02:27,220 --> 00:02:29,213
+like eleven and thirteen.
+
+58
+00:02:29,263 --> 00:02:30,938
+Sometimes there is a long flat
+
+59
+00:02:30,988 --> 00:02:33,168
+stretch with no primes at all.
+
+60
+00:02:33,218 --> 00:02:34,614
+Between eight hundred and eighty
+
+61
+00:02:34,664 --> 00:02:36,944
+seven and nine hundred and seven,
+
+62
+00:02:36,994 --> 00:02:40,193
+there are nineteen numbers in a row with no prime.
+
+63
+00:02:40,678 --> 00:02:43,768
+Before we go on, here’s a question for you.
+
+64
+00:02:43,818 --> 00:02:45,782
+If you walk further and further out,
+
+65
+00:02:45,832 --> 00:02:48,258
+do you think the primes keep coming forever?
+
+66
+00:02:48,308 --> 00:02:50,340
+Or do they eventually run out?
+
+67
+00:02:51,433 --> 00:02:52,753
+They never run out.
+
+68
+00:02:52,803 --> 00:02:54,194
+This one is a theorem,
+
+69
+00:02:54,244 --> 00:02:56,694
+proved more than two thousand years ago,
+
+70
+00:02:56,744 --> 00:02:59,183
+and the idea fits in one breath.
+
+71
+00:02:59,233 --> 00:03:02,565
+Take any list of primes, multiply them all together,
+
+72
+00:03:02,615 --> 00:03:03,708
+and add one.
+
+73
+00:03:03,758 --> 00:03:05,874
+That new number leaves a remainder of one when
+
+74
+00:03:05,924 --> 00:03:08,629
+you divide it by any prime on your list,
+
+75
+00:03:08,679 --> 00:03:11,144
+so its prime building blocks must be primes
+
+76
+00:03:11,194 --> 00:03:13,068
+that were missing from the list.
+
+77
+00:03:13,118 --> 00:03:15,301
+No list can ever be complete.
+
+78
+00:03:15,967 --> 00:03:18,137
+So the staircase climbs forever.
+
+79
+00:03:18,187 --> 00:03:19,507
+Now let’s zoom out.
+
+80
+00:03:19,557 --> 00:03:22,892
+Up to one hundred, there are twenty five primes.
+
+81
+00:03:22,942 --> 00:03:26,202
+Up to a thousand, one hundred and sixty eight.
+
+82
+00:03:26,252 --> 00:03:28,822
+Up to a million, seventy eight thousand,
+
+83
+00:03:28,872 --> 00:03:30,864
+four hundred and ninety eight.
+
+84
+00:03:31,337 --> 00:03:34,497
+And as we zoom out, something surprising happens.
+
+85
+00:03:34,547 --> 00:03:37,207
+The messy staircase starts to look smooth.
+
+86
+00:03:37,257 --> 00:03:39,410
+Like a coastline seen from an airplane,
+
+87
+00:03:39,460 --> 00:03:42,732
+the jagged details blur into a gentle curve.
+
+88
+00:03:42,782 --> 00:03:45,304
+It keeps rising, but it bends a little,
+
+89
+00:03:45,354 --> 00:03:48,113
+rising a bit more slowly as we go.
+
+90
+00:03:48,833 --> 00:03:50,903
+So now we have two questions.
+
+91
+00:03:50,953 --> 00:03:52,618
+What is that smooth curve?
+
+92
+00:03:52,668 --> 00:03:55,478
+And how far does the real staircase stray from it?
+
+93
+00:03:55,528 --> 00:03:57,132
+The first question was answered
+
+94
+00:03:57,182 --> 00:03:59,078
+more than a century ago.
+
+95
+00:03:59,128 --> 00:04:02,476
+The second question is the Riemann hypothesis.
+
+96
+00:04:07,867 --> 00:04:10,110
+Around the year 1792,
+
+97
+00:04:10,160 --> 00:04:13,022
+a teenager named Carl Friedrich Gauss was doing
+
+98
+00:04:13,072 --> 00:04:15,672
+something that sounds incredibly boring.
+
+99
+00:04:15,722 --> 00:04:17,103
+He was counting primes,
+
+100
+00:04:17,153 --> 00:04:20,753
+in blocks of a thousand numbers at a time, by hand,
+
+101
+00:04:20,803 --> 00:04:22,022
+from tables.
+
+102
+00:04:22,072 --> 00:04:23,691
+He noticed a pattern.
+
+103
+00:04:24,367 --> 00:04:25,402
+Near one thousand,
+
+104
+00:04:25,452 --> 00:04:27,902
+about one in seven numbers is prime.
+
+105
+00:04:27,952 --> 00:04:30,547
+Near a million, about one in fourteen.
+
+106
+00:04:30,597 --> 00:04:33,582
+Near a billion, about one in twenty one.
+
+107
+00:04:33,632 --> 00:04:35,207
+Look at those numbers.
+
+108
+00:04:35,257 --> 00:04:37,997
+Seven, fourteen, twenty one.
+
+109
+00:04:38,047 --> 00:04:41,227
+Every time we multiply our position by a thousand,
+
+110
+00:04:41,277 --> 00:04:42,502
+we add seven.
+
+111
+00:04:42,552 --> 00:04:44,155
+Before I tell you what that means,
+
+112
+00:04:44,205 --> 00:04:47,007
+can you guess what the gap will be near a trillion?
+
+113
+00:04:48,400 --> 00:04:50,200
+It’s about one in twenty eight.
+
+114
+00:04:50,250 --> 00:04:51,698
+The primes are thinning out,
+
+115
+00:04:51,748 --> 00:04:54,375
+but in a very gentle and orderly way.
+
+116
+00:04:54,425 --> 00:04:57,127
+Every time a number gets three digits longer,
+
+117
+00:04:57,177 --> 00:04:59,540
+primes become a fixed amount rarer.
+
+118
+00:04:59,590 --> 00:05:01,151
+The chance that a number is prime
+
+119
+00:05:01,201 --> 00:05:04,090
+depends on how many digits it has.
+
+120
+00:05:04,140 --> 00:05:05,389
+There is a function that does
+
+121
+00:05:05,439 --> 00:05:07,406
+exactly this kind of thing:
+
+122
+00:05:07,456 --> 00:05:08,715
+the logarithm.
+
+123
+00:05:08,765 --> 00:05:12,335
+Roughly, it measures how many digits a number has.
+
+124
+00:05:12,385 --> 00:05:14,434
+Gauss guessed that near a number x,
+
+125
+00:05:14,484 --> 00:05:16,436
+the chance of landing on a prime is
+
+126
+00:05:16,486 --> 00:05:19,118
+about one over the logarithm of x.
+
+127
+00:05:19,800 --> 00:05:21,345
+Let’s check his guess.
+
+128
+00:05:21,395 --> 00:05:23,415
+Here is the actual fraction of primes
+
+129
+00:05:23,465 --> 00:05:24,878
+near each of these numbers,
+
+130
+00:05:24,928 --> 00:05:26,625
+measured by computer.
+
+131
+00:05:26,675 --> 00:05:29,170
+And here is Gauss’s one over logarithm.
+
+132
+00:05:29,220 --> 00:05:31,147
+They match remarkably well.
+
+133
+00:05:31,833 --> 00:05:32,296
+Now,
+
+134
+00:05:32,346 --> 00:05:34,810
+if you know the chance of a prime at every point,
+
+135
+00:05:34,860 --> 00:05:37,908
+you can estimate how many primes there are up to x.
+
+136
+00:05:37,958 --> 00:05:39,065
+You add up all those little
+
+137
+00:05:39,115 --> 00:05:41,198
+chances as you walk along.
+
+138
+00:05:41,248 --> 00:05:43,733
+Picture the area under this thinning curve.
+
+139
+00:05:43,783 --> 00:05:47,063
+That area is Gauss’s estimate for the staircase.
+
+140
+00:05:47,113 --> 00:05:49,697
+It has a name, the logarithmic integral,
+
+141
+00:05:49,747 --> 00:05:52,549
+but you can just think of it as Gauss’s curve.
+
+142
+00:05:53,267 --> 00:05:56,542
+Let’s put Gauss’s curve next to the real staircase.
+
+143
+00:05:56,592 --> 00:05:57,485
+Up to a million,
+
+144
+00:05:57,535 --> 00:06:00,255
+the staircase counts seventy eight thousand,
+
+145
+00:06:00,305 --> 00:06:02,627
+four hundred and ninety eight primes.
+
+146
+00:06:02,677 --> 00:06:05,815
+Gauss’s curve predicts about seventy eight thousand,
+
+147
+00:06:05,865 --> 00:06:07,782
+six hundred and twenty eight.
+
+148
+00:06:07,832 --> 00:06:09,862
+It’s off by about one hundred and thirty,
+
+149
+00:06:09,912 --> 00:06:12,117
+out of nearly eighty thousand.
+
+150
+00:06:12,587 --> 00:06:13,954
+Up to a hundred million,
+
+151
+00:06:14,004 --> 00:06:16,596
+it’s off by about seven hundred and fifty,
+
+152
+00:06:16,646 --> 00:06:18,567
+out of almost six million.
+
+153
+00:06:19,233 --> 00:06:22,498
+For a hundred years, this was only an observation.
+
+154
+00:06:22,548 --> 00:06:26,397
+Then, in 1896, two mathematicians,
+
+155
+00:06:26,447 --> 00:06:29,578
+Jacques Hadamard and Charles de la Vallée Poussin,
+
+156
+00:06:29,628 --> 00:06:32,238
+independently proved that Gauss was right.
+
+157
+00:06:32,288 --> 00:06:33,471
+As you go further out,
+
+158
+00:06:33,521 --> 00:06:35,204
+the percentage error of Gauss’s
+
+159
+00:06:35,254 --> 00:06:37,473
+curve shrinks towards zero.
+
+160
+00:06:37,523 --> 00:06:38,872
+This is a theorem now,
+
+161
+00:06:38,922 --> 00:06:41,155
+called the prime number theorem.
+
+162
+00:06:41,643 --> 00:06:43,843
+And here is a twist we’ll come back to.
+
+163
+00:06:43,893 --> 00:06:45,767
+Both proofs relied on the ideas
+
+164
+00:06:45,817 --> 00:06:47,578
+from Riemann’s paper.
+
+165
+00:06:47,628 --> 00:06:49,019
+But right in percentage terms
+
+166
+00:06:49,069 --> 00:06:51,508
+can still mean wrong by a lot.
+
+167
+00:06:51,558 --> 00:06:54,319
+So how wrong is the guess, really?
+
+168
+00:06:59,700 --> 00:07:02,990
+So Gauss’s curve is right in percentage terms.
+
+169
+00:07:03,040 --> 00:07:05,105
+But mathematicians want more.
+
+170
+00:07:05,155 --> 00:07:07,850
+They want to know the size of the mistake itself.
+
+171
+00:07:07,900 --> 00:07:09,598
+Let’s take the real staircase,
+
+172
+00:07:09,648 --> 00:07:11,445
+subtract Gauss’s curve,
+
+173
+00:07:11,495 --> 00:07:13,490
+and look only at what’s left over.
+
+174
+00:07:13,540 --> 00:07:15,514
+That leftover is the error.
+
+175
+00:07:16,200 --> 00:07:17,185
+Here it is.
+
+176
+00:07:17,235 --> 00:07:18,320
+It wiggles.
+
+177
+00:07:18,370 --> 00:07:21,885
+It’s not tiny, and it grows as we go further out.
+
+178
+00:07:21,935 --> 00:07:23,845
+But how fast does it grow?
+
+179
+00:07:23,895 --> 00:07:25,785
+That’s the real question.
+
+180
+00:07:25,835 --> 00:07:28,632
+To get a feeling for what “small” should mean here,
+
+181
+00:07:28,682 --> 00:07:29,783
+let me show you something that
+
+182
+00:07:29,833 --> 00:07:32,123
+has nothing to do with primes.
+
+183
+00:07:32,800 --> 00:07:33,950
+Flip a coin.
+
+184
+00:07:34,000 --> 00:07:36,140
+Heads, take a step to the right.
+
+185
+00:07:36,190 --> 00:07:38,285
+Tails, a step to the left.
+
+186
+00:07:38,335 --> 00:07:41,754
+After a hundred flips, where do you expect to be?
+
+187
+00:07:42,230 --> 00:07:42,908
+Typically,
+
+188
+00:07:42,958 --> 00:07:44,275
+you’ll end up around ten steps
+
+189
+00:07:44,325 --> 00:07:45,705
+from where you started.
+
+190
+00:07:45,755 --> 00:07:47,231
+After ten thousand flips,
+
+191
+00:07:47,281 --> 00:07:49,185
+around a hundred steps away.
+
+192
+00:07:49,235 --> 00:07:52,585
+After a million flips, around a thousand.
+
+193
+00:07:52,635 --> 00:07:54,060
+Do you see the pattern?
+
+194
+00:07:54,110 --> 00:07:55,904
+The typical distance is the square
+
+195
+00:07:55,954 --> 00:07:57,960
+root of the number of flips.
+
+196
+00:07:58,010 --> 00:08:00,452
+Pure randomness, with no hidden bias,
+
+197
+00:08:00,502 --> 00:08:03,290
+drifts away from the middle like a square root.
+
+198
+00:08:03,340 --> 00:08:04,737
+Not faster.
+
+199
+00:08:05,400 --> 00:08:07,570
+Now here is a remarkable fact.
+
+200
+00:08:07,620 --> 00:08:09,243
+The Riemann hypothesis,
+
+201
+00:08:09,293 --> 00:08:11,473
+the statement worth a million dollars,
+
+202
+00:08:11,523 --> 00:08:13,164
+can be stated like this:
+
+203
+00:08:13,214 --> 00:08:16,515
+the error in Gauss’s guess grows like a square root.
+
+204
+00:08:16,565 --> 00:08:19,206
+More precisely, like the square root of x,
+
+205
+00:08:19,256 --> 00:08:20,795
+times a logarithm.
+
+206
+00:08:20,845 --> 00:08:23,330
+It’s not quite the same as the coin flips,
+
+207
+00:08:23,380 --> 00:08:25,826
+but it’s close enough to keep in mind.
+
+208
+00:08:26,500 --> 00:08:28,230
+Think about what that means.
+
+209
+00:08:28,280 --> 00:08:30,085
+The primes are not random.
+
+210
+00:08:30,135 --> 00:08:32,085
+They are completely determined.
+
+211
+00:08:32,135 --> 00:08:34,316
+Yet the Riemann hypothesis says that they
+
+212
+00:08:34,366 --> 00:08:36,958
+stray from Gauss’s prediction no more than
+
+213
+00:08:37,008 --> 00:08:39,630
+random coin flips stray from the middle.
+
+214
+00:08:39,680 --> 00:08:42,586
+No hidden conspiracy, no secret bias,
+
+215
+00:08:42,636 --> 00:08:44,465
+no surprising clumps.
+
+216
+00:08:44,515 --> 00:08:46,167
+The primes are as evenly spread
+
+217
+00:08:46,217 --> 00:08:48,194
+as they could possibly be.
+
+218
+00:08:48,900 --> 00:08:50,010
+Let’s test it.
+
+219
+00:08:50,060 --> 00:08:51,043
+Here’s the error,
+
+220
+00:08:51,093 --> 00:08:52,180
+and here is the boundary the
+
+221
+00:08:52,230 --> 00:08:54,820
+Riemann hypothesis predicts.
+
+222
+00:08:54,870 --> 00:08:58,060
+Up to a hundred million, the error stays inside.
+
+223
+00:08:58,110 --> 00:09:00,885
+That is numerical evidence, not a proof.
+
+224
+00:09:00,935 --> 00:09:02,326
+Numbers can fool you,
+
+225
+00:09:02,376 --> 00:09:05,125
+and in number theory they famously have.
+
+226
+00:09:05,175 --> 00:09:06,442
+So we need to understand why
+
+227
+00:09:06,492 --> 00:09:08,275
+this boundary should hold.
+
+228
+00:09:08,325 --> 00:09:09,276
+To find out,
+
+229
+00:09:09,326 --> 00:09:11,890
+we need to meet Riemann’s strange function.
+
+230
+00:09:11,940 --> 00:09:12,834
+And to meet it,
+
+231
+00:09:12,884 --> 00:09:15,249
+we need to start with a much older idea,
+
+232
+00:09:15,299 --> 00:09:17,972
+from the mathematician Leonhard Euler.
+
+233
+00:09:23,367 --> 00:09:25,197
+Let’s add up some fractions.
+
+234
+00:09:25,247 --> 00:09:29,502
+One, plus a half, plus a third, plus a quarter,
+
+235
+00:09:29,552 --> 00:09:31,067
+and so on forever.
+
+236
+00:09:31,117 --> 00:09:33,209
+Does this sum settle down to some number,
+
+237
+00:09:33,259 --> 00:09:35,337
+or does it grow forever?
+
+238
+00:09:35,387 --> 00:09:36,877
+It grows forever.
+
+239
+00:09:36,927 --> 00:09:40,247
+It grows very slowly, but it never stops.
+
+240
+00:09:40,297 --> 00:09:42,976
+That fact was known in the Middle Ages.
+
+241
+00:09:43,667 --> 00:09:45,992
+Now let’s square every denominator.
+
+242
+00:09:46,042 --> 00:09:48,919
+One, plus one quarter, plus one ninth,
+
+243
+00:09:48,969 --> 00:09:50,647
+plus one sixteenth.
+
+244
+00:09:50,697 --> 00:09:53,282
+This time, the sum does settle down.
+
+245
+00:09:53,332 --> 00:09:57,027
+It creeps towards about one point six four five.
+
+246
+00:09:57,077 --> 00:10:00,222
+For years, nobody could tell what that number was.
+
+247
+00:10:00,272 --> 00:10:04,192
+Then, in 1734, Euler found it.
+
+248
+00:10:04,242 --> 00:10:07,277
+It’s pi squared, divided by six.
+
+249
+00:10:07,327 --> 00:10:09,735
+Yes, the same pi as in circles,
+
+250
+00:10:09,785 --> 00:10:13,062
+appearing in a sum that has no circles in it at all.
+
+251
+00:10:13,112 --> 00:10:16,232
+That’s a theorem, and it made Euler famous.
+
+252
+00:10:16,900 --> 00:10:18,205
+Here’s an idea.
+
+253
+00:10:18,255 --> 00:10:21,475
+Let’s turn the power into a dial, and call it s.
+
+254
+00:10:21,525 --> 00:10:24,555
+When s is two, we square the denominators.
+
+255
+00:10:24,605 --> 00:10:26,995
+When s is three, we cube them.
+
+256
+00:10:27,045 --> 00:10:28,180
+When s is one,
+
+257
+00:10:28,230 --> 00:10:30,695
+we’re back to the sum that grows forever.
+
+258
+00:10:30,745 --> 00:10:32,987
+For every setting of the dial above one,
+
+259
+00:10:33,037 --> 00:10:35,280
+the sum settles down to some number.
+
+260
+00:10:35,330 --> 00:10:36,233
+This machine,
+
+261
+00:10:36,283 --> 00:10:39,131
+which takes a setting s and gives back the sum,
+
+262
+00:10:39,181 --> 00:10:40,946
+is the zeta function.
+
+263
+00:10:41,633 --> 00:10:43,213
+Now comes the magic.
+
+264
+00:10:43,263 --> 00:10:44,683
+Euler discovered that the zeta
+
+265
+00:10:44,733 --> 00:10:46,387
+function has a second,
+
+266
+00:10:46,437 --> 00:10:48,418
+completely different description,
+
+267
+00:10:48,468 --> 00:10:51,003
+one that only uses primes.
+
+268
+00:10:51,053 --> 00:10:53,046
+Take the first prime, two,
+
+269
+00:10:53,096 --> 00:10:55,363
+and build this little fraction from it.
+
+270
+00:10:55,413 --> 00:10:57,889
+Do the same with three, and with five,
+
+271
+00:10:57,939 --> 00:10:58,968
+and with seven,
+
+272
+00:10:59,018 --> 00:11:01,898
+and multiply all those fractions together.
+
+273
+00:11:01,948 --> 00:11:03,288
+Watch the product.
+
+274
+00:11:03,338 --> 00:11:07,101
+It climbs, and climbs, towards the very same number,
+
+275
+00:11:07,151 --> 00:11:09,214
+pi squared over six.
+
+276
+00:11:09,900 --> 00:11:11,625
+Why on earth would that happen?
+
+277
+00:11:11,675 --> 00:11:12,995
+Here’s the idea.
+
+278
+00:11:13,045 --> 00:11:15,004
+Each of these prime fractions secretly
+
+279
+00:11:15,054 --> 00:11:17,280
+contains a whole sum of its own.
+
+280
+00:11:17,330 --> 00:11:19,156
+When you multiply them all out,
+
+281
+00:11:19,206 --> 00:11:22,537
+every combination of primes appears exactly once,
+
+282
+00:11:22,587 --> 00:11:24,412
+and every whole number is exactly
+
+283
+00:11:24,462 --> 00:11:26,200
+one such combination.
+
+284
+00:11:26,250 --> 00:11:28,137
+That’s just the fact that every number is
+
+285
+00:11:28,187 --> 00:11:31,145
+built out of primes in exactly one way.
+
+286
+00:11:31,195 --> 00:11:32,964
+So the sum over all numbers,
+
+287
+00:11:33,014 --> 00:11:36,654
+and the product over all primes, are the same thing.
+
+288
+00:11:37,367 --> 00:11:38,757
+This is the bridge.
+
+289
+00:11:38,807 --> 00:11:41,107
+On one side, all the whole numbers,
+
+290
+00:11:41,157 --> 00:11:44,597
+which are perfectly regular and easy to understand.
+
+291
+00:11:44,647 --> 00:11:47,927
+On the other side, the primes, which are wild.
+
+292
+00:11:47,977 --> 00:11:50,030
+The zeta function stands in the middle,
+
+293
+00:11:50,080 --> 00:11:52,227
+with one foot on each side.
+
+294
+00:11:52,277 --> 00:11:54,804
+If we understand the zeta function well enough,
+
+295
+00:11:54,854 --> 00:11:57,077
+we learn about the primes.
+
+296
+00:11:57,127 --> 00:11:58,749
+Euler only ever turned the dial
+
+297
+00:11:58,799 --> 00:12:01,002
+to ordinary numbers on a line.
+
+298
+00:12:01,052 --> 00:12:02,712
+Riemann’s big idea was to let
+
+299
+00:12:02,762 --> 00:12:04,868
+the dial go somewhere new.
+
+300
+00:12:10,300 --> 00:12:12,700
+Here is the one new ingredient we need.
+
+301
+00:12:12,750 --> 00:12:15,355
+Normally, numbers live on a line.
+
+302
+00:12:15,405 --> 00:12:16,919
+But by Riemann’s time,
+
+303
+00:12:16,969 --> 00:12:18,652
+mathematicians had learned to use
+
+304
+00:12:18,702 --> 00:12:20,981
+numbers that live on a flat plane,
+
+305
+00:12:21,031 --> 00:12:22,695
+like points on a map.
+
+306
+00:12:22,745 --> 00:12:25,301
+You can go right and left, as usual,
+
+307
+00:12:25,351 --> 00:12:27,660
+but you can also go up and down.
+
+308
+00:12:27,710 --> 00:12:29,825
+These are called complex numbers.
+
+309
+00:12:29,875 --> 00:12:30,895
+For this video,
+
+310
+00:12:30,945 --> 00:12:32,316
+all you need to know is that you can
+
+311
+00:12:32,366 --> 00:12:34,887
+add and multiply points on this map,
+
+312
+00:12:34,937 --> 00:12:37,369
+and everything works out consistently.
+
+313
+00:12:38,100 --> 00:12:39,580
+So Riemann asked:
+
+314
+00:12:39,630 --> 00:12:41,143
+what happens if we set the dial
+
+315
+00:12:41,193 --> 00:12:42,989
+s to a point on the map,
+
+316
+00:12:43,039 --> 00:12:45,385
+instead of a point on the line?
+
+317
+00:12:45,435 --> 00:12:48,325
+Every point we feed in gives back another point.
+
+318
+00:12:48,375 --> 00:12:50,253
+That’s hard to show in one picture,
+
+319
+00:12:50,303 --> 00:12:51,720
+so here’s a trick.
+
+320
+00:12:51,770 --> 00:12:54,255
+We draw a grid of lines on the input map,
+
+321
+00:12:54,305 --> 00:12:56,371
+and let the zeta function carry every
+
+322
+00:12:56,421 --> 00:12:58,730
+line to where its outputs land.
+
+323
+00:12:58,780 --> 00:13:01,241
+The straight grid bends into a new shape,
+
+324
+00:13:01,291 --> 00:13:03,994
+and that shape is the picture of the function.
+
+325
+00:13:04,700 --> 00:13:06,546
+On the right-hand part of the map,
+
+326
+00:13:06,596 --> 00:13:10,082
+the sum settles down, and the grid lands on smooth,
+
+327
+00:13:10,132 --> 00:13:11,555
+calm curves.
+
+328
+00:13:11,605 --> 00:13:13,019
+But as we move left towards the
+
+329
+00:13:13,069 --> 00:13:14,767
+vertical line through one,
+
+330
+00:13:14,817 --> 00:13:18,460
+the sum stops settling down, and the lines fly off.
+
+331
+00:13:18,510 --> 00:13:22,060
+Past that line, Euler’s sum simply doesn’t work.
+
+332
+00:13:22,110 --> 00:13:23,971
+It’s like the map runs out.
+
+333
+00:13:24,667 --> 00:13:25,768
+But here is something special
+
+334
+00:13:25,818 --> 00:13:27,777
+about functions like this one.
+
+335
+00:13:27,827 --> 00:13:29,393
+Their picture is so rigid that if
+
+336
+00:13:29,443 --> 00:13:31,325
+you know it on any small region,
+
+337
+00:13:31,375 --> 00:13:34,142
+there is only one smooth way to continue it.
+
+338
+00:13:34,192 --> 00:13:37,467
+Mathematicians call this analytic continuation.
+
+339
+00:13:37,517 --> 00:13:40,392
+It’s a bit like seeing part of a perfect circle.
+
+340
+00:13:40,442 --> 00:13:43,437
+You know exactly where the rest of it goes.
+
+341
+00:13:43,487 --> 00:13:46,167
+Riemann found that unique continuation.
+
+342
+00:13:46,217 --> 00:13:49,019
+The lines carry on smoothly past the wall,
+
+343
+00:13:49,069 --> 00:13:52,115
+and the zeta function is defined on the whole map,
+
+344
+00:13:52,165 --> 00:13:54,332
+except for one single point.
+
+345
+00:13:54,382 --> 00:13:57,647
+The new part is not given by Euler’s sum anymore.
+
+346
+00:13:57,697 --> 00:14:00,338
+The real proof needs careful mathematics,
+
+347
+00:14:00,388 --> 00:14:02,522
+but the result is a theorem.
+
+348
+00:14:03,233 --> 00:14:04,927
+Now, on this full map,
+
+349
+00:14:04,977 --> 00:14:07,256
+we look for very special places:
+
+350
+00:14:07,306 --> 00:14:09,018
+the points where the zeta function
+
+351
+00:14:09,068 --> 00:14:10,928
+gives exactly zero.
+
+352
+00:14:10,978 --> 00:14:12,516
+Those are the inputs that land right
+
+353
+00:14:12,566 --> 00:14:15,063
+on the center of the output map.
+
+354
+00:14:15,113 --> 00:14:17,617
+Riemann also found a remarkable rule,
+
+355
+00:14:17,667 --> 00:14:19,013
+a kind of mirror.
+
+356
+00:14:19,063 --> 00:14:21,410
+It ties the value of zeta at any point
+
+357
+00:14:21,460 --> 00:14:23,896
+s to its value at one minus s,
+
+358
+00:14:23,946 --> 00:14:26,428
+the point reflected through one half.
+
+359
+00:14:26,478 --> 00:14:27,463
+Here it is.
+
+360
+00:14:27,513 --> 00:14:29,383
+You don’t need every piece.
+
+361
+00:14:29,433 --> 00:14:30,713
+Look at this sine.
+
+362
+00:14:30,763 --> 00:14:33,916
+A sine wave crosses zero again and again,
+
+363
+00:14:33,966 --> 00:14:37,964
+and this one is zero at negative two, negative four,
+
+364
+00:14:38,014 --> 00:14:40,313
+negative six, and so on.
+
+365
+00:14:40,363 --> 00:14:43,638
+So at those points, the whole right side is zero,
+
+366
+00:14:43,688 --> 00:14:45,233
+and so is zeta.
+
+367
+00:14:45,283 --> 00:14:46,831
+On the positive side,
+
+368
+00:14:46,881 --> 00:14:48,663
+another piece blows up exactly
+
+369
+00:14:48,713 --> 00:14:50,311
+where the sine is zero,
+
+370
+00:14:50,361 --> 00:14:52,118
+and the two cancel out.
+
+371
+00:14:52,168 --> 00:14:55,212
+The zeros on the left are called the trivial zeros,
+
+372
+00:14:55,262 --> 00:14:57,069
+and they’re well understood.
+
+373
+00:14:57,767 --> 00:15:00,687
+But the interesting zeros all live in a narrow band,
+
+374
+00:15:00,737 --> 00:15:02,897
+between zero and one.
+
+375
+00:15:02,947 --> 00:15:04,907
+And here is the strange thing.
+
+376
+00:15:04,957 --> 00:15:07,531
+Every single one we’ve ever found sits exactly
+
+377
+00:15:07,581 --> 00:15:09,562
+on the center line of that band,
+
+378
+00:15:09,612 --> 00:15:12,307
+the vertical line through one half.
+
+379
+00:15:12,357 --> 00:15:14,202
+The first one is about fourteen
+
+380
+00:15:14,252 --> 00:15:16,347
+point one three units up.
+
+381
+00:15:16,397 --> 00:15:18,682
+Then twenty one point zero two.
+
+382
+00:15:18,732 --> 00:15:21,042
+Then twenty five point zero one.
+
+383
+00:15:21,092 --> 00:15:24,548
+They keep going, forever, climbing the line.
+
+384
+00:15:25,200 --> 00:15:26,643
+And now I can tell you the Riemann
+
+385
+00:15:26,693 --> 00:15:29,250
+hypothesis in its original form.
+
+386
+00:15:29,300 --> 00:15:31,462
+It says that all of the interesting zeros of
+
+387
+00:15:31,512 --> 00:15:34,570
+the zeta function lie exactly on this line.
+
+388
+00:15:34,620 --> 00:15:36,720
+Not one of them strays off it.
+
+389
+00:15:36,770 --> 00:15:37,525
+That’s it.
+
+390
+00:15:37,575 --> 00:15:39,110
+That’s the whole statement.
+
+391
+00:15:39,160 --> 00:15:41,332
+But I promised you it was about primes,
+
+392
+00:15:41,382 --> 00:15:43,210
+and about square roots.
+
+393
+00:15:43,260 --> 00:15:44,878
+So what do these points on a map have
+
+394
+00:15:44,928 --> 00:15:47,400
+to do with the staircase of primes?
+
+395
+00:15:47,450 --> 00:15:49,832
+This is the most beautiful part.
+
+396
+00:15:55,200 --> 00:15:57,670
+Riemann discovered something astonishing.
+
+397
+00:15:57,720 --> 00:15:59,693
+The zeros of the zeta function can be
+
+398
+00:15:59,743 --> 00:16:02,280
+used to build the prime staircase.
+
+399
+00:16:02,330 --> 00:16:03,490
+Exactly.
+
+400
+00:16:03,540 --> 00:16:04,888
+We’ll use a slightly different
+
+401
+00:16:04,938 --> 00:16:06,508
+version of the staircase,
+
+402
+00:16:06,558 --> 00:16:08,596
+one that makes the formula cleaner,
+
+403
+00:16:08,646 --> 00:16:10,812
+but the steps are still at the primes,
+
+404
+00:16:10,862 --> 00:16:13,965
+plus a few small extra steps at prime powers,
+
+405
+00:16:14,015 --> 00:16:16,859
+like four, eight, and nine.
+
+406
+00:16:17,567 --> 00:16:20,422
+But how can smooth waves ever make sharp steps?
+
+407
+00:16:20,472 --> 00:16:21,792
+Here’s the idea.
+
+408
+00:16:21,842 --> 00:16:23,752
+Start with one smooth wave.
+
+409
+00:16:23,802 --> 00:16:27,062
+Add a smaller, faster wave, then a third.
+
+410
+00:16:27,112 --> 00:16:29,255
+Each new wave fixes a little more,
+
+411
+00:16:29,305 --> 00:16:31,372
+and the sum sharpens into a step,
+
+412
+00:16:31,422 --> 00:16:32,957
+with crisp corners.
+
+413
+00:16:33,007 --> 00:16:36,116
+It’s like a chord on a piano: a few pure notes,
+
+414
+00:16:36,166 --> 00:16:38,782
+played together, make a richer sound.
+
+415
+00:16:38,832 --> 00:16:41,417
+Riemann’s formula does the same thing.
+
+416
+00:16:41,467 --> 00:16:43,250
+Each zero gives one wave,
+
+417
+00:16:43,300 --> 00:16:46,159
+and together they build the steps of the primes.
+
+418
+00:16:46,867 --> 00:16:48,862
+So where does each wave come from?
+
+419
+00:16:48,912 --> 00:16:52,477
+Riemann’s formula hands every zero one simple term:
+
+420
+00:16:52,527 --> 00:16:54,912
+x to the power rho, over rho.
+
+421
+00:16:54,962 --> 00:16:56,864
+Pair a zero with its mirror image,
+
+422
+00:16:56,914 --> 00:16:59,762
+and the two terms combine into a real wave,
+
+423
+00:16:59,812 --> 00:17:01,357
+with three parts.
+
+424
+00:17:01,407 --> 00:17:05,067
+A fixed number for each zero, which sets its size.
+
+425
+00:17:05,117 --> 00:17:08,572
+The square root of x, so the wave slowly grows.
+
+426
+00:17:08,622 --> 00:17:11,097
+That one half is the center line again.
+
+427
+00:17:11,147 --> 00:17:12,121
+And a cosine,
+
+428
+00:17:12,171 --> 00:17:14,907
+whose speed is set by the zero’s height.
+
+429
+00:17:14,957 --> 00:17:17,271
+The logarithm of x grows slowly,
+
+430
+00:17:17,321 --> 00:17:20,321
+so the wiggles slowly stretch out as we go.
+
+431
+00:17:21,033 --> 00:17:24,288
+Start with a smooth line, without any steps.
+
+432
+00:17:24,338 --> 00:17:25,474
+This is the prediction you’d
+
+433
+00:17:25,524 --> 00:17:27,668
+make with no zeros at all.
+
+434
+00:17:27,718 --> 00:17:31,075
+It’s Gauss’s idea again, the smooth average.
+
+435
+00:17:31,767 --> 00:17:35,507
+Now take the first zero, fourteen point one three.
+
+436
+00:17:35,557 --> 00:17:37,252
+It contributes a wave.
+
+437
+00:17:37,302 --> 00:17:38,622
+Its height above the center line
+
+438
+00:17:38,672 --> 00:17:41,117
+sets how fast the wave wiggles.
+
+439
+00:17:41,167 --> 00:17:43,122
+Let’s add that wave to the smooth line.
+
+440
+00:17:43,172 --> 00:17:43,982
+Look.
+
+441
+00:17:44,032 --> 00:17:46,731
+The curve starts to bend toward the steps.
+
+442
+00:17:47,400 --> 00:17:50,112
+Add the second zero’s wave, and the third,
+
+443
+00:17:50,162 --> 00:17:51,365
+and the fifth.
+
+444
+00:17:51,415 --> 00:17:52,545
+Ten waves.
+
+445
+00:17:52,595 --> 00:17:53,435
+Twenty.
+
+446
+00:17:53,485 --> 00:17:54,485
+One hundred.
+
+447
+00:17:54,535 --> 00:17:55,575
+With every zero,
+
+448
+00:17:55,625 --> 00:17:58,490
+the curve hugs the staircase more closely.
+
+449
+00:17:58,540 --> 00:18:01,636
+The steps sharpen, right where the primes are.
+
+450
+00:18:02,333 --> 00:18:05,423
+This is what people mean by the music of the primes.
+
+451
+00:18:05,473 --> 00:18:07,528
+Each zero is a pure note.
+
+452
+00:18:07,578 --> 00:18:08,884
+The primes are the chord you get
+
+453
+00:18:08,934 --> 00:18:10,953
+when all the notes play together.
+
+454
+00:18:11,003 --> 00:18:13,478
+The height of each zero sets its pitch.
+
+455
+00:18:13,528 --> 00:18:15,634
+And the distance from the center line sets how
+
+456
+00:18:15,684 --> 00:18:18,742
+loud the note grows as we go further out.
+
+457
+00:18:19,433 --> 00:18:21,463
+And now everything clicks together.
+
+458
+00:18:21,513 --> 00:18:24,637
+A zero sitting on the center line, at one half,
+
+459
+00:18:24,687 --> 00:18:26,313
+makes a wave whose size grows
+
+460
+00:18:26,363 --> 00:18:28,218
+like the square root of x.
+
+461
+00:18:28,268 --> 00:18:31,943
+That’s exactly the coin flip rate we saw earlier.
+
+462
+00:18:31,993 --> 00:18:34,084
+But imagine a single rogue zero,
+
+463
+00:18:34,134 --> 00:18:37,758
+sitting off the line, at say zero point seven.
+
+464
+00:18:37,808 --> 00:18:39,185
+Its wave would grow like x to
+
+465
+00:18:39,235 --> 00:18:41,358
+the power zero point seven,
+
+466
+00:18:41,408 --> 00:18:43,568
+much faster than a square root.
+
+467
+00:18:43,618 --> 00:18:44,995
+As we go further out,
+
+468
+00:18:45,045 --> 00:18:47,703
+that one note would drown out all the others.
+
+469
+00:18:47,753 --> 00:18:50,437
+The primes would bunch up and thin out in big,
+
+470
+00:18:50,487 --> 00:18:51,786
+lopsided waves,
+
+471
+00:18:51,836 --> 00:18:53,576
+and the error in Gauss’s guess would
+
+472
+00:18:53,626 --> 00:18:56,129
+be far bigger than a square root.
+
+473
+00:18:56,833 --> 00:18:59,214
+So the two forms of the Riemann hypothesis
+
+474
+00:18:59,264 --> 00:19:01,188
+are really the same statement,
+
+475
+00:19:01,238 --> 00:19:03,088
+seen from two sides.
+
+476
+00:19:03,138 --> 00:19:04,993
+All the zeros on the line means all
+
+477
+00:19:05,043 --> 00:19:07,253
+the notes have the same loudness.
+
+478
+00:19:07,303 --> 00:19:09,831
+And all the same loudness means the primes stray
+
+479
+00:19:09,881 --> 00:19:13,223
+from Gauss’s curve no more than coin flips do.
+
+480
+00:19:13,273 --> 00:19:15,438
+One is a statement about a map.
+
+481
+00:19:15,488 --> 00:19:17,953
+The other is a statement about counting.
+
+482
+00:19:18,003 --> 00:19:20,853
+Riemann’s formula is the bridge between them.
+
+483
+00:19:20,903 --> 00:19:22,863
+Which leaves only one question.
+
+484
+00:19:22,913 --> 00:19:24,571
+Is it actually true?
+
+485
+00:19:30,000 --> 00:19:31,615
+Here is what we know.
+
+486
+00:19:31,665 --> 00:19:34,865
+We know there are infinitely many zeros on the line.
+
+487
+00:19:34,915 --> 00:19:38,670
+That was proved in 1914 by G H Hardy.
+
+488
+00:19:38,720 --> 00:19:40,669
+We know that more than forty one percent
+
+489
+00:19:40,719 --> 00:19:42,875
+of all the zeros are on the line.
+
+490
+00:19:42,925 --> 00:19:45,242
+That was proved much later, in 2020.
+
+491
+00:19:46,075 --> 00:19:48,205
+And computers have checked every zero
+
+492
+00:19:48,255 --> 00:19:50,335
+up to a height of three trillion,
+
+493
+00:19:50,385 --> 00:19:51,550
+rigorously.
+
+494
+00:19:51,600 --> 00:19:53,720
+That’s more than twelve trillion zeros,
+
+495
+00:19:53,770 --> 00:19:56,713
+and every single one is exactly on the line.
+
+496
+00:19:57,367 --> 00:20:00,432
+But a check, however large, is not a proof.
+
+497
+00:20:00,482 --> 00:20:02,606
+There are infinitely many zeros,
+
+498
+00:20:02,656 --> 00:20:05,867
+and three trillion is nothing compared to infinity.
+
+499
+00:20:05,917 --> 00:20:08,317
+Number theory has been fooled before.
+
+500
+00:20:08,367 --> 00:20:09,553
+For a long time,
+
+501
+00:20:09,603 --> 00:20:12,365
+every check suggested that Gauss’s curve always
+
+502
+00:20:12,415 --> 00:20:15,034
+overestimates the number of primes.
+
+503
+00:20:15,084 --> 00:20:16,644
+In 1914,
+
+504
+00:20:16,694 --> 00:20:19,670
+John Littlewood proved that this eventually fails,
+
+505
+00:20:19,720 --> 00:20:23,582
+at numbers far beyond anything anyone has checked.
+
+506
+00:20:23,632 --> 00:20:25,543
+So for a century and a half,
+
+507
+00:20:25,593 --> 00:20:28,742
+the Riemann hypothesis remained a conjecture.
+
+508
+00:20:28,792 --> 00:20:32,423
+A very well-supported one, but still a conjecture.
+
+509
+00:20:33,100 --> 00:20:34,360
+Why does it matter?
+
+510
+00:20:34,410 --> 00:20:36,265
+Hundreds of results in mathematics
+
+511
+00:20:36,315 --> 00:20:37,799
+begin with the words,
+
+512
+00:20:37,849 --> 00:20:40,310
+assume the Riemann hypothesis.
+
+513
+00:20:40,360 --> 00:20:43,465
+If it’s true, they all become theorems at once.
+
+514
+00:20:43,515 --> 00:20:46,549
+Proving it would also tell us, in a precise way,
+
+515
+00:20:46,599 --> 00:20:48,907
+that the primes contain no hidden structure
+
+516
+00:20:48,957 --> 00:20:51,204
+beyond what we already see.
+
+517
+00:20:51,900 --> 00:20:55,786
+In November 2026, mathematician Levent Alpöge,
+
+518
+00:20:55,836 --> 00:20:58,456
+working with Anthropic’s AI Claude,
+
+519
+00:20:58,506 --> 00:21:01,447
+posted a proof of the Riemann hypothesis and
+
+520
+00:21:01,497 --> 00:21:04,435
+of its cousin for Dirichlet L-functions.
+
+521
+00:21:04,485 --> 00:21:05,738
+It’s written in Lean,
+
+522
+00:21:05,788 --> 00:21:08,685
+a language computers check line by line.
+
+523
+00:21:08,735 --> 00:21:09,629
+In December,
+
+524
+00:21:09,679 --> 00:21:12,001
+OpenAI posted a claimed proof of the
+
+525
+00:21:12,051 --> 00:21:14,815
+version for Dedekind zeta functions.
+
+526
+00:21:14,865 --> 00:21:16,655
+The computer checks passed.
+
+527
+00:21:16,705 --> 00:21:19,327
+But no one fully understands these proofs yet,
+
+528
+00:21:19,377 --> 00:21:21,145
+they haven’t been peer reviewed,
+
+529
+00:21:21,195 --> 00:21:23,295
+and the prize hasn’t been awarded.
+
+530
+00:21:23,345 --> 00:21:25,929
+For now the honest label is: claimed,
+
+531
+00:21:25,979 --> 00:21:28,738
+machine-checked, not yet understood.
+
+532
+00:21:29,433 --> 00:21:31,583
+Let’s put the whole picture together.
+
+533
+00:21:31,633 --> 00:21:33,913
+The primes look wild up close.
+
+534
+00:21:33,963 --> 00:21:37,290
+From far away, they follow Gauss’s smooth curve,
+
+535
+00:21:37,340 --> 00:21:38,658
+and that’s a theorem.
+
+536
+00:21:38,708 --> 00:21:41,743
+The real question is how far they wander from it.
+
+537
+00:21:41,793 --> 00:21:43,440
+Euler’s zeta function links the
+
+538
+00:21:43,490 --> 00:21:45,853
+primes to all the whole numbers.
+
+539
+00:21:45,903 --> 00:21:48,303
+Riemann extended it to the whole map,
+
+540
+00:21:48,353 --> 00:21:49,666
+and found that its zeros are
+
+541
+00:21:49,716 --> 00:21:51,778
+notes that build the primes.
+
+542
+00:21:51,828 --> 00:21:54,366
+If every zero sits on the center line,
+
+543
+00:21:54,416 --> 00:21:56,979
+every note grows at the same gentle rate,
+
+544
+00:21:57,029 --> 00:22:00,358
+and the primes are as evenly spread as coin flips.
+
+545
+00:22:00,408 --> 00:22:02,790
+That’s the Riemann hypothesis.
+
+546
+00:22:03,467 --> 00:22:06,619
+A single sentence, written in 1859,
+
+547
+00:22:06,669 --> 00:22:08,167
+that nobody could prove for a
+
+548
+00:22:08,217 --> 00:22:10,667
+hundred and sixty seven years.
+
+549
+00:22:10,717 --> 00:22:12,850
+Now a proof may finally exist,
+
+550
+00:22:12,900 --> 00:22:14,186
+and the work of understanding
+
+551
+00:22:14,236 --> 00:22:16,137
+it has only just begun.
+
+552
+00:22:16,187 --> 00:22:17,984
+Maybe someone watching this will be one of the
+
+553
+00:22:18,034 --> 00:22:20,985
+people who finally explains why it’s true.
+

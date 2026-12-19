@@ -35,6 +35,10 @@ def main(path: str) -> None:
         srcs = re.findall(r"^- \[(\d+)\] (.+)$", claims.read_text(), re.M)
         if srcs:
             lines += ["", "Sources:"] + [f"[{n}] {s}" for n, s in srcs]
+    from . import music
+    credit = music.credits(v)
+    if credit:
+        lines += [""] + credit
     out = v.build / "publish" / "description.txt"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n")

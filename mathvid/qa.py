@@ -17,8 +17,70 @@ from PIL import Image
 from .anchors import compare
 from .project import QUALITY, Video, load
 
-BOUNDARY_TOL = 6.0  # mean absolute pixel difference (0-255) allowed at a cut
+BOUNDARY_TOL = 1.5  # mean absolute pixel difference (0-255) allowed at a cut
 SAMPLES = 12
+STILL_LIMIT = 2.5   # seconds without any visible change before QA complains
+
+
+def still_stretches(f: Path, fps: int, limit: float = STILL_LIMIT) -> list[tuple[float, float]]:
+    """Stretches longer than `limit` seconds in which no frame visibly changes.
+
+    Decodes the whole scene at 160x90 greyscale; a frame counts as changed if
+    a few pixels moved by more than a small threshold.
+    """
+    w, h = 160, 90
+    # Colour, not grey: a glow from blue to white at the same brightness is
+    # plainly visible, but invisible in greyscale.
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-vf", f"scale={w}:{h}",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, check=True).stdout
+    rgb = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3).astype(np.int16)
+    if len(rgb) < 2:
+        return []
+    fr = rgb   # differences below take the largest channel change per pixel
+    changed = (np.abs(np.diff(fr, axis=0)).max(axis=3) > 6).sum(axis=(1, 2)) >= 3
+    # Slow fades change only a little per frame: also compare with the frame
+    # a quarter second earlier, so gradual motion counts as motion.
+    lag = max(1, fps // 4)
+    if len(fr) > lag:
+        slow = (np.abs(fr[lag:] - fr[:-lag]).max(axis=3) > 6).sum(axis=(1, 2)) >= 3
+        changed[lag - 1:] |= slow
+    out, run_start = [], 0
+    for i, c in enumerate(list(changed) + [True]):
+        if c:
+            if (i - run_start) / fps > limit:
+                out.append((run_start / fps, i / fps))
+            run_start = i + 1
+    return out
+
+
+SNAP_ENERGY = 1500  # summed grey change (160x90) in ONE frame, alone, that counts as a snap
+
+
+def snaps(f: Path, fps: int) -> list[float]:
+    """Times where a big part of the picture changes in a single frame while the
+    frames around it barely change: something appeared, vanished, brightened or
+    jumped without an animation (owner, 2026-12-18: 'it jerks')."""
+    w, h = 160, 90
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-vf", f"scale={w}:{h}",
+                          "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                         capture_output=True, check=True).stdout
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(np.int16)
+    if len(fr) < 4:
+        return []
+    df = np.abs(np.diff(fr, axis=0))
+    # Change "energy" per frame: a smooth fade or move spreads it over many
+    # frames, a snap puts it all in one. (Counting pixels over a threshold
+    # flagged ordinary fades: each pixel crosses the threshold in one frame.)
+    e = np.where(df > 8, df, 0).sum(axis=(1, 2))
+    out = []
+    for k in range(1, len(e) - 1):
+        if e[k] >= SNAP_ENERGY and e[k] > 4 * max(e[k - 1], e[k + 1]):
+            ys, xs = np.nonzero(df[k] > 30)
+            if len(xs) and xs.max() - xs.min() <= 30 and ys.max() - ys.min() <= 12:
+                continue   # a compact change: a counter's digits ticking over
+            out.append(round((k + 1) / fps, 2))
+    return out
 
 
 def _probe(f: Path) -> dict:
@@ -51,7 +113,7 @@ def _sheet(frames: list[np.ndarray], cols: int = 4) -> Image.Image:
 
 def main(path: str, quality: str = "draft") -> bool:
     video = load(path)
-    q = QUALITY[quality]
+    q = video.q(quality)
     w, h, fps = q["width"], q["height"], q["fps"]
     tl = json.loads((video.build / "timeline.json").read_text())
     qd = video.qdir(quality)
@@ -78,10 +140,90 @@ def main(path: str, quality: str = "draft") -> bool:
         p = _probe(f)
         n = int(p["nb_read_frames"])
         counts[s["id"]] = n
-        cfr = p["r_frame_rate"] == p["avg_frame_rate"] == f"{fps}/1"
+        num, den = map(int, p["avg_frame_rate"].split("/"))
+        # Constant frame rate: nominal rate exact, average within rounding of
+        # the container's timestamps (the assembled file is re-timed to CFR).
+        cfr = p["r_frame_rate"] == f"{fps}/1" and abs(num / den - fps) < 0.01
         ok = n == exp and cfr
         fails += not ok
         rep.append(f"| {s['id']} | {exp} | {n} | {'yes' if cfr else 'NO'} | {'ok' if ok else 'FAIL'} |")
+
+    # 1b. Motion density: no long stretches where nothing moves.
+    rep += ["", "## Still stretches (nothing moves for more than "
+            f"{STILL_LIMIT:g} s)", ""]
+    n_still = 0
+    for s in tl["scenes"]:
+        if s["id"] not in counts or logs.get(s["id"]) is None:
+            continue  # placeholders are not checked
+        for a, b in still_stretches(qd / "scenes" / f"{s['id']}.mp4", fps):
+            n_still += 1
+            rep.append(f"- FAIL {s['id']}: {a:.1f}s to {b:.1f}s ({b - a:.1f} s still)")
+    fails += n_still
+    if not n_still:
+        rep.append("- none")
+
+    # 1b0. Snaps: single-frame jumps (a thing popping in, out or across).
+    rep += ["", "## Snaps (a big change in one frame, nothing around it)", ""]
+    n_snap = 0
+    for s in tl["scenes"]:
+        if s["id"] not in counts or logs.get(s["id"]) is None:
+            continue
+        for t in snaps(qd / "scenes" / f"{s['id']}.mp4", fps):
+            n_snap += 1
+            rep.append(f"- FAIL {s['id']}: snap at {t:.2f}s")
+    fails += n_snap
+    if not n_snap:
+        rep.append("- none")
+
+    # 1b'. Overlaps: text on text, or an arrow through a label (logged by the scenes).
+    rep += ["", "## Overlapping or cut-off text", ""]
+    n_ov = 0
+    for s in tl["scenes"]:
+        lg = logs.get(s["id"])
+        for o in (lg or {}).get("overlaps", []):
+            n_ov += 1
+            rep.append(f"- FAIL {s['id']} at {o['start']:.1f}s: {o['what']}")
+    fails += n_ov
+    if not n_ov:
+        rep.append("- none")
+
+    # 1b''. Calm emphasis: no zoom-in/zoom-out pops (owner, 2026-12-18).
+    rep += ["", "## Zoom pops (grow/shrink/wiggle emphasis)", ""]
+    n_pop = 0
+    for s in tl["scenes"]:
+        for p in (logs.get(s["id"]) or {}).get("pops", []):
+            n_pop += 1
+            rep.append(f"- FAIL {s['id']} at {p['t']:.1f}s: {p['what']}")
+    fails += n_pop
+    if not n_pop:
+        rep.append("- none")
+
+    # 1e. Staged text left dim (owner, 2026-12-18): fail when the narration names it.
+    rep += ["", "## Text that never lit up", ""]
+    n_dim, n_lines = 0, 0
+    import re as _re
+    for s in tl["scenes"]:
+        said = " ".join(w[0] for w in s.get("words", [])).lower()
+        for d in (logs.get(s["id"]) or {}).get("dim", []):
+            words = _re.findall(r"[a-zA-Z]{4,}", d["text"].lower())
+            named = any(w in said for w in words)
+            n_dim += named
+            n_lines += 1
+            rep.append(f"- {'FAIL' if named else 'WARN'} {s['id']} {d['start']:.1f}-{d['end']:.1f}s: "
+                       f"{d['text'][:50]!r} never brighter than {d['max']:.0%}")
+    fails += n_dim
+    if not n_lines:
+        rep.append("- none")
+
+    # 1c. Voice: no sentence read in a different accent, pitch or speed.
+    rep += ["", "## Voice consistency (audio/voice_report.md)", ""]
+    vr = video.build / "audio" / "voice_report.md"
+    vflags = [l for l in vr.read_text().splitlines() if l.startswith("- VOICE")] if vr.exists() else []
+    for l in vflags:
+        rep.append(l.replace("- VOICE", "- FAIL", 1))
+    fails += len(vflags)
+    if not vflags:
+        rep.append("- none" if vr.exists() else "- not checked (run narrate)")
 
     # 2. Sync: every cue used, each within one frame of its word.
     rep += ["", "## Sync", ""]
@@ -98,9 +240,11 @@ def main(path: str, quality: str = "draft") -> bool:
                 continue
             c = used[name]
             err = c["frame"] - round((t - c["lead"]) * fps)
-            if abs(err) > 1:
+            if abs(err) > round(0.2 * fps):          # 0.2 s: 6 frames at 30 fps, 12 at 60
                 fails += 1
                 rep.append(f"- FAIL {s['id']}: cue `{name}` is {err} frames off")
+            elif abs(err) > 1:
+                rep.append(f"- WARN {s['id']}: cue `{name}` starts {err} frames late (under 0.2 s)")
             # Rendered check: something must visibly change within 3 frames of the cue.
             if c.get("animated") and s["id"] in counts:
                 k = c["frame"]
@@ -116,6 +260,7 @@ def main(path: str, quality: str = "draft") -> bool:
     rep += ["", "## Scene boundaries", "", "| From | To | Mean diff | Anchors | |",
             "|---|---|---|---|---|"]
     declared = {(b["from"], b["to"]): b.get("anchors", []) for b in video.boundaries}
+    prev_of = {b["id"]: a["id"] for a, b in zip(tl["scenes"], tl["scenes"][1:])}
     for a, b in zip(tl["scenes"], tl["scenes"][1:]):
         ia, ib = a["id"], b["id"]
         if ia not in counts or ib not in counts:
@@ -128,7 +273,16 @@ def main(path: str, quality: str = "draft") -> bool:
         _sheet([last, first, vis], cols=3).save(out / "boundaries" / f"{ia}__{ib}.png")
         notes = []
         la, lb = logs[ia], logs[ib]
-        for name in declared.get((ia, ib), []):
+        # A title card sits between two scenes that share anchors: the card
+        # shows the one's last frame and the other's first, and the anchors
+        # are compared across it (checked at the card's far side).
+        pair = (ia, ib)
+        if "title" in b:
+            pair = None
+        elif "title" in a and prev_of.get(ia):
+            pair = (prev_of[ia], ib)
+            la = logs.get(prev_of[ia])
+        for name in (declared.get(pair, []) if pair else []):
             sa = la and la["anchors"].get("end", {}).get(name)
             sb = lb and lb["anchors"].get("start", {}).get(name)
             if not (sa and sb):

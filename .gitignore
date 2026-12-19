@@ -3,3 +3,27 @@ __pycache__/
 *.pyc
 media/
 .pytest_cache/
+
+# Background music: kept on this laptop only (about 20 MB); see shared/music/SOURCES.md
+shared/music/*.ogg
+
+# Media stays on the owner's laptop, never in GitHub (owner, 2026-12-17).
+# Each folder's SOURCES.md records the files and where they came from.
+Potraits/
+Logo/
+videos/*/assets/*.png
+videos/*/assets/*.jpg
+videos/*/assets/*.jpeg
+videos/*/assets/*.webp
+videos/*/assets/*.gif
+videos/*/assets/*.tif
+videos/*/assets/*.tiff
+shared/music/*.mp3
+shared/music/*.wav
+shared/music/*.flac
+shared/music/*.ogg
+shared/music/*.m4a
+*.mp4
+*.mov
+# Pictures computed by math/ scripts (rebuilt by `python -m mathvid verify`)
+videos/*/data/*.png

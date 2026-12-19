@@ -38,6 +38,7 @@ class Sentence:
     tokens: list[Token]
     pause_after: float           # silence after this sentence (seconds)
     para_end: bool = False
+    explicit: bool = False       # pause written as [[pause N]] in the script
 
 
 @dataclass
@@ -106,6 +107,7 @@ def parse(md: str, sentence_pause: float = 0.45, paragraph_pause: float = 0.8
         paragraphs.clear()
 
     buf: list[str] = []
+    md = re.sub(r"<!--.*?-->", "", md, flags=re.S)  # comments are never spoken
     for line in md.splitlines():
         s = line.strip()
         m = re.match(r"^##\s*scene:\s*([A-Za-z_]\w*)\s*$", s)
@@ -158,7 +160,29 @@ def _add_paragraph(scene: SceneScript, para: str, sp: float, pp: float) -> None:
         last = i == len(chunks) - 1
         pause = explicit if explicit is not None else (pp if last else sp)
         clean = " ".join(t.text for t in toks)
-        scene.sentences.append(Sentence(clean, toks, pause, para_end=last))
+        scene.sentences.append(Sentence(clean, toks, pause, para_end=last,
+                                        explicit=explicit is not None))
     if carry:
         raise ValueError(f"cue(s) {carry} at end of paragraph in scene "
                          f"{scene.id}: put cues before a word")
+
+
+def chapter_list(md: str) -> list[tuple[int, str, list[str]]]:
+    """(number, name, scene ids) for every `# chapter:` header, in order.
+    Chapter 0 is the intro (the cold open)."""
+    out: list[tuple[int, str, list[str]]] = []
+    md = re.sub(r"<!--.*?-->", "", md, flags=re.S)
+    for line in md.splitlines():
+        s = line.strip()
+        if s.startswith("# chapter:"):
+            out.append((len(out), s.split(":", 1)[1].strip(), []))
+        else:
+            m = re.match(r"^##\s*scene:\s*([A-Za-z_]\w*)\s*$", s)
+            if m and out:
+                out[-1][2].append(m.group(1))
+    return out
+
+
+def title_id(n: int) -> str:
+    """Scene id of the title card before chapter n."""
+    return f"title_ch{n}"

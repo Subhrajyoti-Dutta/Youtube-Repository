@@ -77,3 +77,20 @@ def test_quoted_li_errors():
     e = {x["x"]: x for x in P["estimates"]}
     assert round(e[10 ** 6]["li"] - e[10 ** 6]["pi"], -1) == 130
     assert round(e[10 ** 8]["li"] - e[10 ** 8]["pi"], -1) == 750
+
+
+def test_windows_match_sieve_and_gauss():
+    import json as _j
+    W2 = _j.loads((DATA / "windows.json").read_text())
+    ps = set(P["primes_to_10000"])
+    w3 = W2[0]
+    assert [n for n, f in zip(range(1000, 2000), w3["flags"]) if f] == sorted(p for p in ps if 1000 <= p < 2000)
+    assert w3["count"] == 135
+    # "about 1 in 7, 14, 21, 28": 1/ln rounds to these (the narration quotes Gauss's rate)
+    assert [round(w["ln"]) for w in W2] == [7, 14, 21, 28]
+
+
+def test_coin_walks_spread_like_square_root():
+    C = json.loads((DATA / "coins.json").read_text())
+    for n, r in C["rms"].items():
+        assert 0.8 < r / math.sqrt(int(n)) < 1.2, (n, r)

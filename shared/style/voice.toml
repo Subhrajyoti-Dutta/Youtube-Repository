@@ -1,7 +1,7 @@
 # Channel voice. Keep in sync with VOICE.md. Videos may override only with the
 # owner's agreement.
-voice = "en-US-AndrewMultilingualNeural"
-rate = "-4%"
+voice = "en-US-AndrewNeural"   # English-only: the multilingual one switched accent mid-video
+rate = "-12%"  # the English-only voice reads faster; this keeps the approved pace
 
 # Pronunciation fixes shared by every video: written word -> what TTS gets.
 [pronounce]

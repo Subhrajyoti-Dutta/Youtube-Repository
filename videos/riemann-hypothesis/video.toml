@@ -4,6 +4,28 @@ outro = true          # append the shared outro (shared/outro)
 scene_lead = 0.4      # silence before the first sentence of each scene
 scene_tail = 0.8      # silence after the last sentence of each scene
 
+# Background music (shared/music, see shared/style/AUDIO.md). The intro track
+# opens the video; the others follow in an order shuffled by `seed`.
+# Change `intro` or `seed` to override.
+
+[music]
+tracks = ["cylinder_01.ogg", "cylinder_02.ogg", "cylinder_05.ogg", "cylinder_09.ogg", "cylinder_03.ogg"]
+intro = "cylinder_01.ogg"   # Cylinder One: brightest, plucky, opens quietly and builds
+seed = 7
+
+# Owner, 2026-12-19: Cylinder Two sat too quiet (twice as loud), and Cylinder
+# Nine is nearly silent after 4:25 (cut there, crossfading into the next).
+[music.gain]
+"cylinder_02.ogg" = 2.0
+
+[music.clip]
+"cylinder_09.ogg" = 265.0
+
+# "Chapter N" title cards (shared/style/VISUAL_STYLE.md).
+[titles]
+enabled = true
+seconds = 3.5
+
 # Pronunciation fixes for this video: written word (lowercase) -> spoken form.
 [pronounce]
 
@@ -12,3 +34,123 @@ scene_tail = 0.8      # silence after the last sentence of each scene
 # from = "intro"
 # to = "ch1_primes"
 # anchors = ["prime_row"]
+
+[[boundaries]]
+from = "intro_primes"
+to = "intro_stakes"
+anchors = ["prime_line"]
+
+[[boundaries]]
+from = "intro_promise"
+to = "ch1_staircase"
+anchors = ["count_start"]
+
+[[boundaries]]
+from = "ch1_staircase"
+to = "ch1_irregular"
+anchors = ["stair40_view"]
+
+[[boundaries]]
+from = "ch1_irregular"
+to = "ch1_infinite"
+anchors = ["stair1000", "question_card"]
+
+[[boundaries]]
+from = "ch1_infinite"
+to = "ch1_zoom_out"
+anchors = ["stair1000"]
+
+[[boundaries]]
+from = "ch1_zoom_out"
+to = "ch1_question"
+anchors = ["stair_million"]
+
+[[boundaries]]
+from = "ch1_question"
+to = "ch2_gauss"
+anchors = ["stair_million"]
+
+[[boundaries]]
+from = "ch2_thinning"
+to = "ch2_digits"
+anchors = ["thinning"]
+
+[[boundaries]]
+from = "ch2_digits"
+to = "ch2_density"
+anchors = ["density_formula"]
+
+[[boundaries]]
+from = "ch2_density"
+to = "ch2_area"
+anchors = ["density_curve"]
+
+[[boundaries]]
+from = "ch2_area"
+to = "ch2_compare"
+anchors = ["li_view"]
+
+[[boundaries]]
+from = "ch2_compare"
+to = "ch2_pnt"
+anchors = ["both_1e8"]
+
+[[boundaries]]
+from = "ch2_pnt"
+to = "ch3_error"
+anchors = ["both_1e8"]
+
+[[boundaries]]
+from = "ch3_error"
+to = "ch3_wiggles"
+anchors = ["error_titled"]
+
+[[boundaries]]
+from = "ch3_wiggles"
+to = "ch3_coins"
+anchors = ["error_corner"]
+
+[[boundaries]]
+from = "ch3_coins"
+to = "ch3_sqrt"
+anchors = ["coin_fan"]
+
+[[boundaries]]
+from = "ch3_sqrt"
+to = "ch3_meaning"
+anchors = ["error_band"]
+
+[[boundaries]]
+from = "ch3_meaning"
+to = "ch3_check"
+anchors = ["error_band"]
+
+[[boundaries]]
+from = "ch4_sums"
+to = "ch4_squares"
+anchors = ["harmonic_end"]
+
+[[boundaries]]
+from = "ch4_squares"
+to = "ch4_dial"
+anchors = ["squares_end"]
+
+[[boundaries]]
+from = "ch4_dial"
+to = "ch4_product"
+anchors = ["dial_at_2"]
+
+[[boundaries]]
+from = "ch4_product"
+to = "ch4_why"
+anchors = ["product_end"]
+
+[[boundaries]]
+from = "ch4_why"
+to = "ch4_bridge"
+anchors = ["why_end"]
+
+# Render settings (mathvid/project.py). final: "2160p60" | "1440p60" | "1080p60".
+[render]
+final = "2160p60"
+preview_folder = "Riemann previews"
