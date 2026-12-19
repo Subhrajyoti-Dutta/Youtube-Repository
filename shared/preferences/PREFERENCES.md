@@ -62,6 +62,9 @@ dated line to `FEEDBACK_LOG.md` explaining the change.
 
 ## Narration
 
+- Final narrator (2026-12-19): ElevenLabs voice "Tom", original speed,
+  pitch lowered 8 Hz. Older and deeper, never young or "TikTok-like"
+  (details in `shared/style/VOICE.md`). Edge TTS stays for drafts.
 - Edge TTS (free), one consistent voice for the channel (see
   `shared/style/VOICE.md`).
 - Pauses must sound natural. Edge TTS sometimes pauses in the wrong place

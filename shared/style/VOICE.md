@@ -1,5 +1,21 @@
 # Narration voice
 
+## Final channel voice (owner decision, 2026-12-19)
+
+- ElevenLabs library voice **"Tom - Balanced, Clean and Approachable"**,
+  voice_id `jg80CzGPSxCeNz7dJVDZ`, model `eleven_v4` in the audition.
+- Speed: original (no slowdown).
+- Pitch: **-8 Hz** (from about 130 Hz to about 122 Hz), applied after
+  generation because ElevenLabs has no pitch setting:
+  `ffmpeg -i in.mp3 -af "rubberband=pitch=0.9385:formant=preserved:pitchq=quality" out.mp3`
+- Why: the owner wants an older, deeper, "godly" narrator. Younger and
+  higher voices sound like TikTok voices: annoying and obviously AI.
+  Pitching up makes a voice sound younger, not older.
+- Plan: keep Edge TTS below for drafts until the video is final, then
+  revoice the whole video with this voice.
+
+## Draft voice (Edge TTS)
+
 - Engine: Edge TTS (`edge-tts` Python library).
 - Channel voice: `en-US-AndrewMultilingualNeural` (warm, conversational). Change
   it here only, and only with the owner's agreement, so every video sounds the
