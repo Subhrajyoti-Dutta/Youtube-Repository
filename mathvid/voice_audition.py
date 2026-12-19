@@ -9,9 +9,10 @@ same pronunciation respellings as the real pipeline
 Dirichlet are tested the way the revoice will say them. `[[pause N]]` becomes
 an ElevenLabs `<break time="Ns"/>` (3 s is ElevenLabs' maximum).
 
-The API key is read from ELEVENLABS_API_KEY. In a cloud session the key is a
-network secret for api.elevenlabs.io and the proxy adds it, so a placeholder
-is sent instead.
+The API key comes from ELEVENLABS_API_KEY, else from the file
+~/.config/elevenlabs/api_key (outside the repository, never committed). In a
+cloud session the key is a network secret for api.elevenlabs.io and the proxy
+adds it, so a placeholder is sent instead.
 """
 from __future__ import annotations
 
@@ -70,7 +71,11 @@ def tts_text(script: str) -> str:
 
 def _session() -> requests.Session:
     s = requests.Session()
-    s.headers["xi-api-key"] = os.environ.get("ELEVENLABS_API_KEY", "placeholder-added-by-proxy")
+    key = os.environ.get("ELEVENLABS_API_KEY")
+    f = Path.home() / ".config" / "elevenlabs" / "api_key"
+    if not key and f.exists():
+        key = f.read_text().strip()
+    s.headers["xi-api-key"] = key or "placeholder-added-by-proxy"
     return s
 
 
