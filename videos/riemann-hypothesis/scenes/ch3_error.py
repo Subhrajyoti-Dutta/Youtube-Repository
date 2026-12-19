@@ -557,7 +557,8 @@ class Ch3Sqrt(SyncedScene):
         self.add(fan, corner)
         self.record_anchor("coin_fan", VGroup(coin_fan(), corner_plot()), "start")
         self.wait_until(0.3)
-        self.play(Indicate(fan[2], color=theme.TEXT, scale_factor=1.0), run_time=0.8)
+        self.play(Indicate(fan[2], color=theme.TEXT, scale_factor=1.0),
+                  run_time=max(0.3, min(0.8, self.cue("remarkable") - self.now - 0.05)))
         # "Now here is a remarkable fact.": the error comes back to the middle.
         ev = error_view()
         self.at("remarkable", FadeOut(fan), run_time=0.5)

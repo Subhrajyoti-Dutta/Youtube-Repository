@@ -440,9 +440,13 @@ class Ch2Area(SyncedScene):
         r_lab.next_to(tot, UP, buff=0.25)
         self.wait_until(0.2)
         t0 = self.now
-        self.play(FadeOut(VGroup(ax.x_axis.labels, ax.y_axis.labels)), run_time=0.3)
+        # Take the labels out of the axes first: fading them while they are part
+        # of the axes made the axis lines blink out for 0.3 s (seen at 60 fps).
+        labs = VGroup(ax.x_axis.labels, ax.y_axis.labels)
         ax.x_axis.remove(ax.x_axis.labels)
         ax.y_axis.remove(ax.y_axis.labels)
+        self.add(labs)
+        self.play(FadeOut(labs), run_time=0.3)
         self.play(ReplacementTransform(VGroup(ax, curve), VGroup(lin, dcurve)), FadeIn(t_lab),
                   run_time=1.4)
         self.motion_window("density_to_linear", t0, self.now)

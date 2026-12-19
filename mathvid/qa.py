@@ -240,7 +240,7 @@ def main(path: str, quality: str = "draft") -> bool:
                 continue
             c = used[name]
             err = c["frame"] - round((t - c["lead"]) * fps)
-            if abs(err) > 6:
+            if abs(err) > round(0.2 * fps):          # 0.2 s: 6 frames at 30 fps, 12 at 60
                 fails += 1
                 rep.append(f"- FAIL {s['id']}: cue `{name}` is {err} frames off")
             elif abs(err) > 1:
